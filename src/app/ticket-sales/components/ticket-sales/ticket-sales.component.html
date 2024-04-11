@@ -1,0 +1,81 @@
+<div class="card">
+
+      <ul class="list-none p-0 m-0 flex align-items-center font-medium mb-3">
+            <li>
+                  <a class="text-500 no-underline line-height-3 cursor-pointer">Home</a>
+            </li>
+            <li class="px-2">
+                  <i class="pi pi-angle-right text-500 line-height-3"></i>
+            </li>
+            <li>
+                  <a class="text-500 no-underline line-height-3 cursor-pointer">Ventas</a>
+            </li>
+            <li class="px-2">
+                  <i class="pi pi-angle-right text-500 line-height-3"></i>
+            </li>
+            <li>
+                  <span class="text-900 line-height-3 ">Venta de tickets</span>
+            </li>
+      </ul>
+      <br>
+      <div class="p-fluid grid">
+            
+                  <div class="field col-3">
+                        <label htmlFor="amount">Paquete</label>
+                        <p-dropdown  [options]="amount" [(ngModel)]="selectedAmount" optionLabel="amount" [showClear]="true" placeholder="Selecciona un paquete de horas"></p-dropdown>
+                  </div>
+                  <div class="field col-9">
+                        <label htmlFor="user">Agente ticket</label>
+                        <p-dropdown appendTo="body" [options]="products" [(ngModel)]="selectedProduct" optionLabel="user" [showClear]="true" placeholder="Selecciona un agente">
+                              
+                              <!-- <ng-template pTemplate="selectedItem">
+                                    <div>{{ selectedProduct.id }}</div>
+                              </ng-template> -->
+                                    
+                              <ng-template let-country pTemplate="item">
+                                    <div>{{ country.user }} - {{ country.direccion }}</div>
+                              </ng-template>
+                              
+                        </p-dropdown>
+                  </div>
+      </div>
+
+      <div class="p-fluid grid">
+            
+            <div class="field col-3">
+                  <label htmlFor="amount">Fecha</label>
+                  <!-- <p-dropdown  [options]="amount" [(ngModel)]="selectedAmount" optionLabel="amount" [showClear]="true" placeholder="Selecciona un paquete de horas"></p-dropdown> -->
+                  <!-- <input pInputText pKeyFilter="int" placeholder="$8.00" disabled/> -->
+                  <span class="p-input-icon-left">
+                        <i class="pi pi-calendar"></i>
+                        <input type="text" pInputText placeholder="06/04/2024"  disabled=""/>
+                  </span>
+            </div>
+            <div class="field col-9">
+                  <label htmlFor="user">Folio de recibo de pago</label>
+                  <input pInputText pKeyFilter="int" placeholder="Ingresar folio de pago" />
+                  <!-- <p-dropdown appendTo="body" [options]="products" [(ngModel)]="selectedProduct" optionLabel="user" [showClear]="true" placeholder="Selecciona un usuario"></p-dropdown> -->
+            </div>
+</div>
+      
+      <br>
+
+      <div class="p-fluid grid">
+            <div class="field col-3">
+                  <label htmlFor="amount">Costo venta municipio</label>
+                  <input pInputText type="number" pKeyFilter="int" placeholder="Ingresa costo"/>
+            </div>
+            <div class="field col-3">
+                  <label htmlFor="user">Costo hora ciudadano</label>
+                  <input pInputText type="number" pKeyFilter="int" placeholder="$8.00" disabled/>
+            </div>
+      </div>
+
+      <div>
+            <p-button label="Activar" [raised]="false" severity="success" icon="pi pi-check" iconPos="right"></p-button>
+      </div>
+      <!-- <div>
+            <input pInputText pKeyFilter="int" placeholder="Integers"/>
+      </div> -->
+
+</div>
