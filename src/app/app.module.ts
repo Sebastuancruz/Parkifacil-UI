@@ -11,15 +11,21 @@ import { EventService } from './demo/service/event.service';
 import { IconService } from './demo/service/icon.service';
 import { NodeService } from './demo/service/node.service';
 import { PhotoService } from './demo/service/photo.service';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { JwtInterceptorService } from './auth/service/jwt-interceptor.service';
+import { ErrorInterceptorService } from './auth/service/error-interceptor.service';
 
 @NgModule({
     declarations: [AppComponent, NotfoundComponent],
     imports: [AppRoutingModule, AppLayoutModule],
     providers: [
+        {provide: HTTP_INTERCEPTORS, useClass:JwtInterceptorService, multi:true},
+        {provide: HTTP_INTERCEPTORS, useClass:ErrorInterceptorService, multi:true},
         { provide: LocationStrategy, useClass: PathLocationStrategy },
         CountryService, CustomerService, EventService, IconService, NodeService,
         PhotoService, ProductService
     ],
+
     bootstrap: [AppComponent],
 })
 export class AppModule {}

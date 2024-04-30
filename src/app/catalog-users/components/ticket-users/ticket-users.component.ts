@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { ToolbarModule } from 'primeng/toolbar';
+import { CatalogUsersService } from '../../service/catalogUsers.service';
 
 @Component({
   selector: 'app-ticket-users',
@@ -12,64 +13,12 @@ import { ToolbarModule } from 'primeng/toolbar';
   styleUrl: './ticket-users.component.scss'
 })
 export class TicketUsersComponent implements OnInit {
+
+	catalogUsers = inject(CatalogUsersService)
 	
 	cols: any[] = [];
 	selectedProducts: any[] = [];
 	products = [
-		{
-			id:1,
-			nombre:"Tienda1",
-			horas:100,
-			direccion:"Avenida Poniente 7 No. 73 Local 1."
-		},
-		{
-			id:2,
-			nombre:"Tienda2",
-			horas:200,
-			direccion:"Avenida Poniente 7 No. 73 Local 1."
-		},
-		{
-			id:3,
-			nombre:"Tienda3",
-			horas:50,
-			direccion:"Avenida Poniente 7 No. 73 Local 1."
-		},
-		{
-			id:4,
-			nombre:"Tienda4",
-			horas:150,
-			direccion:"Avenida Poniente 7 No. 73 Local 1."
-		},
-		{
-			id:5,
-			nombre:"Tienda5",
-			horas:250,
-			direccion:"Avenida Poniente 7 No. 73 Local 1."
-		},
-		{
-			id:2,
-			nombre:"Tienda2",
-			horas:200,
-			direccion:"Avenida Poniente 7 No. 73 Local 1."
-		},
-		{
-			id:3,
-			nombre:"Tienda3",
-			horas:50,
-			direccion:"Avenida Poniente 7 No. 73 Local 1."
-		},
-		{
-			id:4,
-			nombre:"Tienda4",
-			horas:150,
-			direccion:"Avenida Poniente 7 No. 73 Local 1."
-		},
-		{
-			id:5,
-			nombre:"Tienda5",
-			horas:250,
-			direccion:"Avenida Poniente 7 No. 73 Local 1."
-		},
 	]
 	
 	ngOnInit(): void {
@@ -80,6 +29,17 @@ export class TicketUsersComponent implements OnInit {
 			{ field: 'direccion', header:'Dirección'}
 	];
 
+	this.getSaldos();
+
+	}
+
+	getSaldos(){
+		this.catalogUsers.getSaldos().subscribe((data: any)=>{
+			this.products = data
+			this.products.sort((a, b) => (a.id < b.id ? -1 : 1));
+
+			console.log(this.products)
+		})
 	}
 
 }

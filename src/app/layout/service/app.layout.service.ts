@@ -71,6 +71,9 @@ export class LayoutService {
     }
 
     onMenuToggle() {
+
+        console.log("Aqui");
+
         if (this.isOverlay()) {
             this.state.overlayMenuActive = !this.state.overlayMenuActive;
             if (this.state.overlayMenuActive) {
@@ -92,6 +95,8 @@ export class LayoutService {
     }
 
     showProfileSidebar() {
+        console.log("Aqui");
+        
         this.state.profileSidebarVisible = !this.state.profileSidebarVisible;
         if (this.state.profileSidebarVisible) {
             this.overlayOpen.next(null);
@@ -99,6 +104,7 @@ export class LayoutService {
     }
 
     showConfigSidebar() {
+        console.log("Aqui")
         this.state.configSidebarVisible = true;
     }
 

@@ -22,6 +22,8 @@
 			</ul>
 			<br>
 
+			<p-toast></p-toast>
+
                   <p-toolbar styleClass="mb-4">
 				<ng-template pTemplate="right">
 
@@ -57,7 +59,7 @@
 	<ng-template pTemplate="body" let-product>
 		<tr>
 				<td style="width:14%; min-width:30rem;"><span class="p-column-title">Nombre</span>
-						{{product.nombre}}
+						{{product.vehiculo}}
 				</td>
 				<td style="width:14%; min-width:15rem;">
 						<span class="p-column-title">Correo</span>
@@ -65,11 +67,18 @@
 				</td>
                         <td style="width:14%; min-width:15rem;">
                               <span class="p-column-title">Rol</span>
-                              {{product.estatus}}
+
+                              @if (product.pagada) {
+                                    PAGADA
+                              }
+
+                              @else {
+                                    PENDIENTE
+                              }
                         </td>
 				<td>
 						<div class="flex justify-content-end">
-								<button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-info mr-5" (click)="showDialog()"></button>
+								<button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-info mr-5" (click)="showDialog(product)"></button>
 								<!-- <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger" (click)="deleteProduct(product)"></button> -->
 						</div>
 				</td>
@@ -89,14 +98,14 @@
                         <label htmlFor="amount">Vehiculo</label>
                         <span class="p-input-icon-left">
                               <i class="pi pi-car"></i>
-                              <input type="text" [(ngModel)]="vehiculo" pInputText placeholder="YKC91 - JETTA 2022" disabled/>
+                              <input type="text" [(ngModel)]="vehiculo" pInputText disabled/>
                         </span>
                   </div>
                   <div class="field col-8">
                         <label htmlFor="amount">Tipo multa</label>
                         <span class="p-input-icon-left">
                               <i class="pi pi-info-circle"></i>
-                              <input type="text" pInputText placeholder="Candado" disabled/>
+                              <input type="text" pInputText [(ngModel)]="tipoMulta" disabled/>
                         </span>
                         <!-- <p-dropdown  [options]="multas" [(ngModel)]="selectedMulta" optionLabel="tipo" [showClear]="true" placeholder="Selecciona un rol">
                               <i class="pi pi-user"></i>
@@ -110,7 +119,7 @@
                         <label htmlFor="amount">Monto</label>
                         <span class="p-input-icon-left">
                               <i class="pi pi-money-bill"></i>
-                              <input type="number" pInputText placeholder="$300" disabled/>
+                              <input type="number" pInputText [(ngModel)]="monto" disabled/>
                         </span>
                   </div>
 
@@ -118,37 +127,17 @@
                         <label htmlFor="amount">Agente</label>
                         <span class="p-input-icon-left">
                               <i class="pi pi-user"></i>
-                              <input type="text" pInputText placeholder="Sebastián Cruz" disabled/>
+                              <input type="text" pInputText [(ngModel)]="agente" disabled/>
                         </span>
                   </div>
 
             </div>
 
-
-            <!-- <div class="p-fluid grid">
-
-                  <div class="field col-6">
-                        <label htmlFor="amount">Contraseña</label>
-                        <span class="p-input-icon-left">
-                              <i class="pi pi-eye"></i>
-                              <input type="email" pInputText placeholder="Ingresar contraseña" />
-                        </span>
-                  </div>
-
-                  <div class="field col-6">
-                        <label htmlFor="amount">Repetir contraseña</label>
-                        <span class="p-input-icon-left">
-                              <i class="pi pi-eye"></i>
-                              <input type="text" pInputText placeholder="Ingresar contraseña" />
-                        </span>
-                  </div>
-
-            </div> -->
-
             <div class="p-fluid grid">
                   <div class="field col-9"></div>
                   <div class="field col-3">
-                        <p-button (click)="hideDialog()" label="Pagar" [raised]="false" severity="success" icon="pi pi-save" iconPos="left"></p-button>
+                        <p-button (click)="pagarMulta()" label="Pagar" [raised]="false" severity="success" 
+				icon="pi pi-save" iconPos="left" [disabled]="pagada"></p-button>
                   </div>
             </div>
       </p-dialog>

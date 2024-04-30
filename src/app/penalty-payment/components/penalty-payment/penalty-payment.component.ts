@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Product } from 'src/app/demo/api/product';
+import { PaymentService } from './../../service/penalty-payment.service';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -6,51 +8,26 @@ import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { ToolbarModule } from 'primeng/toolbar';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 
 @Component({
   selector: 'app-penalty-payment',
   standalone: true,
-  imports: [ToolbarModule, TableModule, ButtonModule, InputTextModule, DialogModule, DropdownModule, FormsModule],
+  imports: [ToolbarModule, TableModule, ButtonModule, InputTextModule, DialogModule, DropdownModule, FormsModule, ToastModule],
+  providers:[MessageService],
   templateUrl: './penalty-payment.component.html',
-  styleUrl: './penalty-payment.component.scss'
+  styleUrl: './penalty-payment.component.scss',
 })
 export class PenaltyPaymentComponent implements OnInit{
+
+  paymentService = inject(PaymentService);
 
   visibleModal: boolean = false;
 
   cols: any[] = [];
 	selectedProducts: any[] = [];
   products = [
-		{
-			id:1,
-			nombre:"JETA 2022",
-      tipo:"Fuga",
-      estatus:"pagada"
-		},
-    {
-			id:2,
-			nombre:"JETA 2022",
-      tipo:"Fuga",
-      estatus:"pagada"
-		},
-    {
-			id:3,
-			nombre:"JETA 2022",
-      tipo:"Fuga",
-      estatus:"pagada"
-		},
-    {
-			id:4,
-			nombre:"JETA 2022",
-      tipo:"Fuga",
-      estatus:"pagada"
-		},
-    {
-			id:5,
-			nombre:"JETA 2022",
-      tipo:"Fuga",
-      estatus:"pagada"
-		},
 	]
 
   roles = [
@@ -68,9 +45,19 @@ export class PenaltyPaymentComponent implements OnInit{
 
   selectedMulta = {id:1, tipo:"Candado"};
 
-  vehiculo: string = "YKC91 - JETTA 2022"
+  vehiculo: string | undefined
+  tipoMulta: string | undefined
+  agente: string | undefined
+
+  monto: number | undefined
+  idMulta: number | undefined
+
+  pagada: boolean | undefined
+
+  constructor(private messageService: MessageService,){}
   
   ngOnInit(): void {
+    this.getMultas();
     
     this.cols = [
 			{ field: 'nombre', header: 'Nombre' },
@@ -80,12 +67,50 @@ export class PenaltyPaymentComponent implements OnInit{
 
   }
 
-  showDialog(): void{
+  showDialog(product: any): void{
+    console.log(product);
+
+    this.vehiculo = product.vehiculo;
+    this.tipoMulta = product.tipo;
+    this.monto = product.monto;
+    this.agente = product.agente.nombre;
+    this.idMulta = product.id
     this.visibleModal = true;
+    this.pagada = product.pagada;
   }
 
   hideDialog(): void{
     this.visibleModal = false;
+    this.vehiculo = undefined
+    this.tipoMulta = undefined
+    this.monto = undefined
+    this.agente = undefined
+    this.idMulta = undefined
+    this.pagada = undefined
   }
+
+  getMultas(){
+    this.paymentService.getMultasTotal().subscribe((data)=>{
+      this.products = data;
+      this.products.sort((a, b) => (a.id < b.id ? -1 : 1));
+    })
+  }
+
+  pagarMulta(){
+    this.paymentService.pagarMulta(this.idMulta).subscribe({
+      next: (data) =>{
+        this.addWarning("success", "Multa pagada corrrectamente","Pago")
+        this.getMultas();
+        this.hideDialog();
+      }, error: (errorData) =>{ 
+        this.addWarning("error", "Error al pagar multa","Error")
+      }
+    })
+  }
+
+  addWarning(severity: string,message: string, resumen: string){
+		this.messageService.add({ severity: severity, summary: resumen, 
+		detail: message });
+	}
 
 }

@@ -1,0 +1,5 @@
+export enum JWT_ROL_ACCESO{
+      ADMINISTRADOR = 'ADMINISTRADOR',
+      VENTAS = 'VENTAS',
+      SISTEMA = 'SISTEMA',
+}

@@ -23,6 +23,8 @@
 			</ul>
 			<br>
 
+			<p-toast></p-toast>
+
 			<p-toolbar styleClass="mb-4">
 				<ng-template pTemplate="left">
 
@@ -30,14 +32,11 @@
 						<i class="pi pi-search"></i>
 						<input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..."  class="w-full sm:w-auto"/>
 					</span>
-						<!-- <div class="my-2">
-								<button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
-								<button pButton pRipple label="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button>
-						</div> -->
+						
 				</ng-template>
 
 				<ng-template pTemplate="right">
-					<button pButton pRipple label="Agregar" icon="pi pi-plus" class="p-button-success mr-2" ></button>
+					<button pButton pRipple label="Agregar" icon="pi pi-plus" class="p-button-success mr-2" (click)="showDialog()"></button>
 			</ng-template>
 		</p-toolbar>
 
@@ -61,11 +60,21 @@
 				</td>
 				<td style="width:14%; min-width:18rem; ">
 						<span class="p-column-title">Correo</span>
-						{{product.correo}}
+						{{product.email}}
 				</td>
                         <td style="width:14%; min-width:10rem; ">
                               <span class="p-column-title">Tipo agente</span>
-                              {{product.tipo}}
+
+					@if (product.rol == "AGENTE_TICKETS") {
+						<!-- {{product.rol}} -->
+						Agente de tickets
+					}
+
+					@if (product.rol == "AGENTE_MULTAS") {
+						<!-- {{product.rol}} -->
+						Agente de multas
+					}
+
                   </td>
 				<td>
 						<div class="flex justify-content-end">
@@ -80,3 +89,123 @@
 		</div>
 	</div>
 </div>
+
+<p-dialog header="Registrar usuario" [(visible)]="visibleModal" (onHide)="hideDialog()"  [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
+	
+	<form [formGroup]="nuevoAgenteForm">
+		<div class="p-fluid grid">
+			<div class="field col-4">
+				<label htmlFor="amount">Rol</label>
+				<p-dropdown [(ngModel)]="selectedRol" [ngModelOptions]="{standalone: true}" [options]="roles" optionLabel="rol" [showClear]="true" placeholder="Selecciona un rol"></p-dropdown>
+			</div>
+			<div class="field col-8">
+				<label htmlFor="amount">Nombre</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-user"></i>
+					<input formControlName="nombre" type="text" pInputText placeholder="Ingresar nombre" />
+				</span>
+			</div>
+		</div>
+	
+		<div class="p-fluid grid">
+	
+			<div class="field col-6">
+				<label htmlFor="amount">Correo</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-envelope"></i>
+					<input formControlName="email" type="text" pInputText placeholder="Ingresar correo" />
+				</span>
+			</div>
+	
+			<div class="field col-6">
+				<label htmlFor="amount">Telefono</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-whatsapp"></i>
+					<input formControlName="telefono" type="text" pInputText placeholder="Ingresar telefono" />
+				</span>
+			</div>
+	
+		</div>
+		
+		<p-divider></p-divider>
+		
+		<div class="p-fluid grid">
+	
+			<div class="field col-9">
+				<label htmlFor="amount">Calle</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-map-marker"></i>
+					<input formControlName="calle" type="text" pInputText placeholder="Ingresar calle"/>
+				</span>
+			</div>
+
+			<div class="field col-3">
+				<label htmlFor="amount">Número</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-map-marker"></i>
+					<input formControlName="numero" type="text" pInputText placeholder="Ingresar número"/>
+				</span>
+			</div>
+	
+		</div>
+
+
+		<div class="p-fluid grid">
+	
+			<div class="field col-5">
+				<label htmlFor="amount">Colonia</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-map-marker"></i>
+					<input formControlName="colonia" type="text" pInputText placeholder="Ingresar colonia"/>
+				</span>
+			</div>
+
+			<div class="field col-2">
+				<label htmlFor="amount">Código postal</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-map-marker"></i>
+					<input formControlName="cp" type="text" pInputText placeholder="CP"/>
+				</span>
+			</div>
+
+			<div class="field col-5">
+				<label htmlFor="amount">Municipio</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-map-marker"></i>
+					<input formControlName="municipio" type="text" pInputText placeholder="Ingresar municipio"/>
+				</span>
+			</div>
+	
+	
+		</div>
+
+		<p-divider></p-divider>
+	
+		<div class="p-fluid grid">
+	
+			<div class="field col-6">
+				<label htmlFor="amount">Contraseña</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-eye"></i>
+					<input formControlName="password" type="text" pInputText placeholder="Ingresar contraseña" />
+				</span>
+			</div>
+	
+			<div class="field col-6">
+				<label htmlFor="amount">Repetir contraseña</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-eye"></i>
+					<input formControlName="passwordRepeat" type="text" pInputText placeholder="Ingresar contraseña" />
+				</span>
+			</div>
+	
+		</div>
+	
+		<div class="p-fluid grid">
+			<div class="field col-9"></div>
+			<div class="field col-3">
+				<p-button (click)="registrarAgente()" type="submit" label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="left"></p-button>
+			</div>
+		</div>
+	</form>
+</p-dialog>

@@ -18,22 +18,27 @@
             </li>
       </ul>
       <br>
-      <div class="p-fluid grid">
+      
+      <p-toast></p-toast>
+
+      <form [formGroup]="ventaTicketsForm">
+
+            <div class="p-fluid grid">
             
                   <div class="field col-3">
                         <label htmlFor="amount">Paquete</label>
-                        <p-dropdown  [options]="amount" [(ngModel)]="selectedAmount" optionLabel="amount" [showClear]="true" placeholder="Selecciona un paquete de horas"></p-dropdown>
+                        <p-dropdown [ngModelOptions]="{standalone: true}"  [options]="amount" [(ngModel)]="selectedAmount" optionLabel="amount" [showClear]="true" placeholder="Selecciona un paquete de horas">
+                              <ng-template let-country pTemplate="item">
+                                    <div>{{ country.amount }} Horas</div>
+                              </ng-template>
+                        </p-dropdown>
                   </div>
                   <div class="field col-9">
                         <label htmlFor="user">Agente ticket</label>
-                        <p-dropdown appendTo="body" [options]="products" [(ngModel)]="selectedProduct" optionLabel="user" [showClear]="true" placeholder="Selecciona un agente">
-                              
-                              <!-- <ng-template pTemplate="selectedItem">
-                                    <div>{{ selectedProduct.id }}</div>
-                              </ng-template> -->
-                                    
+                        <p-dropdown [ngModelOptions]="{standalone: true}" appendTo="body" [options]="products" [(ngModel)]="selectedProduct" optionLabel="nombre" [showClear]="true" placeholder="Selecciona un agente">
+
                               <ng-template let-country pTemplate="item">
-                                    <div>{{ country.user }} - {{ country.direccion }}</div>
+                                    <div>{{ country.nombre }} - {{ country.direccion }}</div>
                               </ng-template>
                               
                         </p-dropdown>
@@ -44,16 +49,14 @@
             
             <div class="field col-3">
                   <label htmlFor="amount">Fecha</label>
-                  <!-- <p-dropdown  [options]="amount" [(ngModel)]="selectedAmount" optionLabel="amount" [showClear]="true" placeholder="Selecciona un paquete de horas"></p-dropdown> -->
-                  <!-- <input pInputText pKeyFilter="int" placeholder="$8.00" disabled/> -->
                   <span class="p-input-icon-left">
                         <i class="pi pi-calendar"></i>
-                        <input type="text" pInputText placeholder="06/04/2024"  disabled=""/>
+                        <input [ngModelOptions]="{standalone: true}" type="text" pInputText  [(ngModel)]="date"  disabled/>
                   </span>
             </div>
             <div class="field col-9">
                   <label htmlFor="user">Folio de recibo de pago</label>
-                  <input pInputText pKeyFilter="int" placeholder="Ingresar folio de pago" />
+                  <input formControlName="folio" pInputText pKeyFilter="int" placeholder="Ingresar folio de pago" />
                   <!-- <p-dropdown appendTo="body" [options]="products" [(ngModel)]="selectedProduct" optionLabel="user" [showClear]="true" placeholder="Selecciona un usuario"></p-dropdown> -->
             </div>
 </div>
@@ -63,7 +66,7 @@
       <div class="p-fluid grid">
             <div class="field col-3">
                   <label htmlFor="amount">Costo venta municipio</label>
-                  <input pInputText type="number" pKeyFilter="int" placeholder="Ingresa costo"/>
+                  <input formControlName="costo_municipio" pInputText type="number" pKeyFilter="int" placeholder="Ingresa costo"/>
             </div>
             <div class="field col-3">
                   <label htmlFor="user">Costo hora ciudadano</label>
@@ -72,10 +75,9 @@
       </div>
 
       <div>
-            <p-button label="Activar" [raised]="false" severity="success" icon="pi pi-check" iconPos="right"></p-button>
+            <p-button type="submit" label="Activar" [raised]="false" severity="success" icon="pi pi-check" iconPos="right" (click)="registrarVenta()"></p-button>
       </div>
-      <!-- <div>
-            <input pInputText pKeyFilter="int" placeholder="Integers"/>
-      </div> -->
+
+      </form>
 
 </div>

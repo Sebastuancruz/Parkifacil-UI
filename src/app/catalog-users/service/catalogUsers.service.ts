@@ -1,0 +1,49 @@
+import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { Injectable } from "@angular/core";
+import { API_URLS } from "src/app/auth/shared/models/apiURL";
+import { environment } from "src/environments/environment";
+
+interface Agente{
+      nombre: string;
+      email: string;
+      password: string;
+      telefono: string;
+      direccion: string;
+      rol: string;
+}
+
+@Injectable({
+      providedIn: 'root'
+})
+export class CatalogUsersService{
+
+      constructor(private http: HttpClient) { 
+
+      }
+
+      httpOptions = {
+            headers: new HttpHeaders({
+                  'Content-Type': 'application/json'
+            })
+      };
+
+      public getToken(){
+            return sessionStorage.getItem("token");
+      }
+
+      postNuevoAgente(agente: Agente){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.post<any>(environment.API_URL + API_URLS.REGISTRAR_AGENTE, agente,this.httpOptions);
+      }
+
+      getAgentes(){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_LISTADO_AGENTES, this.httpOptions);
+      }
+
+      getSaldos(){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_SALDOS_AGENTES, this.httpOptions);
+      }
+
+}
