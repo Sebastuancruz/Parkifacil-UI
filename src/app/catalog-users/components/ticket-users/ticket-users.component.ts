@@ -1,36 +1,58 @@
+import { Product } from 'src/app/demo/api/product';
 import { Component, Inject, OnInit, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { ToolbarModule } from 'primeng/toolbar';
 import { CatalogUsersService } from '../../service/catalogUsers.service';
+import { DialogModule } from 'primeng/dialog';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 
 @Component({
-  selector: 'app-ticket-users',
-  standalone: true,
-  imports: [ToolbarModule, TableModule, InputTextModule, ButtonModule],
-  templateUrl: './ticket-users.component.html',
-  styleUrl: './ticket-users.component.scss'
+selector: 'app-ticket-users',
+standalone: true,
+imports: [
+	ToolbarModule, 
+	TableModule, 
+	InputTextModule, 
+	ButtonModule,
+	DialogModule,
+	ToastModule
+],
+providers:[MessageService],
+templateUrl: './ticket-users.component.html',
+styleUrl: './ticket-users.component.scss'
 })
 export class TicketUsersComponent implements OnInit {
 
 	catalogUsers = inject(CatalogUsersService)
 	
 	cols: any[] = [];
+	historyCols: any[] = [];
 	selectedProducts: any[] = [];
-	products = [
-	]
+	products = []
+	history = []
+
+	visible: boolean = false;
+
+	header: string;
 	
+	constructor(private messageService: MessageService){}
 	ngOnInit(): void {
 
-		this.cols = [
+	this.getSaldos();
+
+	this.cols = [
 			{ field: 'nombre', header: 'Nombre' },
 			{ field: 'horas', header: 'Horas' },
 			{ field: 'direccion', header:'Dirección'}
 	];
 
-	this.getSaldos();
-
+	this.historyCols = [
+		{ field: 'fecha', header: 'Fecha' },
+		{ field: 'saldo', header:'Saldo'}
+	];
 	}
 
 	getSaldos(){
@@ -42,4 +64,34 @@ export class TicketUsersComponent implements OnInit {
 		})
 	}
 
+	editProduct(product: any){
+		let idAgente = product.agente.id_usuario_plataforma
+		this.header = `Vendedor: ${product.agente.nombre}`
+
+		this.catalogUsers.getHistorialAgente(idAgente).subscribe((data)=>{
+			console.log(data)
+			this.history = data;
+			this.history.sort((a, b) => (a.id > b.id ? -1 : 1));
+		})
+		this.visible = true
+	}
+
+	eliminarVenta(product: any){
+		console.log(product)
+		try{
+			this.catalogUsers.deleteVenta(product.id).subscribe((data)=>{});
+			this.visible = false;
+			this.addWarning("success",'Venta cancelada correctamente.', "Mensaje")
+		}catch(err){
+			this.addWarning("error",'Error al eliminar venta.', "Error")
+		}
+		setTimeout(() => {
+			this.getSaldos();
+		}, 1000);
+	}
+
+	addWarning(severity: string,message: string, resumen: string){
+		this.messageService.add({ severity: severity, summary: resumen, 
+		detail: message });
+	}
 }

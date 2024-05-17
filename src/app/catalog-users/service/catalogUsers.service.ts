@@ -46,4 +46,19 @@ export class CatalogUsersService{
             return this.http.get<any>(environment.API_URL + API_URLS.GET_SALDOS_AGENTES, this.httpOptions);
       }
 
+      getHistorial(){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_HISTORIAL + sessionStorage.getItem("id"), this.httpOptions);
+      }
+
+      getHistorialAgente(id: number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_HISTORIAL_AGENTE + id, this.httpOptions);
+      }
+
+      deleteVenta(id: number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.delete<any>(environment.API_URL + API_URLS.GET_SALDOS_AGENTES + '/' + id, this.httpOptions);
+      }
+
 }

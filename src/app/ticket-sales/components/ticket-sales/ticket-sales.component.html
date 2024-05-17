@@ -26,16 +26,16 @@
             <div class="p-fluid grid">
             
                   <div class="field col-3">
-                        <label htmlFor="amount">Paquete</label>
-                        <p-dropdown [ngModelOptions]="{standalone: true}"  [options]="amount" [(ngModel)]="selectedAmount" optionLabel="amount" [showClear]="true" placeholder="Selecciona un paquete de horas">
+                        <label htmlFor="amount">Cantidad pagada</label>
+                        <p-dropdown [ngModelOptions]="{standalone: true}" (onChange)="selectAmount($event.value)"  [options]="amount" [(ngModel)]="selectedAmount" optionLabel="amount" placeholder="Selecciona un paquete de saldo">
                               <ng-template let-country pTemplate="item">
-                                    <div>{{ country.amount }} Horas</div>
+                                    <div>${{ country.amount }}</div>
                               </ng-template>
                         </p-dropdown>
                   </div>
                   <div class="field col-9">
-                        <label htmlFor="user">Agente ticket</label>
-                        <p-dropdown [ngModelOptions]="{standalone: true}" appendTo="body" [options]="products" [(ngModel)]="selectedProduct" optionLabel="nombre" [showClear]="true" placeholder="Selecciona un agente">
+                        <label htmlFor="user">Vendedor</label>
+                        <p-dropdown [ngModelOptions]="{standalone: true}" appendTo="body" [options]="products" [(ngModel)]="selectedProduct" optionLabel="nombre" [showClear]="true" placeholder="Selecciona un vendedor">
 
                               <ng-template let-country pTemplate="item">
                                     <div>{{ country.nombre }} - {{ country.direccion }}</div>
@@ -65,17 +65,21 @@
 
       <div class="p-fluid grid">
             <div class="field col-3">
-                  <label htmlFor="amount">Costo venta municipio</label>
-                  <input formControlName="costo_municipio" pInputText type="number" pKeyFilter="int" placeholder="Ingresa costo"/>
+                  <label htmlFor="amount">Saldo aplicado</label>
+                  <input [ngModelOptions]="{standalone: true}" [(ngModel)]="saldoAplicado" pInputText type="number" pKeyFilter="int" placeholder="Calculando" disabled/>
             </div>
             <div class="field col-3">
                   <label htmlFor="user">Costo hora ciudadano</label>
-                  <input pInputText type="number" pKeyFilter="int" placeholder="$8.00" disabled/>
+                  <input pInputText type="number" pKeyFilter="int" placeholder="Costo" [ngModelOptions]="{standalone: true}"  disabled [(ngModel)]="costoAuto"/>
+            </div>
+            <div class="field col-3">
+                  <label htmlFor="user">Comisión</label>
+                  <input pInputText type="text" pKeyFilter="int" [ngModelOptions]="{standalone: true}" [(ngModel)]="porcentajeEtiqueta" disabled/>
             </div>
       </div>
 
       <div>
-            <p-button type="submit" label="Activar" [raised]="false" severity="success" icon="pi pi-check" iconPos="right" (click)="registrarVenta()"></p-button>
+            <p-button type="submit" label="Aplicar pago" [raised]="false" severity="success" icon="pi pi-check" iconPos="right" (click)="registrarVenta()"></p-button>
       </div>
 
       </form>

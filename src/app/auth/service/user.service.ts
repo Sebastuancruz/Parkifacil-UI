@@ -35,6 +35,7 @@ export class AuthService{
                   sessionStorage.setItem("token", userData.token);
                   sessionStorage.setItem("nombre", userData.nombre);
                   sessionStorage.setItem("rol", userData.rol);
+                  sessionStorage.setItem("id", userData.id);
                   this.currentUserData.next(userData.token);
                   this.currentUserLoginOn.next(true);
             }),

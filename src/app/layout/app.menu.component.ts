@@ -24,10 +24,11 @@ export class AppMenuComponent implements OnInit {
                 {
                     label: 'Ventas',
                     items: [
-                        { label: 'Agentes', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes'] },
+                        { label: 'Usuarios', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes'] },
                         { label: 'Venta de tickets', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
-                        { label: 'Saldo agentes ticket', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
-                        { label: 'Cobro de multas', icon: 'pi pi-fw pi-wallet', routerLink: ['/home/cobro-multas']}
+                        { label: 'Saldo vendedores', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
+                        { label: 'Historial de ventas', icon: 'pi pi-fw pi-history', routerLink: ['/home/historial-ventas']},
+                        { label: 'Actualización de multas', icon: 'pi pi-fw pi-wallet', routerLink: ['/home/cobro-multas']},
                     ]
                 },
             ];

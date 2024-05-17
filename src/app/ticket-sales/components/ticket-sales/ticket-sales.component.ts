@@ -27,6 +27,11 @@ interface Agente{
 	rol: string,
 }
 
+interface Costos{
+  porcentajeGanancia: number
+  costoAuto: number
+  costoMoto: number
+}
 
 @Component({
   selector: 'app-ticket-sales',
@@ -51,25 +56,25 @@ export class TicketSalesComponent implements OnInit{
   ticketService = inject(TicketSaleService);
 
   selectedProduct: any | undefined;
-
-  products: Agente[] | undefined;
-
   date: any;
-
-  folio: string = "190109742612"
 
   selectedAmount: Amount | undefined;
 
   ventaTicketsForm: FormGroup
 
-  amount = [
-    {id:1, amount:50},
-    {id:2, amount:100},
-    {id:3, amount:150},
-    {id:4, amount:200},
-    {id:5, amount:250},
-    {id:6, amount:300},
-];
+  products: Agente[] | undefined;
+
+  amount = [];
+
+  folio: string = "190109742612"
+
+  porcentajeGanacia: number = 0;
+  costoAuto: number = 0;
+  costoMoto: number = 0;
+  saldoAplicado: number;
+  idMunicipal!: number;
+
+  porcentajeEtiqueta: string;
 
 constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
   private messageService: MessageService) {}
@@ -78,6 +83,40 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
     this.getAgentesTicket();
     this.getDate();
     this.createForm();
+    this.getPaquetesSaldo();
+    this.getCostos();
+    this.getId();
+  }
+
+  getId(){
+      this.idMunicipal =  Number(sessionStorage.getItem('id'))
+      console.log(this.idMunicipal)
+  }
+
+  selectAmount(value: any){
+    let cantidad = value.amount;
+    let total = this.getSaldoAplicado(cantidad,this.porcentajeGanacia)
+
+    this.saldoAplicado = total;
+  }
+
+  getSaldoAplicado(cantidad: number, porcentajeUtilidad: number): number {
+    if (typeof cantidad !== 'number' || typeof porcentajeUtilidad !== 'number') {
+      throw new Error('Los parámetros deben ser números');
+    }
+    const ganancia = (cantidad * porcentajeUtilidad) / 100;
+    const totalConGanancia = cantidad + ganancia;
+  
+    return totalConGanancia;
+  }
+
+  getCostos(){
+    this.ticketService.getCostos().subscribe((data: Costos)=>{
+        this.porcentajeGanacia = data.porcentajeGanancia
+        this.porcentajeEtiqueta = `${data.porcentajeGanancia}%`
+        this.costoAuto = data.costoAuto;
+        this.costoMoto = data.costoMoto;
+    })
   }
 
   createForm(): FormGroup{
@@ -85,10 +124,21 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
 			paquete: ['',],
       agente: ['',],
       folio: ['',Validators.required],
-      costo_municipio: ['',Validators.required],
-			costo_ciudadano: ['',],
+      usuarioMunicipio: ['',],
 		});
 	}
+
+  getPaquetesSaldo(){
+    this.ticketService.getPaquetesSaldo().subscribe((data)=>{
+      if(!data)return;
+
+      const listaTransformada = data.map((numero) => {
+        return { amount: numero };
+      });
+
+      this.amount = listaTransformada;
+    })
+  }
 
   getAgentesTicket(){
     this.ticketService.getAgentesTicket().subscribe((data: Agente[])=>{
@@ -106,11 +156,13 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
   }
 
   registrarVenta(){
-    if(this.ventaTicketsForm.valid && this.selectedAmount && this.selectedProduct){
+    if(this.ventaTicketsForm.valid && this.saldoAplicado && this.selectedProduct){
 
-      this.ventaTicketsForm.controls['paquete'].setValue(this.selectedAmount.amount)
+      this.ventaTicketsForm.controls['paquete'].setValue(this.saldoAplicado)
       this.ventaTicketsForm.controls['agente'].setValue(this.selectedProduct.id_usuario_plataforma)
-      this.ventaTicketsForm.controls['costo_ciudadano'].setValue(8)
+      // this.ventaTicketsForm.controls['costo_ciudadano'].setValue(this.costoAuto)
+      // this.ventaTicketsForm.controls['costo_municipio'].setValue(this.costoAuto)
+      this.ventaTicketsForm.controls['usuarioMunicipio'].setValue(this.idMunicipal)
 
 			let saveValue = this.ventaTicketsForm.value;
       JSON.stringify(saveValue)
@@ -122,6 +174,7 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
           this.ventaTicketsForm.reset();
           this.selectedAmount = undefined;
           this.selectedProduct = undefined
+          this.saldoAplicado = undefined; 
   
         }, error: (errorData) => {
 
@@ -135,6 +188,7 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
 
     }else{
       this.addWarning("warn",'Falta ingresar información', "Advertencia")
+      console.log(this.ventaTicketsForm.value)
     }
   }
 

@@ -14,18 +14,23 @@ import { PhotoService } from './demo/service/photo.service';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { JwtInterceptorService } from './auth/service/jwt-interceptor.service';
 import { ErrorInterceptorService } from './auth/service/error-interceptor.service';
+import { NgxUiLoaderModule } from 'ngx-ui-loader';
+import { DateFormatPipe } from './dateFormatPipe';
 
 @NgModule({
-    declarations: [AppComponent, NotfoundComponent],
-    imports: [AppRoutingModule, AppLayoutModule],
+    declarations: [AppComponent, NotfoundComponent,DateFormatPipe],
+    imports: [AppRoutingModule, AppLayoutModule, NgxUiLoaderModule],
     providers: [
         {provide: HTTP_INTERCEPTORS, useClass:JwtInterceptorService, multi:true},
         {provide: HTTP_INTERCEPTORS, useClass:ErrorInterceptorService, multi:true},
         { provide: LocationStrategy, useClass: PathLocationStrategy },
+        // { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true},
         CountryService, CustomerService, EventService, IconService, NodeService,
         PhotoService, ProductService
     ],
-
+    exports: [
+        DateFormatPipe
+    ],
     bootstrap: [AppComponent],
 })
 export class AppModule {}

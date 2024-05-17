@@ -33,4 +33,14 @@ export class TicketSaleService{
             return this.http.post<any>(environment.API_URL + API_URLS.POST_VENTA_PAQUETE, venta, this.httpOptions);
       }
 
+      getPaquetesSaldo(){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_PAQUETES_SALDO, this.httpOptions);
+      }
+
+      getCostos(){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_COSTOS, this.httpOptions);
+      }
+
 }

@@ -17,11 +17,11 @@
 					<i class="pi pi-angle-right text-500 line-height-3"></i>
 				</li>
 				<li>
-					<span class="text-900 line-height-3">Saldo agentes tickets</span>
+					<span class="text-900 line-height-3">Saldo vendedores</span>
 				</li>
 			</ul>
 			<br>
-
+			<p-toast></p-toast>
 			<p-toolbar styleClass="mb-4">
 				<ng-template pTemplate="left">
 
@@ -51,7 +51,7 @@
 					</th> -->
 					<th pSortableColumn="code">Nombre <p-sortIcon field="nombre"></p-sortIcon></th>
 					<th pSortableColumn="code">Dirección <p-sortIcon field="dirección"></p-sortIcon></th>
-					<th pSortableColumn="name">Saldo en horas <p-sortIcon field="horas"></p-sortIcon></th>
+					<th pSortableColumn="name">Saldo<p-sortIcon field="horas"></p-sortIcon></th>
 					<th></th>
 			</tr>
 	</ng-template>
@@ -67,7 +67,7 @@
 				</td>
 				<td style="width:5%; min-width:8rem;">
 						<span class="p-column-title">Horas</span>
-						{{product.paquete}}
+						${{product.paquete}}
 				</td>
 				<td>
 						<div class="flex justify-content-end">
@@ -82,3 +82,47 @@
 		</div>
 	</div>
 </div>
+
+<p-dialog 
+	[header]="header" 
+      [modal]="true"
+      [(visible)]="visible" 
+      [style]="{ width: '50rem' }" 
+      [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }">
+	
+	<p-table [value]="history" [columns]="historyCols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['name','country.name','representative.name','status']" 
+		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" 
+		[(selection)]="selectedProducts" selectionMode="multiple" [rowHover]="true" dataKey="id">
+
+		<ng-template pTemplate="header">
+			<tr>
+					<th pSortableColumn="code">Fecha<p-sortIcon field="dirección"></p-sortIcon></th>
+					<th pSortableColumn="name">Saldo<p-sortIcon field="horas"></p-sortIcon></th>
+					<th></th>
+			</tr>
+	</ng-template>
+
+	<ng-template pTemplate="body" let-product>
+		<tr>
+				<td style="width:5%">
+					<span class="p-column-title">Fecha</span>
+					{{product.fecha}}
+				</td>
+				<td style="width:5%">
+						<span class="p-column-title">Saldo</span>
+						${{product.paquete}}
+				</td>
+				<td style="width:2%">
+						<div class="flex justify-content-end">
+							<span class="p-column-title"></span>
+								@if (product.borrable) {
+									<button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger mr-5" (click)="eliminarVenta(product)"></button>
+								}
+						</div>
+				</td>
+		</tr>
+</ng-template>
+
+		</p-table>
+
+</p-dialog>	

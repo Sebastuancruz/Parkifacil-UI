@@ -12,6 +12,7 @@ import { CitizenPaymentComponent } from './system/components/citizen-payment/cit
 import { AuditComponent } from './system/components/audit/audit.component';
 import { PenaltyPaymentComponent } from './penalty-payment/components/penalty-payment/penalty-payment.component';
 import { loginGuard } from './guards/login.guard';
+import { SalesHistoryComponent } from './ticket-sales/components/sales-history/sales-history.component';
 
 
 @NgModule({
@@ -31,7 +32,8 @@ import { loginGuard } from './guards/login.guard';
                     { path:'usuarios-sistema', component: SystemUsersComponent},
                     { path:'costo-hora', component:CitizenPaymentComponent},
                     { path:'auditoria', component: AuditComponent},
-                    { path:'cobro-multas', component:PenaltyPaymentComponent}
+                    { path:'cobro-multas', component:PenaltyPaymentComponent},
+                    { path:'historial-ventas', component: SalesHistoryComponent}
                 ]
             },{path: '**', redirectTo: '/notfound'}
             

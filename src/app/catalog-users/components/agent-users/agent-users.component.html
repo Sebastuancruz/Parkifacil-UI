@@ -18,7 +18,7 @@
 					<i class="pi pi-angle-right text-500 line-height-3"></i>
 				</li>
 				<li>
-					<span class="text-900 line-height-3">Agentes</span>
+					<span class="text-900 line-height-3">Usuarios</span>
 				</li>
 			</ul>
 			<br>
@@ -48,7 +48,7 @@
 			<tr>
 					<th pSortableColumn="name">Nombre <p-sortIcon field="nombre"></p-sortIcon></th>
 					<th pSortableColumn="name">Correo <p-sortIcon field="correo"></p-sortIcon></th>
-                              <th pSortableColumn="name">Tipo agente<p-sortIcon field="tipo"></p-sortIcon></th>
+                              <th pSortableColumn="name">Tipo de usuario<p-sortIcon field="tipo"></p-sortIcon></th>
 					<th></th>
 			</tr>
 	</ng-template>
@@ -62,12 +62,12 @@
 						<span class="p-column-title">Correo</span>
 						{{product.email}}
 				</td>
-                        <td style="width:14%; min-width:10rem; ">
+                        <td style="width:16%; min-width:10rem; ">
                               <span class="p-column-title">Tipo agente</span>
 
 					@if (product.rol == "AGENTE_TICKETS") {
 						<!-- {{product.rol}} -->
-						Agente de tickets
+						Vendedor de tickets
 					}
 
 					@if (product.rol == "AGENTE_MULTAS") {
