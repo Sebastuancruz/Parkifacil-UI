@@ -159,7 +159,7 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
     if(this.ventaTicketsForm.valid && this.saldoAplicado && this.selectedProduct){
 
       this.ventaTicketsForm.controls['paquete'].setValue(this.saldoAplicado)
-      this.ventaTicketsForm.controls['agente'].setValue(this.selectedProduct.id_usuario_plataforma)
+      this.ventaTicketsForm.controls['agente'].setValue(this.selectedProduct.idUsuarioPlataforma)
       // this.ventaTicketsForm.controls['costo_ciudadano'].setValue(this.costoAuto)
       // this.ventaTicketsForm.controls['costo_municipio'].setValue(this.costoAuto)
       this.ventaTicketsForm.controls['usuarioMunicipio'].setValue(this.idMunicipal)

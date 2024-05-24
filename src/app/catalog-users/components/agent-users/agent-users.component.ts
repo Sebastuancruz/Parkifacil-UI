@@ -54,7 +54,7 @@ export class AgentUsersComponent implements OnInit {
 	selectedProducts: any[] = [];
 	products:Agente[]
 	roles = [
-		{id:1, rol:"Agente de tickets", clave:"AGENTE_TICKETS"},
+		{id:1, rol:"Vendedor de tickets", clave:"AGENTE_TICKETS"},
 		{id:2, rol:"Agente de multas", clave:"AGENTE_MULTAS"},
 	]
 
