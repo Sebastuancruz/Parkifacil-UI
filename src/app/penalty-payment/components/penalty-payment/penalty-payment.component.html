@@ -17,7 +17,7 @@
 					<i class="pi pi-angle-right text-500 line-height-3"></i>
 				</li>
 				<li>
-					<span class="text-900 line-height-3">Cobro de multas</span>
+					<span class="text-900 line-height-3">Actualización de multas</span>
 				</li>
 			</ul>
 			<br>
@@ -59,7 +59,7 @@
 	<ng-template pTemplate="body" let-product>
 		<tr>
 				<td style="width:14%; min-width:30rem;"><span class="p-column-title">Nombre</span>
-						{{product.vehiculo}}
+						{{product.placa}} {{product.marca}} {{product.modelo}}
 				</td>
 				<td style="width:14%; min-width:15rem;">
 						<span class="p-column-title">Correo</span>
