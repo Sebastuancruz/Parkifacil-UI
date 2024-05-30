@@ -10,5 +10,8 @@ export enum API_URLS{
       GET_PAQUETES_SALDO = 'ventas/paquetes',
       GET_COSTOS = 'ventas/costos',
       GET_HISTORIAL = 'ventas/historial/',
-      GET_HISTORIAL_AGENTE = 'ventas/historial/agente/'
+      GET_HISTORIAL_AGENTE = 'ventas/historial/agente/',
+      GET_USUARIOS_SISTEMA = 'sistema/usuarios',
+      GET_COSTOS_SISTEMA = 'sistema/costos',
+      UPDATE_COSTOS = 'sistema/costos/actualizar'
 }

@@ -15,28 +15,48 @@
                               <i class="pi pi-angle-right text-500 line-height-3"></i>
                         </li>
                         <li>
-                              <span class="text-900 line-height-3 ">Costo hora ciudadano</span>
+                              <span class="text-900 line-height-3 ">Parametros</span>
                         </li>
                   </ul>
                   <br>
 
+                  <p-toast></p-toast>
+
                         <div class="pb-2">   
                               <span class="text-900 line-height-3 font-semibold  text-xl">Paquete</span>
                         </div>
+
+                       <form [formGroup]="costosForm">
 
                         <div class="p-fluid grid">
                               <div class="field col-3">
                                     <label htmlFor="amount">Desde</label>
                                     <span class="col-12" class="p-input-icon-left">
                                           <i class="pi pi-money-bill"></i>
-                                          <input type="Number" pInputText placeholder="Monto mínimo"/>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="paqueteDesde" type="Number" pInputText placeholder="Monto mínimo"/>
                                     </span>
                               </div>
                               <div class="field col-3">
                                     <label htmlFor="amount">Hasta</label>
                                     <span class="col-12" class="p-input-icon-left">
                                           <i class="pi pi-money-bill"></i>
-                                          <input type="number" pInputText placeholder="Monto máximo"/>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="paqueteHasta" type="number" pInputText placeholder="Monto máximo"/>
+                                    </span>
+                              </div>
+                              <div class="field col-3">
+                                    <label htmlFor="amount">Intervalo</label>
+                                    <span class="col-12" class="p-input-icon-left">
+                                          <i class="pi pi-money-bill"></i>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="intervalo" type="number" pInputText placeholder="Monto máximo"/>
+                                    </span>
+                              </div>
+                        </div>
+                        <div class="p-fluid grid">
+                              <div class="field col-3">
+                                    <label htmlFor="amount">Saldo máximo permitido</label>
+                                    <span class="col-12" class="p-input-icon-left">
+                                          <i class="pi pi-money-bill"></i>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="saldoMaximo" type="Number" pInputText placeholder="Monto mínimo"/>
                                     </span>
                               </div>
                         </div>
@@ -44,17 +64,24 @@
                         <br>
                         <div class="p-fluid grid">
                               <div class="field col-3">
-                                    <label htmlFor="amount">Costo hora ciudadano</label>
+                                    <label htmlFor="amount">Costo hora auto</label>
                                     <span class="col-12" class="p-input-icon-left">
                                           <i class="pi pi-money-bill"></i>
-                                          <input type="Number" pInputText placeholder="Ingresar costo"/>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="costoAuto" type="Number" pInputText placeholder="Ingresar costo"/>
                                     </span>
                               </div>
                               <div class="field col-3">
-                                    <label htmlFor="amount">Valor máximo código hacendario</label>
+                                    <label htmlFor="amount">Costo hora moto</label>
                                     <span class="col-12" class="p-input-icon-left">
                                           <i class="pi pi-money-bill"></i>
-                                          <input type="number" pInputText placeholder="$8.00" disabled/>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="costoMoto" type="number" pInputText placeholder="$8.00"/>
+                                    </span>
+                              </div>
+                              <div class="field col-3">
+                                    <label htmlFor="amount">Costo máximo por ticket</label>
+                                    <span class="col-12" class="p-input-icon-left">
+                                          <i class="pi pi-money-bill"></i>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="ticketMaximo" type="number" pInputText placeholder="$8.00"/>
                                     </span>
                               </div>
                         </div>
@@ -62,17 +89,17 @@
 
                         <div class="p-fluid grid">
                               <div class="field col-3">
-                                    <label htmlFor="amount">Costo venta municipio 1</label>
+                                    <label htmlFor="amount">Comisión</label>
                                     <span class="col-12" class="p-input-icon-left">
                                           <i class="pi pi-money-bill"></i>
-                                          <input type="Number" pInputText placeholder="Ingresar costo"/>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="porcentajeGanancia" type="Number" pInputText placeholder="Ingresar costo"/>
                                     </span>
                               </div>
                               <div class="field col-3">
-                                    <label htmlFor="amount">Costo venta municipio 2</label>
+                                    <label htmlFor="amount">Valor máximo código hacendario</label>
                                     <span class="col-12" class="p-input-icon-left">
                                           <i class="pi pi-money-bill"></i>
-                                          <input type="number" pInputText placeholder="Ingresar costo"/>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="valorHacendario" type="number" pInputText placeholder="Ingresar costo"/>
                                     </span>
                               </div>
                         </div>
@@ -89,14 +116,14 @@
                                     <label htmlFor="amount">Desde</label>
                                     <span class="col-12" class="p-input-icon-left">
                                           <i class="pi pi-stopwatch"></i>
-                                          <input type="Number" pInputText placeholder="Hora inicio"/>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="hora_inicio" type="Number" pInputText placeholder="Hora inicio"/>
                                     </span>
                               </div>
                               <div class="field col-3">
                                     <label htmlFor="amount">Hasta</label>
                                     <span class="col-12" class="p-input-icon-left">
                                           <i class="pi pi-stopwatch"></i>
-                                          <input type="number" pInputText placeholder="Hora fin"/>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="hora_fin " type="number" pInputText placeholder="Hora fin"/>
                                     </span>
                               </div>
 
@@ -112,10 +139,12 @@
       
                               <div class="field col-2">
                                     
-                                          <p-button label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="right"></p-button>
+                                          <p-button (click)="updateValues()" label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="right"></p-button>
                                     
                               </div>
                         </div>
+
+                       </form>
                         
                   
             </div>

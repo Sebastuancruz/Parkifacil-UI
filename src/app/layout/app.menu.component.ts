@@ -44,8 +44,9 @@ export class AppMenuComponent implements OnInit {
                     items:[
                         { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
                         { label: 'Usuarios de sistema', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
-                        { label: 'Costo hora ciudadano', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/costo-hora'] },
-                        { label: 'Auditoria', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/auditoria'] },
+                        { label: 'Parametros', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/parametros'] },
+                        { label: 'Parametros ticket', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/parametros-ticket-multa'] },
+                        // { label: 'Auditoria', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/auditoria'] },
                     ]
                 }
             ];

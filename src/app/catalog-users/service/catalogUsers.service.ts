@@ -8,7 +8,7 @@ interface Agente{
       email: string;
       password: string;
       telefono: string;
-      direccion: string;
+      direccion?: string;
       rol: string;
 }
 

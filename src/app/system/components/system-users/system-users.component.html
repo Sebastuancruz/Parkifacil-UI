@@ -21,7 +21,7 @@
 				</li>
 			</ul>
 			<br>
-
+                  <p-toast></p-toast>
 			<p-toolbar styleClass="mb-4">
 				<ng-template pTemplate="left">
 
@@ -60,7 +60,7 @@
 				</td>
 				<td style="width:14%; min-width:15rem;">
 						<span class="p-column-title">Correo</span>
-						{{product.correo}}
+						{{product.email}}
 				</td>
                         <td style="width:14%; min-width:15rem;">
                               <span class="p-column-title">Rol</span>
@@ -83,78 +83,68 @@
 
 
       <p-dialog header="Registrar usuario" [(visible)]="visibleModal" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
-            <div class="p-fluid grid">
-                  <div class="field col-4">
-                        <label htmlFor="amount">Rol</label>
-                        <p-dropdown  [options]="roles" [(ngModel)]="selectedRol" optionLabel="rol" [showClear]="true" placeholder="Selecciona un rol"></p-dropdown>
+            <form [formGroup]="nuevoUsuarioForm">
+
+                  <div class="p-fluid grid">
+                        <div class="field col-4">
+                              <label htmlFor="amount">Rol</label>
+                              <p-dropdown [ngModelOptions]="{standalone: true}" [options]="roles" [(ngModel)]="selectedRol" optionLabel="rol" [showClear]="true" placeholder="Selecciona un rol"></p-dropdown>
+                        </div>
+                        <div class="field col-8">
+                              <label htmlFor="amount">Nombre</label>
+                              <span class="p-input-icon-left">
+                                    <i class="pi pi-user"></i>
+                                    <input formControlName="nombre" type="text" pInputText placeholder="Ingresar nombre" />
+                              </span>
+                        </div>
                   </div>
-                  <div class="field col-8">
-                        <label htmlFor="amount">Nombre</label>
-                        <span class="p-input-icon-left">
-                              <i class="pi pi-user"></i>
-                              <input type="text" pInputText placeholder="Ingresar nombre" />
-                        </span>
+      
+                  <div class="p-fluid grid">
+      
+                        <div class="field col-6">
+                              <label htmlFor="amount">Correo</label>
+                              <span class="p-input-icon-left">
+                                    <i class="pi pi-envelope"></i>
+                                    <input formControlName="email" type="email" pInputText placeholder="Ingresar correo" />
+                              </span>
+                        </div>
+      
+                        <div class="field col-6">
+                              <label htmlFor="amount">Telefono</label>
+                              <span class="p-input-icon-left">
+                                    <i class="pi pi-whatsapp"></i>
+                                    <input formControlName="telefono" type="text" pInputText placeholder="Ingresar telefono" />
+                              </span>
+                        </div>
+      
                   </div>
-            </div>
-
-            <div class="p-fluid grid">
-
-                  <div class="field col-6">
-                        <label htmlFor="amount">Correo</label>
-                        <span class="p-input-icon-left">
-                              <i class="pi pi-envelope"></i>
-                              <input type="email" pInputText placeholder="Ingresar correo" />
-                        </span>
+      
+                  <div class="p-fluid grid">
+      
+                        <div class="field col-6">
+                              <label htmlFor="amount">Contraseña</label>
+                              <span class="p-input-icon-left">
+                                    <i class="pi pi-eye"></i>
+                                    <input formControlName="password"  type="email" pInputText placeholder="Ingresar contraseña" />
+                              </span>
+                        </div>
+      
+                        <div class="field col-6">
+                              <label htmlFor="amount">Repetir contraseña</label>
+                              <span class="p-input-icon-left">
+                                    <i class="pi pi-eye"></i>
+                                    <input formControlName="passwordRepeat" type="text" pInputText placeholder="Ingresar contraseña" />
+                              </span>
+                        </div>
+      
                   </div>
-
-                  <div class="field col-6">
-                        <label htmlFor="amount">Telefono</label>
-                        <span class="p-input-icon-left">
-                              <i class="pi pi-whatsapp"></i>
-                              <input type="text" pInputText placeholder="Ingresar telefono" />
-                        </span>
-                  </div>
-
-            </div>
-
-            
-            <!-- <div class="p-fluid grid">
-
-                  <div class="field col-12">
-                        <label htmlFor="amount">Dirección</label>
-                        <span class="p-input-icon-left">
-                              <i class="pi pi-map-marker"></i>
-                              <input type="text" pInputText placeholder="Ingresar direccion"/>
-                        </span>
-                  </div>
-
-
-            </div> -->
-
-            <div class="p-fluid grid">
-
-                  <div class="field col-6">
-                        <label htmlFor="amount">Contraseña</label>
-                        <span class="p-input-icon-left">
-                              <i class="pi pi-eye"></i>
-                              <input type="email" pInputText placeholder="Ingresar contraseña" />
-                        </span>
-                  </div>
-
-                  <div class="field col-6">
-                        <label htmlFor="amount">Repetir contraseña</label>
-                        <span class="p-input-icon-left">
-                              <i class="pi pi-eye"></i>
-                              <input type="text" pInputText placeholder="Ingresar contraseña" />
-                        </span>
+      
+                  <div class="p-fluid grid">
+                        <div class="field col-9"></div>
+                        <div class="field col-3">
+                              <p-button (click)="registrarUsuario()" label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="left"></p-button>
+                        </div>
                   </div>
 
-            </div>
-
-            <div class="p-fluid grid">
-                  <div class="field col-9"></div>
-                  <div class="field col-3">
-                        <p-button (click)="hideDialog()" label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="left"></p-button>
-                  </div>
-            </div>
+            </form>
       </p-dialog>

@@ -13,6 +13,7 @@ import { AuditComponent } from './system/components/audit/audit.component';
 import { PenaltyPaymentComponent } from './penalty-payment/components/penalty-payment/penalty-payment.component';
 import { loginGuard } from './guards/login.guard';
 import { SalesHistoryComponent } from './ticket-sales/components/sales-history/sales-history.component';
+import { TicketParamsComponent } from './system/components/ticket-params/ticket-params.component';
 
 
 @NgModule({
@@ -30,10 +31,11 @@ import { SalesHistoryComponent } from './ticket-sales/components/sales-history/s
                     { path:'venta-ticket', component:TicketSalesComponent},
                     { path:'configuracion', component: ConfigurationComponent},
                     { path:'usuarios-sistema', component: SystemUsersComponent},
-                    { path:'costo-hora', component:CitizenPaymentComponent},
+                    { path:'parametros', component:CitizenPaymentComponent},
                     { path:'auditoria', component: AuditComponent},
-                    { path:'cobro-multas', component:PenaltyPaymentComponent},
-                    { path:'historial-ventas', component: SalesHistoryComponent}
+                    { path:'cobro-multas', component:PenaltyPaymentComponent}, 
+                    { path:'historial-ventas', component: SalesHistoryComponent},
+                    { path:'parametros-ticket-multa', component:TicketParamsComponent}
                 ]
             },{path: '**', redirectTo: '/notfound'}
             
