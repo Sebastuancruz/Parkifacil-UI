@@ -16,6 +16,15 @@ interface Costos{
   valorHacendario: number
   }
 
+  interface Parametros{
+    municipio: string;
+    eslogan: string;
+    letrero: string;
+    fundamento: string;
+    footerMulta: string;
+    costoMulta: number;
+  }
+
 @Injectable({
   providedIn: 'root'
 })
@@ -45,8 +54,18 @@ export class SystemService {
     return this.http.get<any>(environment.API_URL + API_URLS.GET_COSTOS_SISTEMA, this.httpOptions);
   }
 
+  getParametros(){
+    this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+    return this.http.get<any>(environment.API_URL + API_URLS.GET_PARAMETROS_TICKET_MULTA, this.httpOptions);
+  }
+
   updateCostos(datos: Costos){
     this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
     return this.http.post<any>(environment.API_URL + API_URLS.UPDATE_COSTOS,datos,this.httpOptions);
+  }
+
+  updateParametros(datos: Parametros){
+    this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+    return this.http.post<any>(environment.API_URL + API_URLS.UPDATE_PARAMETROS,datos,this.httpOptions);
   }
 }
