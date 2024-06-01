@@ -15,7 +15,7 @@
                             <i class="pi pi-angle-right text-500 line-height-3"></i>
                       </li>
                       <li>
-                            <span class="text-900 line-height-3 ">Parametros ticket</span>
+                            <span class="text-900 line-height-3 ">Parametros ticket y multa</span>
                       </li>
                 </ul>
                 <br>
@@ -94,6 +94,14 @@
                                   <i class="pi pi-money-bill"></i>
                                   <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="costoMulta" type="number" pInputText placeholder="Ingresar costo"/>
                             </span>
+                      </div>
+
+                      <div class="field col-4">
+                        <label htmlFor="amount">Costo máximo de multa por código hacendario</label>
+                        <span class="col-12" class="p-input-icon-left">
+                              <i class="pi pi-money-bill"></i>
+                              <input disabled [ngModelOptions]="{standalone: true}"  [(ngModel)]="costoMaximoMulta" type="number" pInputText placeholder="Ingresar costo"/>
+                        </span>
                       </div>
                 </div>
                     

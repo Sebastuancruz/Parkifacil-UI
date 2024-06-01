@@ -17,6 +17,7 @@ interface Parametros{
   fundamento: string;
   footerMulta: string;
   costoMulta: number;
+  costoMaximoMulta;
 }
 
 @Component({
@@ -45,6 +46,7 @@ export class TicketParamsComponent implements OnInit{
   fundamento: string = '';
   footerMulta: string = '';
   costoMulta: number = 0;
+  costoMaximoMulta: number = 0;
 
   parametrosForm: FormGroup;
 
@@ -58,6 +60,14 @@ export class TicketParamsComponent implements OnInit{
   }
 
   updateValues(){
+
+    if(this.costoMulta>this.costoMaximoMulta){
+
+      this.addWarning('error',`El costo de la multa debe ser menor 
+      al costo del código hacendario`,'Advertencia')
+
+    }else{
+
     let saveValue;
     
     this.parametrosForm.controls['municipio'].setValue(this.municipio)
@@ -66,6 +76,7 @@ export class TicketParamsComponent implements OnInit{
     this.parametrosForm.controls['fundamento'].setValue(this.fundamento)
     this.parametrosForm.controls['footerMulta'].setValue(this.footerMulta)
     this.parametrosForm.controls['costoMulta'].setValue(this.costoMulta)
+    this.parametrosForm.controls['costoMaximoMulta'].setValue(this.costoMaximoMulta)
 
     saveValue = this.parametrosForm.value
 
@@ -82,7 +93,7 @@ export class TicketParamsComponent implements OnInit{
       }
     })
 
-
+    }
   }
 
   createForm(): FormGroup{
@@ -93,6 +104,7 @@ export class TicketParamsComponent implements OnInit{
 			fundamento: ['',],
 			footerMulta: ['',],
 			costoMulta: [0, ],
+      costoMaximoMulta:[0,],
 		});
 	}
 
@@ -106,6 +118,7 @@ export class TicketParamsComponent implements OnInit{
         this.fundamento = data.fundamento
         this.footerMulta = data.footerMulta
         this.costoMulta = data.costoMulta
+        this.costoMaximoMulta = data.costoMaximoMulta
 
       }, error: (error) =>{
         this.addWarning('error','Error al obtener los parametros','Advertencia')

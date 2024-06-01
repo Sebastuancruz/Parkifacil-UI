@@ -43,15 +43,28 @@ export class AppMenuComponent implements OnInit {
                     label:'Sistema',
                     items:[
                         { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
-                        { label: 'Usuarios de sistema', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
+                        // { label: 'Usuarios de sistema', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
                         { label: 'Parametros', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/parametros'] },
-                        { label: 'Parametros ticket', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/parametros-ticket-multa'] },
+                        { label: 'Parametros ticket y multa', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/parametros-ticket-multa'] },
                         // { label: 'Auditoria', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/auditoria'] },
                     ]
                 }
             ];
 
             this.router.navigate(['/home/configuracion'])
+        }
+
+        if(sessionStorage.getItem("rol") == 'ADMINISTRADOR'){
+            this.model = [
+                {
+                    label:'Administrador',
+                    items:[
+                        { label: 'Usuarios de sistema', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
+                    ]
+                }
+            ];
+
+            this.router.navigate(['/home/usuarios-sistema'])
         }
     }
 }

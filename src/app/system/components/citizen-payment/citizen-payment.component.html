@@ -78,7 +78,7 @@
                                     </span>
                               </div>
                               <div class="field col-3">
-                                    <label htmlFor="amount">Costo máximo por ticket</label>
+                                    <label htmlFor="amount">Venta máxima permitida por ticket</label>
                                     <span class="col-12" class="p-input-icon-left">
                                           <i class="pi pi-money-bill"></i>
                                           <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="ticketMaximo" type="number" pInputText placeholder="$8.00"/>
@@ -99,7 +99,8 @@
                                     <label htmlFor="amount">Valor máximo código hacendario</label>
                                     <span class="col-12" class="p-input-icon-left">
                                           <i class="pi pi-money-bill"></i>
-                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="valorHacendario" type="number" pInputText placeholder="Ingresar costo"/>
+                                          <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="valorHacendario" type="number" pInputText placeholder="Ingresar costo"
+                                          disabled/>
                                     </span>
                               </div>
                         </div>

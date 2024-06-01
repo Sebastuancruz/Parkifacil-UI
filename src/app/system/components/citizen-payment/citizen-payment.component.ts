@@ -69,6 +69,13 @@ export class CitizenPaymentComponent implements OnInit{
 
   updateValues(){
 
+    if(this.costoAuto > this.valorHacendario || this.costoMoto > this.valorHacendario){
+
+      this.addWarning('error',`El costo de la hora debe ser 
+      menor al valor máximo del código hacendario`,'Advertencia')
+
+    }else{
+
     let saveValue;
     
     this.costosForm.controls['costoAuto'].setValue(this.costoAuto)
@@ -92,11 +99,13 @@ export class CitizenPaymentComponent implements OnInit{
           this.getCostos();
         }, 1000);
       },error: (error)=> {
-        this.addWarning('error','Datos actualizados correctamente','Advertencia')
+        this.addWarning('error','Error al actualizar los datos','Advertencia')
         throw new console.error(error);
       },
     })
+
   }
+}
 
   createForm(): FormGroup{
 		return this.costosForm = this.formBuilder.group({
