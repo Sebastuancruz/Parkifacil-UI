@@ -9,12 +9,14 @@ import { SystemService } from '../../service/system.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { InputMaskModule } from 'primeng/inputmask';
 
 interface Costos{
 costoAuto: number
 costoMoto : number
-hora_fin: number
-hora_inicio: number
+hora_fin: any
+hora_inicio: any
 paqueteDesde: number
 paqueteHasta: number
 intervalo:number
@@ -35,7 +37,10 @@ saldoMaximo: number
     CalendarModule,
     ReactiveFormsModule,
     FormsModule,
-    ToastModule
+    ToastModule,
+    InputNumberModule,
+    InputMaskModule,
+    CalendarModule
   ],
   providers:[MessageService],
   templateUrl: './citizen-payment.component.html',
@@ -46,8 +51,8 @@ export class CitizenPaymentComponent implements OnInit{
 
   costoAuto: number = 0
   costoMoto : number = 0
-  hora_fin: number = 0
-  hora_inicio: number = 0
+  hora_fin: Date|undefined
+  hora_inicio: Date|undefined
   paqueteDesde: number = 0
   paqueteHasta: number = 0
   porcentajeGanancia: number = 0
@@ -57,6 +62,11 @@ export class CitizenPaymentComponent implements OnInit{
   saldoMaximo: number = 0
 
   costosForm: FormGroup
+
+  minInicio = new Date();
+  maxInicio = new Date();
+  minFinal = new Date();
+  maxFinal = new Date();
   
   constructor(
     private formBuilder: FormBuilder,
@@ -65,6 +75,13 @@ export class CitizenPaymentComponent implements OnInit{
   ngOnInit(){
     this.getCostos()
     this.createForm()
+
+    this.minInicio.setHours(7,0,0,0)
+    this.maxInicio.setHours(11,0,0,0)
+    
+    this.minFinal.setHours(12,0,0,0)
+    this.maxFinal.setHours(24,0,0,0)
+
   }
 
   updateValues(){
@@ -74,14 +91,28 @@ export class CitizenPaymentComponent implements OnInit{
       this.addWarning('error',`El costo de la hora debe ser 
       menor al valor máximo del código hacendario`,'Advertencia')
 
+    }else if(this.paqueteHasta > this.saldoMaximo){
+
+      this.addWarning('error',`El paquete máximo no debe ser mayor 
+      que el saldo máximo permitido `,'Advertencia')
+
     }else{
 
     let saveValue;
+      
+    let startHours = this.hora_inicio.getHours().toString().padStart(2, '0')
+    let startMinutes = this.hora_inicio.getMinutes().toString().padStart(2, '0')
+    let formatedStart = `${startHours}:${startMinutes}`
+
+    let endHours = this.hora_fin.getHours().toString().padStart(2, '0')
+    let endMinutes = this.hora_fin.getMinutes().toString().padStart(2, '0')
+    let formatedEnd = `${endHours}:${endMinutes}`
+
     
     this.costosForm.controls['costoAuto'].setValue(this.costoAuto)
     this.costosForm.controls['costoMoto'].setValue(this.costoMoto)
-    this.costosForm.controls['hora_fin'].setValue(this.hora_fin)
-    this.costosForm.controls['hora_inicio'].setValue(this.hora_inicio)
+    this.costosForm.controls['hora_fin'].setValue(formatedEnd)
+    this.costosForm.controls['hora_inicio'].setValue(formatedStart)
     this.costosForm.controls['paqueteDesde'].setValue(this.paqueteDesde)
     this.costosForm.controls['paqueteHasta'].setValue(this.paqueteHasta)
     this.costosForm.controls['intervalo'].setValue(this.intervalo)
@@ -91,6 +122,9 @@ export class CitizenPaymentComponent implements OnInit{
     this.costosForm.controls['saldoMaximo'].setValue(this.saldoMaximo)
 
     saveValue = this.costosForm.value 
+
+    console.log(saveValue)
+    console.log(this.hora_inicio)
 
     this.systemService.updateCostos(saveValue).subscribe({
       next: (data) => {
@@ -127,11 +161,17 @@ export class CitizenPaymentComponent implements OnInit{
     this.systemService.getCostosSistema().subscribe({
 
       next: (data:Costos) => {
+
+        let inicio = new Date();
+        let fin = new Date();
+
+        inicio.setHours(data.hora_inicio[0], data.hora_inicio[1],0,0)
+        fin.setHours(data.hora_fin[0], data.hora_fin[1],0,0)
         
         this.costoAuto = data.costoAuto | 0
         this.costoMoto = data.costoMoto | 0
-        this.hora_fin = data.hora_fin | 0
-        this.hora_inicio = data.hora_inicio | 0
+        this.hora_fin = fin;
+        this.hora_inicio = inicio;
         this.paqueteDesde = data.paqueteDesde | 0
         this.paqueteHasta = data.paqueteHasta | 0
         this.porcentajeGanancia = data.porcentajeGanancia | 0

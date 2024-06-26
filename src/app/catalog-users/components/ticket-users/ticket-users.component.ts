@@ -65,7 +65,7 @@ export class TicketUsersComponent implements OnInit {
 	}
 
 	editProduct(product: any){
-		let idAgente = product.agente.id_usuario_plataforma
+		let idAgente = product.agente.id
 		this.header = `Vendedor: ${product.agente.nombre}`
 
 		this.catalogUsers.getHistorialAgente(idAgente).subscribe((data)=>{

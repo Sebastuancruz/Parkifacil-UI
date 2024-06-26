@@ -30,7 +30,7 @@
 
 					<span class="block mt-2 md:mt-0 p-input-icon-left">
 						<i class="pi pi-search"></i>
-						<input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..."  class="w-full sm:w-auto"/>
+						<input pInputText type="text" (input)="dtUsuarios.filterGlobal($event.target.value, 'contains')" placeholder="Search..."  class="w-full sm:w-auto"/>
 					</span>
 						
 				</ng-template>
@@ -40,7 +40,7 @@
 			</ng-template>
 		</p-toolbar>
 
-		<p-table [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['name','country.name','representative.name','status']" 
+		<p-table #dtUsuarios [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['nombre','email','representative.name','status']" 
 		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" 
 		[(selection)]="selectedProducts" selectionMode="multiple" [rowHover]="true" dataKey="id">
 
@@ -65,12 +65,12 @@
                         <td style="width:16%; min-width:10rem; ">
                               <span class="p-column-title">Tipo agente</span>
 
-					@if (product.rol == "AGENTE_TICKETS") {
+					@if (product.rol.descripcion == "AGENTE_TICKETS") {
 						<!-- {{product.rol}} -->
 						Vendedor de tickets
 					}
 
-					@if (product.rol == "AGENTE_MULTAS") {
+					@if (product.rol.descripcion == "AGENTE_MULTAS") {
 						<!-- {{product.rol}} -->
 						Agente de multas
 					}

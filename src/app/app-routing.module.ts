@@ -14,6 +14,7 @@ import { PenaltyPaymentComponent } from './penalty-payment/components/penalty-pa
 import { loginGuard } from './guards/login.guard';
 import { SalesHistoryComponent } from './ticket-sales/components/sales-history/sales-history.component';
 import { TicketParamsComponent } from './system/components/ticket-params/ticket-params.component';
+import { PenaltyReasonComponent } from './system/components/penalty-reason/penalty-reason.component';
 
 
 @NgModule({
@@ -35,7 +36,8 @@ import { TicketParamsComponent } from './system/components/ticket-params/ticket-
                     { path:'auditoria', component: AuditComponent},
                     { path:'cobro-multas', component:PenaltyPaymentComponent}, 
                     { path:'historial-ventas', component: SalesHistoryComponent},
-                    { path:'parametros-ticket-multa', component:TicketParamsComponent}
+                    { path:'parametros-ticket-multa', component:TicketParamsComponent},
+                    { path: 'motivos-multa', component:PenaltyReasonComponent}
                 ]
             },{path: '**', redirectTo: '/notfound'}
             

@@ -9,6 +9,7 @@ import { SystemService } from '../../service/system.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { InputNumberModule } from 'primeng/inputnumber';
 
 interface Parametros{
   municipio: string;
@@ -31,7 +32,8 @@ interface Parametros{
     InputTextareaModule,
     ToastModule, 
     ReactiveFormsModule,
-    FormsModule
+    FormsModule,
+    InputNumberModule
   ],
   providers:[MessageService],
   templateUrl: './ticket-params.component.html',

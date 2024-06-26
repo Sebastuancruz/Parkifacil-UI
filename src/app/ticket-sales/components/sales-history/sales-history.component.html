@@ -27,7 +27,7 @@
 
 					<span class="block mt-2 md:mt-0 p-input-icon-left">
 						<i class="pi pi-search"></i>
-						<input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..."  class="w-full sm:w-auto"/>
+						<input pInputText type="text" (input)="dtHistorial.filterGlobal($event.target.value, 'contains')" placeholder="Search..."  class="w-full sm:w-auto"/>
 					</span>
 						<!-- <div class="my-2">
 								<button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
@@ -40,7 +40,7 @@
 			</ng-template> -->
 		</p-toolbar>
 
-		<p-table [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['name','country.name','representative.name','status']" 
+		<p-table #dtHistorial [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['paquete','agente.nombre','fecha','status']" 
 		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" 
 		[(selection)]="selectedProducts" selectionMode="multiple" [rowHover]="true" dataKey="id">
 

@@ -79,7 +79,7 @@ export class TicketSalesComponent implements OnInit{
 constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
   private messageService: MessageService) {}
 
-  ngOnInit(): void {
+  ngOnInit(){
     this.getAgentesTicket();
     this.getDate();
     this.createForm();
@@ -160,8 +160,6 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
 
       this.ventaTicketsForm.controls['paquete'].setValue(this.saldoAplicado)
       this.ventaTicketsForm.controls['agente'].setValue(this.selectedProduct.idUsuarioPlataforma)
-      // this.ventaTicketsForm.controls['costo_ciudadano'].setValue(this.costoAuto)
-      // this.ventaTicketsForm.controls['costo_municipio'].setValue(this.costoAuto)
       this.ventaTicketsForm.controls['usuarioMunicipio'].setValue(this.idMunicipal)
 
 			let saveValue = this.ventaTicketsForm.value;
@@ -178,7 +176,7 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
   
         }, error: (errorData) => {
 
-          this.addWarning("error","Error al registrar venta","Error")
+          this.addWarning("error",errorData.error.message,"Error")
           console.log(errorData)
           
         },complete: () => {

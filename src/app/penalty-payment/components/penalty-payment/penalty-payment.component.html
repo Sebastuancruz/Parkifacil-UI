@@ -29,7 +29,7 @@
 
 					<span class="block mt-2 md:mt-0 p-input-icon-left">
 						<i class="pi pi-search"></i>
-						<input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Buscar placa"  class="w-full sm:w-auto"/>
+						<input pInputText type="text" (input)="dtMultas.filterGlobal($event.target.value, 'contains')" placeholder="Buscar placa"  class="w-full sm:w-auto"/>
 					</span>
 						<!-- <div class="my-2">
 								<button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
@@ -43,7 +43,7 @@
 		</p-toolbar>
 
 
-		<p-table [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['name','country.name','representative.name','status']" 
+		<p-table #dtMultas [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['placa','tipo','marca','modelo']" 
 		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" 
 		[(selection)]="selectedProducts" selectionMode="multiple" [rowHover]="true" dataKey="id">
 
@@ -94,14 +94,14 @@
 
       <p-dialog header="Pagar multa" [(visible)]="visibleModal" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
             <div class="p-fluid grid">
-                  <div class="field col-4">
+                  <div class="field col-8">
                         <label htmlFor="amount">Vehiculo</label>
                         <span class="p-input-icon-left">
                               <i class="pi pi-car"></i>
                               <input type="text" [(ngModel)]="vehiculo" pInputText disabled/>
                         </span>
                   </div>
-                  <div class="field col-8">
+                  <div class="field col-4">
                         <label htmlFor="amount">Tipo multa</label>
                         <span class="p-input-icon-left">
                               <i class="pi pi-info-circle"></i>
@@ -115,7 +115,7 @@
 
             <div class="p-fluid grid">
 
-                  <div class="field col-6">
+                  <div class="field col-3">
                         <label htmlFor="amount">Monto</label>
                         <span class="p-input-icon-left">
                               <i class="pi pi-money-bill"></i>
@@ -123,13 +123,21 @@
                         </span>
                   </div>
 
-                  <div class="field col-6">
+                  <div class="field col-4">
                         <label htmlFor="amount">Agente</label>
                         <span class="p-input-icon-left">
                               <i class="pi pi-user"></i>
                               <input type="text" pInputText [(ngModel)]="agente" disabled/>
                         </span>
                   </div>
+
+				  <div class="field col-5">
+					<label htmlFor="amount">Folio</label>
+					<span class="p-input-icon-left">
+						  <i class="pi pi-info-circle"></i>
+						  <input type="text" [(ngModel)]="folio" pInputText [disabled]="pagada"/>
+					</span>
+			  </div>
 
             </div>
 

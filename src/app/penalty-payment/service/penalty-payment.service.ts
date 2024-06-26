@@ -26,8 +26,8 @@ export class PaymentService {
             return this.http.get<any>(environment.API_URL + API_URLS.GET_MULTAS_TOTAL, this.httpOptions);
       }
 
-      pagarMulta(id: number){
+      pagarMulta(id: number, folio:string = "NA"){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.put<any>(environment.API_URL + API_URLS.PUT_PAGAR_MULTA + id,{},this.httpOptions);
+            return this.http.put<any>(environment.API_URL+API_URLS.PUT_PAGAR_MULTA+id+"/"+folio,{},this.httpOptions);
       }
 }

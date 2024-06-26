@@ -43,8 +43,8 @@ export class SystemUsersComponent implements OnInit{
   roles = [
     {id:1, rol:"ADMINISTRADOR"},
     {id:2, rol:"VENTAS"},
-    {id:3, rol:"AUDITOR"},
-    {id:3, rol:"SISTEMA"}
+    {id:3, rol:"SISTEMA"},
+    {id:6, rol:"AUDITOR"},
   ]
 
   selectedRol: any;
@@ -71,11 +71,12 @@ export class SystemUsersComponent implements OnInit{
 
   createForm(): FormGroup{
 		return this.nuevoUsuarioForm = this.formBuilder.group({
-			rol: ['',],
+			rol: [,],
 			nombre: ['', Validators.required],
 			email: ['', Validators.required],
       telefono: ['', Validators.required],
 			password: ['', Validators.required],
+      iniciales:['',Validators.required],
 			passwordRepeat: ['',Validators.required],
 		});
 	}
@@ -84,7 +85,7 @@ export class SystemUsersComponent implements OnInit{
 
     if(this.nuevoUsuarioForm.valid && this.selectedRol){
 
-      this.nuevoUsuarioForm.controls['rol'].setValue(this.selectedRol.rol)
+      this.nuevoUsuarioForm.controls['rol'].setValue(this.selectedRol.id)
 			let saveValue = this.nuevoUsuarioForm.value;
 
       if(saveValue.password !== saveValue.passwordRepeat){

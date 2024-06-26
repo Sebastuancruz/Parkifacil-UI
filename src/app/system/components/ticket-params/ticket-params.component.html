@@ -91,9 +91,15 @@
                       <div class="field col-3">
                             <label htmlFor="amount">Costo multa</label>
                             <span class="col-12" class="p-input-icon-left">
-                                  <i class="pi pi-money-bill"></i>
-                                  <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="costoMulta" type="number" pInputText placeholder="Ingresar costo"/>
-                            </span>
+                                  <!-- <i class="pi pi-money-bill"></i> -->
+                                  <!-- <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="costoMulta" type="number" pInputText placeholder="Ingresar costo"/> -->
+
+
+                            <p-inputNumber mode="currency" currency="USD" locale="en-US" 
+                            [ngModelOptions]="{standalone: true}"  [(ngModel)]="costoMulta" type="number" placeholder="Ingresar costo"
+                            />
+                            
+                              </span>
                       </div>
 
                       <div class="field col-4">

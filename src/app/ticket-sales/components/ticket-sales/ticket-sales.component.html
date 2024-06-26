@@ -69,8 +69,12 @@
                   <input [ngModelOptions]="{standalone: true}" [(ngModel)]="saldoAplicado" pInputText type="number" pKeyFilter="int" placeholder="Calculando" disabled/>
             </div>
             <div class="field col-3">
-                  <label htmlFor="user">Costo hora ciudadano</label>
+                  <label htmlFor="user">Costo hora auto</label>
                   <input pInputText type="number" pKeyFilter="int" placeholder="Costo" [ngModelOptions]="{standalone: true}"  disabled [(ngModel)]="costoAuto"/>
+            </div>
+            <div class="field col-3">
+                  <label htmlFor="user">Costo hora moto</label>
+                  <input pInputText type="number" pKeyFilter="int" placeholder="Costo" [ngModelOptions]="{standalone: true}"  disabled [(ngModel)]="costoMoto"/>
             </div>
             <div class="field col-3">
                   <label htmlFor="user">Comisión</label>

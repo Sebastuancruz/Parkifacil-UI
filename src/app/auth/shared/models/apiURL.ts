@@ -15,5 +15,7 @@ export enum API_URLS{
       GET_COSTOS_SISTEMA = 'sistema/costos',
       UPDATE_COSTOS = 'sistema/costos/actualizar',
       UPDATE_PARAMETROS = 'sistema/parametros/ticket/multa',
-      GET_PARAMETROS_TICKET_MULTA = 'sistema/parametros'
+      GET_PARAMETROS_TICKET_MULTA = 'sistema/parametros',
+      GET_MOTIVOS_MULTA = 'multas/motivos',
+      POST_MOTIVOS_MULTA = 'multas/motivos/registrar',
 }

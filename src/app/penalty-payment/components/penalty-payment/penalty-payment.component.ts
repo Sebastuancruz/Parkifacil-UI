@@ -54,6 +54,8 @@ export class PenaltyPaymentComponent implements OnInit{
 
   pagada: boolean | undefined
 
+  folio: string | undefined
+
   constructor(private messageService: MessageService,){}
   
   ngOnInit(): void {
@@ -70,13 +72,14 @@ export class PenaltyPaymentComponent implements OnInit{
   showDialog(product: any): void{
     console.log(product);
 
-    this.vehiculo = product.vehiculo;
+    this.vehiculo = `${product?.placa} ${product.marca} ${product.modelo}`;
     this.tipoMulta = product.tipo;
     this.monto = product.monto;
     this.agente = product.agente.nombre;
     this.idMulta = product.id
     this.visibleModal = true;
     this.pagada = product.pagada;
+    this.folio = product.folio_municipio;
   }
 
   hideDialog(): void{
@@ -87,21 +90,24 @@ export class PenaltyPaymentComponent implements OnInit{
     this.agente = undefined
     this.idMulta = undefined
     this.pagada = undefined
+    this.folio = undefined
   }
 
   getMultas(){
     this.paymentService.getMultasTotal().subscribe((data)=>{
       this.products = data;
-      this.products.sort((a, b) => (a.id < b.id ? -1 : 1));
+      this.products.sort((a, b) => (a.id > b.id ? -1 : 1));
     })
   }
 
   pagarMulta(){
-    this.paymentService.pagarMulta(this.idMulta).subscribe({
+    let folioPago = this.folio;
+    this.paymentService.pagarMulta(this.idMulta, folioPago).subscribe({
       next: (data) =>{
         this.addWarning("success", "Multa pagada corrrectamente","Pago")
         this.getMultas();
         this.hideDialog();
+        this.folio = undefined;
       }, error: (errorData) =>{ 
         this.addWarning("error", "Error al pagar multa","Error")
       }

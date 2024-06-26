@@ -54,8 +54,8 @@ export class AgentUsersComponent implements OnInit {
 	selectedProducts: any[] = [];
 	products:Agente[]
 	roles = [
-		{id:1, rol:"Vendedor de tickets", clave:"AGENTE_TICKETS"},
-		{id:2, rol:"Agente de multas", clave:"AGENTE_MULTAS"},
+		{id:4, rol:"Vendedor de tickets", clave:"AGENTE_TICKETS"},
+		{id:5, rol:"Agente de multas", clave:"AGENTE_MULTAS"},
 	]
 
 	selectedRol: Rol | undefined;
@@ -116,7 +116,7 @@ export class AgentUsersComponent implements OnInit {
 
 		if(this.nuevoAgenteForm.valid && this.selectedRol){
 
-			this.nuevoAgenteForm.controls['rol'].setValue(this.selectedRol.clave)
+			this.nuevoAgenteForm.controls['rol'].setValue(this.selectedRol.id)
 			let saveValue = this.nuevoAgenteForm.value;
 
 			if(saveValue.password !== saveValue.passwordRepeat){

@@ -6,8 +6,8 @@ import { environment } from 'src/environments/environment';
 interface Costos{
   costoAuto: number
   costoMoto : number
-  hora_fin: number
-  hora_inicio: number
+  hora_fin: string
+  hora_inicio: string
   paqueteDesde: number
   paqueteHasta: number
   intervalo:number
@@ -67,5 +67,15 @@ export class SystemService {
   updateParametros(datos: Parametros){
     this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
     return this.http.post<any>(environment.API_URL + API_URLS.UPDATE_PARAMETROS,datos,this.httpOptions);
+  }
+
+  getMotivosMulta(){
+    this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+    return this.http.get<any>(environment.API_URL + API_URLS.GET_MOTIVOS_MULTA, this.httpOptions);
+  }
+
+  postMotivoMulta(motivo:any){
+    this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+    return this.http.post<any>(environment.API_URL + API_URLS.POST_MOTIVOS_MULTA,motivo,this.httpOptions);
   }
 }
