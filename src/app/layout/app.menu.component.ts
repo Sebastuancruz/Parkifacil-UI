@@ -28,7 +28,6 @@ export class AppMenuComponent implements OnInit {
                         { label: 'Usuarios', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes'] },
                         { label: 'Venta de tickets', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
                         { label: 'Saldo vendedores', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
-                        // { label: 'Historial de ventas', icon: 'pi pi-fw pi-history', routerLink: ['/home/historial-ventas']},
                         { label: 'Actualización de multas', icon: 'pi pi-fw pi-wallet', routerLink: ['/home/cobro-multas']},
                         { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
                         { label: 'Parametros', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/parametros'] },
@@ -89,6 +88,19 @@ export class AppMenuComponent implements OnInit {
             ];
 
             this.router.navigate(['/home/usuarios-sistema'])
+        }
+
+        if(sessionStorage.getItem("rol") == 'AUDITOR_WEB'){
+            this.model = [
+                {
+                    label:'Auditor Web',
+                    items:[
+                        { label: 'Reportes de auditoria', icon: 'pi pi-fw pi-users', routerLink: ['/home/auditorias'] },
+                    ]
+                }
+            ];
+
+            this.router.navigate(['/home/auditorias'])
         }
     }
 }

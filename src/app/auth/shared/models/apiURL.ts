@@ -18,4 +18,5 @@ export enum API_URLS{
       GET_PARAMETROS_TICKET_MULTA = 'sistema/parametros',
       GET_MOTIVOS_MULTA = 'multas/motivos',
       POST_MOTIVOS_MULTA = 'multas/motivos/registrar',
+      GET_AUDITORIAS = 'auditoria',
 }

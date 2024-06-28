@@ -9,12 +9,12 @@ import { AgentUsersComponent } from './catalog-users/components/agent-users/agen
 import { ConfigurationComponent } from './system/components/configuration/configuration.component';
 import { SystemUsersComponent } from './system/components/system-users/system-users.component';
 import { CitizenPaymentComponent } from './system/components/citizen-payment/citizen-payment.component';
-import { AuditComponent } from './system/components/audit/audit.component';
 import { PenaltyPaymentComponent } from './penalty-payment/components/penalty-payment/penalty-payment.component';
 import { loginGuard } from './guards/login.guard';
 import { SalesHistoryComponent } from './ticket-sales/components/sales-history/sales-history.component';
 import { TicketParamsComponent } from './system/components/ticket-params/ticket-params.component';
 import { PenaltyReasonComponent } from './system/components/penalty-reason/penalty-reason.component';
+import { AuditReportComponent } from './audit/components/audit-report/audit-report.component';
 
 
 @NgModule({
@@ -33,11 +33,11 @@ import { PenaltyReasonComponent } from './system/components/penalty-reason/penal
                     { path:'configuracion', component: ConfigurationComponent},
                     { path:'usuarios-sistema', component: SystemUsersComponent},
                     { path:'parametros', component:CitizenPaymentComponent},
-                    { path:'auditoria', component: AuditComponent},
+                    { path:'auditorias', component: AuditReportComponent},
                     { path:'cobro-multas', component:PenaltyPaymentComponent}, 
                     { path:'historial-ventas', component: SalesHistoryComponent},
                     { path:'parametros-ticket-multa', component:TicketParamsComponent},
-                    { path: 'motivos-multa', component:PenaltyReasonComponent}
+                    { path: 'motivos-multa', component:PenaltyReasonComponent},
                 ]
             },{path: '**', redirectTo: '/notfound'}
             

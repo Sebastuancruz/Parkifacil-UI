@@ -44,7 +44,8 @@ export class SystemUsersComponent implements OnInit{
     {id:1, rol:"ADMINISTRADOR"},
     {id:2, rol:"VENTAS"},
     {id:3, rol:"SISTEMA"},
-    {id:6, rol:"AUDITOR"},
+    {id:6, rol:"AUDITOR MOVIL"},
+    {id:8, rol:"AUDITOR WEB"}
   ]
 
   selectedRol: any;
