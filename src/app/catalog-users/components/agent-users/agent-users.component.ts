@@ -12,6 +12,7 @@ import { ToastModule } from 'primeng/toast';
 import { ToolbarModule } from 'primeng/toolbar';
 import { CatalogUsersService } from '../../service/catalogUsers.service';
 import { DividerModule } from 'primeng/divider';
+import { InputMaskModule } from 'primeng/inputmask';
 
 interface Rol{
 	id:number,
@@ -39,7 +40,8 @@ interface Agente{
 	FormsModule,
 	ReactiveFormsModule,
 	ToastModule,
-	DividerModule
+	DividerModule,
+	InputMaskModule
 ],
  providers:[MessageService],
   templateUrl: './agent-users.component.html',

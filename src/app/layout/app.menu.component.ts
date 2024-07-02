@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { LayoutService } from './service/app.layout.service';
 import { MenuItem } from 'primeng/api';
 import { Router } from '@angular/router';
+import { throwError } from 'rxjs';
 
 @Component({
     selector: 'app-menu',
@@ -19,7 +20,11 @@ export class AppMenuComponent implements OnInit {
 
     ngOnInit() {
 
-        if(sessionStorage.getItem("rol") == 'ACCESO_MAESTRO'){
+        let rol = sessionStorage.getItem("rol");
+
+        switch(rol){
+            case 'ACCESO_MAESTRO':
+               
             this.model = [
                 {
                     label: 'ACCESO MAESTRO',
@@ -39,9 +44,9 @@ export class AppMenuComponent implements OnInit {
 
             this.router.navigate(['/home/usuarios-sistema'])
 
-        }
-
-        if(sessionStorage.getItem("rol") == 'VENTAS'){
+                break;
+            case 'VENTAS':
+                
             this.model = [
                 {
                     label: 'Ventas',
@@ -57,9 +62,9 @@ export class AppMenuComponent implements OnInit {
 
             this.router.navigate(['/home/agentes'])
 
-        }
-        
-        if(sessionStorage.getItem("rol") == 'SISTEMA'){
+                break;
+            case 'SISTEMA':
+                
             this.model = [
                 {
                     label:'Sistema',
@@ -75,9 +80,10 @@ export class AppMenuComponent implements OnInit {
             ];
 
             this.router.navigate(['/home/configuracion'])
-        }
 
-        if(sessionStorage.getItem("rol") == 'ADMINISTRADOR'){
+                break;
+            case 'ADMINISTRADOR':
+                
             this.model = [
                 {
                     label:'Administrador',
@@ -88,9 +94,11 @@ export class AppMenuComponent implements OnInit {
             ];
 
             this.router.navigate(['/home/usuarios-sistema'])
-        }
 
-        if(sessionStorage.getItem("rol") == 'AUDITOR_WEB'){
+            break;
+
+            case 'AUDITOR_WEB':
+                
             this.model = [
                 {
                     label:'Auditor Web',
@@ -101,6 +109,19 @@ export class AppMenuComponent implements OnInit {
             ];
 
             this.router.navigate(['/home/auditorias'])
+            break;
+
+            case 'AUDITOR':
+                this.router.navigate([''])
+                break;
+            
+            case 'AGENTE_TICKETS':
+                this.router.navigate([''])
+                break;
+
+            case 'AGENTE_MULTAS':
+                this.router.navigate([''])
+                break;
         }
     }
 }

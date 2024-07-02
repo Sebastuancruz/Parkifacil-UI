@@ -1,3 +1,4 @@
+import { Product } from './../../../demo/api/product';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -10,6 +11,8 @@ import { SystemService } from '../../service/system.service';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { CatalogUsersService } from 'src/app/catalog-users/service/catalogUsers.service';
+import { InputMaskModule } from 'primeng/inputmask';
+import { KeyFilterModule } from 'primeng/keyfilter';
 
 @Component({
   selector: 'app-system-users',
@@ -23,7 +26,9 @@ import { CatalogUsersService } from 'src/app/catalog-users/service/catalogUsers.
     DropdownModule, 
     FormsModule, 
     ReactiveFormsModule,
-    ToastModule
+    ToastModule,
+    InputMaskModule,
+    KeyFilterModule
 ],
   templateUrl: './system-users.component.html',
   providers:[MessageService],
@@ -35,10 +40,16 @@ export class SystemUsersComponent implements OnInit{
   userService = inject(CatalogUsersService)
 
   visibleModal: boolean = false;
+  deleteMod: boolean = false;
+  editMod: boolean = false;
 
   cols: any[] = [];
 	selectedProducts: any[] = [];
   products = []
+
+  deleteRol: string | undefined;
+  deleteName: string | undefined;
+
 
   roles = [
     {id:1, rol:"ADMINISTRADOR"},
@@ -50,8 +61,14 @@ export class SystemUsersComponent implements OnInit{
 
   selectedRol: any;
 
-  nuevoUsuarioForm: FormGroup; 
+  nuevoUsuarioForm: FormGroup;
+  editForm: FormGroup; 
 
+  deleteProd: any;
+
+  mainId: number;
+
+  editId: number | undefined;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -61,13 +78,118 @@ export class SystemUsersComponent implements OnInit{
 
     this.getUsuarios();
     this.createForm();
-    
+    this.createEditForm();
+    this.mainId = Number(sessionStorage.getItem("id"))
+
     this.cols = [
 			{ field: 'nombre', header: 'Nombre' },
 			{ field: 'Correo', header: 'Correo' },
 			{ field: 'rol', header: 'Rol' },
 	];
 
+  }
+
+  saveEdit(){
+    this.editForm.controls['id'].setValue(this.editId)
+    let saveValue = this.editForm.value;
+    console.log(saveValue);
+
+    this.userService.putUser(saveValue).subscribe({
+      next: (data) => {
+        this.addWarning('success','Usuario editado correctamente.','Notificación')
+      },
+      error: (errorData) => {
+        console.log(errorData);
+        
+        this.addWarning('error', "Error al editar usuario", "Advertencia")
+
+      },
+      complete: () => {
+        this.editMod = false;
+        this.editId = undefined;
+        this.editForm.reset();
+        this.getUsuarios();
+      }
+    })
+  }
+
+  edit(product: any){
+    this.editMod = true;
+    this.editId = product.idUsuarioPlataforma;
+
+  this.userService.getById(product.idUsuarioPlataforma).subscribe({
+      next: (data) => {
+        
+        console.log(data);
+
+        this.editForm.patchValue({
+          nombre: product.nombre,
+          email: product.email,
+          telefono: data.telefono,
+          iniciales: data.iniciales,
+        })
+
+      },
+      error: (errorData) => {
+        console.log(errorData);
+        this.addWarning('error', "Error al obtener usuario", "Advertencia")
+      },
+      complete: () => {
+        
+      }
+    }) 
+  }
+
+  cancelEdit(){
+    this.editMod = false;
+    this.editId = undefined;
+    this.editForm.reset();
+  }
+
+  createEditForm(): FormGroup{
+		return this.editForm = this.formBuilder.group({
+			id: [,],
+      nombre: ['',],
+			email: ['', ],
+      telefono: ['',],
+      iniciales:['',],
+		});
+	}
+
+  cancelDelete(){
+    this.deleteMod = false;
+    this.deleteProd = undefined;
+    this.deleteName = undefined;
+    this.deleteRol = undefined;
+  }
+
+  deleteModal(product: any){
+    this.deleteMod = true;
+    this.deleteProd = product;
+
+    this.deleteName = product.nombre;
+    this.deleteRol = product.rol.descripcion;
+  }
+
+  deleteProduct(){
+    this.userService.borradoLogico(this.deleteProd.idUsuarioPlataforma).subscribe({
+      next: (data) => {
+        this.addWarning('success','Usuario eliminado correctamente.','Notificación')
+      },
+      error: (errorData) => {
+        console.log(errorData);
+        
+        this.addWarning('error', "Error al eliminiar usuario", "Advertencia")
+
+      },
+      complete: () => {
+        this.getUsuarios();
+        this.deleteMod = false;
+        this.deleteProd = undefined;
+        this.deleteName = undefined;
+        this.deleteRol = undefined;
+      }
+    })
   }
 
   createForm(): FormGroup{

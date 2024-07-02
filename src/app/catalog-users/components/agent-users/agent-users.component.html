@@ -120,8 +120,12 @@
 			<div class="field col-6">
 				<label htmlFor="amount">Telefono</label>
 				<span class="p-input-icon-left">
-					<i class="pi pi-whatsapp"></i>
-					<input formControlName="telefono" type="text" pInputText placeholder="Ingresar telefono" />
+					<!-- <i class="pi pi-whatsapp"></i> -->
+					<!-- <input formControlName="telefono" type="text" pInputText placeholder="Ingresar telefono" /> -->
+					<p-inputMask 
+   									 mask="(999) 999-9999" 
+   									 formControlName="telefono"
+   									 placeholder="(000) 000-0000" />
 				</span>
 			</div>
 	

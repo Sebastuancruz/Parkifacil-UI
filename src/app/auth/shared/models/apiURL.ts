@@ -19,4 +19,7 @@ export enum API_URLS{
       GET_MOTIVOS_MULTA = 'multas/motivos',
       POST_MOTIVOS_MULTA = 'multas/motivos/registrar',
       GET_AUDITORIAS = 'auditoria',
+      BORRADO_LOGICO = 'administrador/borrar/',
+      GET_USUARIO = 'administrador/usuario/',
+      EDIT_USER = 'administrador/editar',
 }
