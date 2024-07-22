@@ -71,8 +71,23 @@ export class CatalogUsersService{
             return this.http.get<any>(environment.API_URL + API_URLS.GET_USUARIO + id, this.httpOptions);
       }
 
+      getSaldoAgenteById(id: number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_SALDO + id, this.httpOptions);  
+      }
+
       putUser(edit:any){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.put<any>(environment.API_URL + API_URLS.EDIT_USER,edit, this.httpOptions);
+      }
+
+      getVendedores(){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_VENDEDORES, this.httpOptions);
+      }
+
+      getVendedor(id:number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_VENDEDORES + "/" + id, this.httpOptions);
       }
 }

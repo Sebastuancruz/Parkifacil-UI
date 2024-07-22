@@ -101,14 +101,14 @@
                               <label htmlFor="amount">Nombre</label>
                               <span class="p-input-icon-left">
                                     <i class="pi pi-user"></i>
-                                    <input formControlName="nombre" type="text" pInputText pKeyFilter="alpha" placeholder="Ingresar nombre" />
+                                    <input formControlName="nombre" maxlength="30" type="text" pInputText placeholder="Ingresar nombre" />
                               </span>
                         </div>
 						<div class="field col-3">
 							<label htmlFor="amount">Iniciales</label>
 							<span class="p-input-icon-left">
 								  <i class="pi pi-exclamation-circle"></i>
-								  <input formControlName="iniciales" type="text" pInputText pKeyFilter="alpha"  placeholder="ABC" />
+								  <input formControlName="iniciales" maxlength="4" type="text" pInputText pKeyFilter="alpha"  placeholder="ABC" />
 							</span>
 					  </div>
                   </div>
@@ -119,7 +119,15 @@
                               <label htmlFor="amount">Correo</label>
                               <span class="p-input-icon-left">
                                     <i class="pi pi-envelope"></i>
-                                    <input formControlName="email" type="email" pInputText placeholder="Ingresar correo" />
+                                    <input maxlength="30" formControlName="email" type="email" [email]="true" pInputText placeholder="Ingresar correo" />
+									@if (nuevoUsuarioForm.get('email').invalid && nuevoUsuarioForm.get('email').touched) {
+										@if (nuevoUsuarioForm.get('email').errors.required) {
+											<small>El correo es requerido</small>
+										}
+										@if (nuevoUsuarioForm.get('email').errors.email) {
+											<small>El correo es invalido</small>
+										}
+									}
                               </span>
                         </div>
       
@@ -144,7 +152,7 @@
                               <label htmlFor="amount">Contraseña</label>
                               <span class="p-input-icon-left">
                                     <i class="pi pi-eye"></i>
-                                    <input formControlName="password"  type="email" pInputText placeholder="Ingresar contraseña" />
+                                    <input maxlength="20" formControlName="password"  type="email" pInputText placeholder="Ingresar contraseña" />
                               </span>
                         </div>
       
@@ -152,7 +160,7 @@
                               <label htmlFor="amount">Repetir contraseña</label>
                               <span class="p-input-icon-left">
                                     <i class="pi pi-eye"></i>
-                                    <input formControlName="passwordRepeat" type="text" pInputText placeholder="Ingresar contraseña" />
+                                    <input maxlength="20" formControlName="passwordRepeat" type="text" pInputText placeholder="Ingresar contraseña" />
                               </span>
                         </div>
       
@@ -190,15 +198,23 @@
 
 			<div class="flex align-items-center gap-3 mb-5">
 				<label class="font-semibold w-6rem">Correo</label>
-				<input formControlName="email" pInputText id="email" class="flex-auto" autocomplete="off"/>
+				<input maxlength="30" formControlName="email" [email]="true" pInputText id="email" class="flex-auto" autocomplete="off"/>
+				@if (editForm.get('email').invalid && editForm.get('email').touched) {
+					@if (editForm.get('email').errors.required) {
+						<small>El correo es requerido</small>
+					}
+					@if (editForm.get('email').errors.email) {
+						<small>El correo es invalido</small>
+					}
+				}
 			</div>
 			<div class="flex align-items-center gap-3 mb-5">
 				<label class="font-semibold w-6rem">Nombre</label>
-				<input formControlName="nombre" pInputText pKeyFilter="alpha"  id="email" class="flex-auto" autocomplete="off"/>
+				<input maxlength="25" formControlName="nombre" pInputText pKeyFilter="alpha"  id="email" class="flex-auto" autocomplete="off"/>
 			</div>
 			<div class="flex align-items-center gap-3 mb-5">
 				<label class="font-semibold w-6rem">Iniciales</label>
-				<input formControlName="iniciales" pInputText pKeyFilter="alpha" id="email" class="flex-auto" autocomplete="off"/>
+				<input maxlength="4" formControlName="iniciales" pInputText pKeyFilter="alpha" class="flex-auto" autocomplete="off"/>
 			</div>
 			<div class="flex align-items-center gap-3 mb-5">
 				<label class="font-semibold w-6rem">Telefono</label>

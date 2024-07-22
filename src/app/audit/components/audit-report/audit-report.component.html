@@ -27,7 +27,10 @@
 
 					<span class="block mt-2 md:mt-0 p-input-icon-left">
 						<i class="pi pi-search"></i>
-						<input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..."  class="w-full sm:w-auto"/>
+						<input pInputText type="text" (input)="dtAuditoria.filterGlobal($event.target.value, 'contains')" placeholder="Buscar..."  class="w-full sm:w-auto"/>
+						
+						<!-- <p-calendar class="ml-3" placeholder="Fecha..." selectionMode="range" [(ngModel)]="rangeDates"  (onSelect)="dtAuditoria.filter(rangeDates,'release_datetime', 'dateRangeFilter')" ></p-calendar> -->
+					
 					</span>
 						<!-- <div class="my-2">
 								<button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
@@ -36,7 +39,7 @@
 				</ng-template>
 		</p-toolbar>
 
-        <p-table [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['name','country.name','representative.name','status']" 
+        <p-table #dtAuditoria [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['folio','nombre','inicio', 'fin','auditor.nombre','fecha']"
 		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" 
 		[(selection)]="selectedProducts" selectionMode="multiple" [rowHover]="true" dataKey="id">
 
@@ -45,22 +48,25 @@
 					<th pSortableColumn="code">Folio<p-sortIcon field="folio"></p-sortIcon></th>
 					<th pSortableColumn="name">Nombre<p-sortIcon field="tipo"></p-sortIcon></th>
 					<th pSortableColumn="name">Fecha<p-sortIcon field="fecha"></p-sortIcon></th>
+					<th pSortableColumn="name">Inicio<p-sortIcon field="fecha"></p-sortIcon></th>
+					<th pSortableColumn="name">Fin<p-sortIcon field="fecha"></p-sortIcon></th>
 					<th pSortableColumn="name">Auditor<p-sortIcon field="auditor"></p-sortIcon></th>
+					<th pSortableColumn="name">Tickets validados<p-sortIcon field="auditor"></p-sortIcon></th>
                     <th pSortableColumn="name">Accion<p-sortIcon field="accion"></p-sortIcon></th>
 			</tr>
 	</ng-template>
 
 	<ng-template pTemplate="body" let-product>
 		<tr>
-				<td style="width:10%; min-width:7rem;">
+				<td style="width:10%;">
 						{{product.folio}}
 				</td>
 
-                <td style="width:15%; min-width:20rem;">
+                <td style="width:15%;">
                         {{product.nombre}}
                 </td>
 
-                <td style="width:14%; min-width:15rem;">
+                <td style="width:14%;">
                     @if(product.fecha){
                         {{product.fecha}}
                     }
@@ -69,9 +75,33 @@
 
                 </td>
 
-                <td style="width:14%; min-width:20rem;">
+				<td style="width:11%;">
+                    @if(product.inicio){
+                        {{product.inicio}}
+                    }
+                    @else {
+                        Sin iniciar}
+
+                </td>
+
+				<td style="width:11%;">
+                    @if(product.fin){
+                        {{product.fin}}
+                    }
+                    @else {
+                        Sin finalizar}
+
+                </td>
+
+                <td style="width:14%;">
                     {{product.auditor.nombre}}
                 </td>
+
+				<td style="width:8%; min-width:5rem;">
+					<div class="flex justify-content-end">
+								<button pButton pRipple icon="pi pi-qrcode" class="p-button-rounded p-button-info mr-5" (click)="getTicketsByAuditoria(product.id)"></button>
+					</div>
+				</td>
 
 				<td style="width:8%; min-width:5rem;">
 					<div class="flex justify-content-end">
@@ -107,16 +137,18 @@
             <ng-template pTemplate="header">
                 <tr>
                     <th>Motivo</th>
+					<th>Ubicación</th>
                     <th>Hora</th>
                     <th>Placa</th>
-                    <th>Modelo</th>
+                    <th>Marca y color</th>
                     <th>Tipo</th>
                 </tr>
             </ng-template>
             <ng-template pTemplate="body" let-product>
                 <tr>
-                    <td>{{ product.motivo.motivo }}</td>
-                    <td>{{ product.hora }}</td>
+                    <td>{{ product.motivo }}</td>
+                    <td>{{ product.ubicacion }}</td>
+					<td>{{ product.hora }}</td>
                     <td>{{ product.placa }}</td>
                     <td>{{ product.modelo }}</td>
                     <td>{{ product.tipo }}</td>
@@ -124,4 +156,30 @@
             </ng-template>
         </p-table>
         
+</p-dialog>
+
+
+<p-dialog header="Tickets validados durante la auditoria" (onHide)="visibleTicket = false" [(visible)]="visibleTicket" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
+
+	<p-table [value]="ticketsAuditoria" [tableStyle]="{ 'min-width': '30rem' }">
+		<ng-template pTemplate="header">
+			<tr>
+				<th>Hora de validación</th>
+				<th>Cantidad</th>
+				<th>Tipo</th>
+				<th>Hora inicio</th>
+				<th>Hora fin</th>
+			</tr>
+		</ng-template>
+		<ng-template pTemplate="body" let-product>
+			<tr>
+				<td>{{ product.hora_validacion }}</td>
+				<td>${{ product.cantidad }}</td>
+				<td>{{ product.tipo }}</td>
+				<td>{{ product.hora_pago }}</td>
+				<td>{{ product.hora_vence }}</td>
+			</tr>
+		</ng-template>
+	</p-table>
+	
 </p-dialog>

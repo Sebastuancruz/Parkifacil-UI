@@ -15,6 +15,15 @@ import { SalesHistoryComponent } from './ticket-sales/components/sales-history/s
 import { TicketParamsComponent } from './system/components/ticket-params/ticket-params.component';
 import { PenaltyReasonComponent } from './system/components/penalty-reason/penalty-reason.component';
 import { AuditReportComponent } from './audit/components/audit-report/audit-report.component';
+import { BitacoraComponent } from './audit/components/bitacora/bitacora.component';
+import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
+import { PenaltyParamsComponent } from './system/components/penalty-params/penalty-params.component';
+import { ParamsConfigComponent } from './system/components/params-config/params-config.component';
+import { BitacoraTicketParamsComponent } from './audit/components/bitacora-ticket-params/bitacora-ticket-params.component';
+import { BitacoraMultaParamsComponent } from './audit/components/bitacora-multa-params/bitacora-multa-params.component';
+import { BitacoraVentasComponent } from './audit/components/bitacora-ventas/bitacora-ventas.component';
+import { BitacoraMultasComponent } from './audit/components/bitacora-multas/bitacora-multas.component';
+import { BitacoraVendedoresComponent } from './audit/components/bitacora-vendedores/bitacora-vendedores.component';
 
 
 @NgModule({
@@ -36,8 +45,17 @@ import { AuditReportComponent } from './audit/components/audit-report/audit-repo
                     { path:'auditorias', component: AuditReportComponent},
                     { path:'cobro-multas', component:PenaltyPaymentComponent}, 
                     { path:'historial-ventas', component: SalesHistoryComponent},
-                    { path:'parametros-ticket-multa', component:TicketParamsComponent},
+                    { path:'parametros-ticket', component:TicketParamsComponent},
                     { path: 'motivos-multa', component:PenaltyReasonComponent},
+                    { path: 'bitacora-parametros', component: BitacoraComponent},
+                    { path: 'cambiar-contrasena', component: ResetPasswordComponent},
+                    { path: 'parametros-multa', component: PenaltyParamsComponent},
+                    { path: 'configuracion-parametros', component:ParamsConfigComponent},
+                    { path: 'bitacora-ticket-venta', component:BitacoraTicketParamsComponent},
+                    { path: 'bitacora-ticket-multa', component:BitacoraMultaParamsComponent},
+                    { path: 'bitacora-ventas', component:BitacoraVentasComponent},
+                    { path: 'bitacora-multas', component:BitacoraMultasComponent},
+                    { path: 'bitacora-vendedores', component: BitacoraVendedoresComponent}
                 ]
             },{path: '**', redirectTo: '/notfound'}
             

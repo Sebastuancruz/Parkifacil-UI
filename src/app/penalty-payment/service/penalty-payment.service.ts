@@ -30,4 +30,9 @@ export class PaymentService {
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.put<any>(environment.API_URL+API_URLS.PUT_PAGAR_MULTA+id+"/"+folio,{},this.httpOptions);
       }
+
+      postBitacoraMulta(bitacora:any){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.post<any>(environment.API_URL+API_URLS.POST_BITACORA_MULTAS,bitacora,this.httpOptions);
+      }
 }

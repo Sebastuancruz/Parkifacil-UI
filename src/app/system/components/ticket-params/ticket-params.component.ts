@@ -15,10 +15,10 @@ interface Parametros{
   municipio: string;
   eslogan: string;
   letrero: string;
-  fundamento: string;
-  footerMulta: string;
-  costoMulta: number;
-  costoMaximoMulta;
+  // fundamento: string;
+  // footerMulta: string;
+  // costoMulta: number;
+  // costoMaximoMulta;
 }
 
 @Component({
@@ -52,50 +52,65 @@ export class TicketParamsComponent implements OnInit{
 
   parametrosForm: FormGroup;
 
+  userName: string;
+
+  currentValues: Parametros;
+
   constructor(
     private formBuilder: FormBuilder,
 		private messageService: MessageService,
   ){}
   ngOnInit(){
-    this.getParametrosTicketMulta();
+    this.getParametrosTicket();
     this.createForm();
+    this.getUserData();
   }
 
   updateValues(){
 
-    if(this.costoMulta>this.costoMaximoMulta){
+    // if(this.costoMulta>this.costoMaximoMulta){
 
-      this.addWarning('error',`El costo de la multa debe ser menor 
-      al costo del código hacendario`,'Advertencia')
+    //   this.addWarning('error',`El costo de la multa debe ser menor 
+    //   al costo del código hacendario`,'Advertencia')
 
-    }else{
+    // }else{
 
     let saveValue;
     
     this.parametrosForm.controls['municipio'].setValue(this.municipio)
     this.parametrosForm.controls['eslogan'].setValue(this.eslogan)
     this.parametrosForm.controls['letrero'].setValue(this.letrero)
-    this.parametrosForm.controls['fundamento'].setValue(this.fundamento)
-    this.parametrosForm.controls['footerMulta'].setValue(this.footerMulta)
-    this.parametrosForm.controls['costoMulta'].setValue(this.costoMulta)
-    this.parametrosForm.controls['costoMaximoMulta'].setValue(this.costoMaximoMulta)
+    // this.parametrosForm.controls['fundamento'].setValue(this.fundamento)
+    // this.parametrosForm.controls['footerMulta'].setValue(this.footerMulta)
+    // this.parametrosForm.controls['costoMulta'].setValue(this.costoMulta)
+    // this.parametrosForm.controls['costoMaximoMulta'].setValue(this.costoMaximoMulta)
 
     saveValue = this.parametrosForm.value
 
-    this.systemService.updateParametros(saveValue).subscribe({
+    let modifiedFields = this.getModifiedFields(this.currentValues, saveValue);
+    console.log("modifiedFields",modifiedFields)
+
+    this.systemService.updateParametrosTicket(saveValue).subscribe({
       next: (data)=>{
 
         this.addWarning('success','Datos actualizados correctamente','Notificación')
         setTimeout(() => {
-          this.getParametrosTicketMulta();
+          this.getParametrosTicket();
         }, 1000);
+
+
+        this.systemService.postModifiedFields(modifiedFields).subscribe(
+          (data) => {
+            console.log("modifiedFields",data)
+          }
+        )
 
       }, error: (error)=>{
         this.addWarning('error','Error al actualizar parametros','Advertencia')
       }
     })
 
-    }
+    // }
   }
 
   createForm(): FormGroup{
@@ -103,30 +118,60 @@ export class TicketParamsComponent implements OnInit{
 			municipio: ['',],
       eslogan: ['',],
 			letrero: ['',],
-			fundamento: ['',],
-			footerMulta: ['',],
-			costoMulta: [0, ],
-      costoMaximoMulta:[0,],
+			// fundamento: ['',],
+			// footerMulta: ['',],
+			// costoMulta: [0, ],
+      // costoMaximoMulta:[0,],
 		});
 	}
 
-  getParametrosTicketMulta(){
-    this.systemService.getParametros().subscribe({
+  getParametrosTicket(){
+    this.systemService.getParametrosTicket().subscribe({
       next: (data : Parametros) =>{
 
         this.municipio = data.municipio
         this.eslogan = data.eslogan
         this.letrero = data.letrero
-        this.fundamento = data.fundamento
-        this.footerMulta = data.footerMulta
-        this.costoMulta = data.costoMulta
-        this.costoMaximoMulta = data.costoMaximoMulta
+        // this.fundamento = data.fundamento
+        // this.footerMulta = data.footerMulta
+        // this.costoMulta = data.costoMulta
+        // this.costoMaximoMulta = data.costoMaximoMulta
+
+        this.currentValues = data;
 
       }, error: (error) =>{
         this.addWarning('error','Error al obtener los parametros','Advertencia')
       }
     })
   }
+
+  getModifiedFields(currentValues: any, updateValues: any): any[] {
+    const modifiedFields: any[] = [];
+
+    for (const key in currentValues) {
+        if (currentValues.hasOwnProperty(key) && updateValues.hasOwnProperty(key)) {
+            if (currentValues[key] !== updateValues[key]) {
+                modifiedFields.push({
+                    campo: key,
+                    valor_anterior: currentValues[key],
+                    valor_actual: updateValues[key],
+                    usuario: this.userName
+                });
+            }
+        }
+    }
+
+    return modifiedFields;
+}
+
+getUserData(){
+  let id = sessionStorage.getItem('id');
+  this.systemService.getUsuario(Number(id)).subscribe({
+    next: (data) => {
+      this.userName = data.nombre
+    }
+  })
+}
 
   addWarning(severity: string,message: string, resumen: string){
 		this.messageService.add({ severity: severity, summary: resumen, 

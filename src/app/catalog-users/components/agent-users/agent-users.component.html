@@ -18,7 +18,7 @@
 					<i class="pi pi-angle-right text-500 line-height-3"></i>
 				</li>
 				<li>
-					<span class="text-900 line-height-3">Usuarios</span>
+					<span class="text-900 line-height-3">Vendedores</span>
 				</li>
 			</ul>
 			<br>
@@ -40,46 +40,58 @@
 			</ng-template>
 		</p-toolbar>
 
-		<p-table #dtUsuarios [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['nombre','email','representative.name','status']" 
+		<p-table #dtUsuarios [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['nombre','email', 'rfc', 'alias']" 
 		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" 
 		[(selection)]="selectedProducts" selectionMode="multiple" [rowHover]="true" dataKey="id">
 
 		<ng-template pTemplate="header">
 			<tr>
-					<th pSortableColumn="name">Nombre <p-sortIcon field="nombre"></p-sortIcon></th>
-					<th pSortableColumn="name">Correo <p-sortIcon field="correo"></p-sortIcon></th>
-                              <th pSortableColumn="name">Tipo de usuario<p-sortIcon field="tipo"></p-sortIcon></th>
+					<th pSortableColumn="name">Alias</th>
+					<th pSortableColumn="name">RFC</th>
+					<th pSortableColumn="name">Nombre</th>
+					<th pSortableColumn="name">Correo</th>
+                              <!-- <th pSortableColumn="name">Tipo de usuario<p-sortIcon field="tipo"></p-sortIcon></th> -->
 					<th></th>
 			</tr>
 	</ng-template>
 
 	<ng-template pTemplate="body" let-product>
-		<tr>
-				<td style="width:14%; min-width:20rem; "><span class="p-column-title">Nombre</span>
+		<tr>	
+			<td style="width:15%; min-width:15rem; ">
+				<!-- <span class="p-column-title">Alias</span> -->
+				{{product.alias}}
+		</td>
+
+				<td style="width:14%; min-width:14rem; ">
+				<!-- <span class="p-column-title">Correo</span> -->
+				{{product?.rfc}}
+				</td>
+
+				<td style="width:10%; min-width:15rem; "><span class="p-column-title">Nombre</span>
 						{{product.nombre}}
 				</td>
-				<td style="width:14%; min-width:18rem; ">
+				<td style="width:10%; min-width:15rem; ">
 						<span class="p-column-title">Correo</span>
 						{{product.email}}
 				</td>
-                        <td style="width:16%; min-width:10rem; ">
+                        <!-- <td style="width:16%; min-width:10rem; ">
                               <span class="p-column-title">Tipo agente</span>
 
 					@if (product.rol.descripcion == "AGENTE_TICKETS") {
-						<!-- {{product.rol}} -->
+						
 						Vendedor de tickets
 					}
 
 					@if (product.rol.descripcion == "AGENTE_MULTAS") {
-						<!-- {{product.rol}} -->
+						
 						Agente de multas
 					}
 
-                  </td>
+                  </td> -->
 				<td>
 						<div class="flex justify-content-end">
-								<button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-info mr-5" (click)="editProduct(product)"></button>
-								<button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger" (click)="deleteProduct(product)" disabled></button>
+								<button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-info mr-5" (click)="edit(product)"></button>
+								<button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger" (click)="deleteModal(product)"></button>
 						</div>
 				</td>
 		</tr>
@@ -102,7 +114,7 @@
 				<label htmlFor="amount">Nombre</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-user"></i>
-					<input formControlName="nombre" type="text" pInputText placeholder="Ingresar nombre" />
+					<input maxlength="30" formControlName="nombre" type="text" pInputText placeholder="Ingresar nombre" />
 				</span>
 			</div>
 		</div>
@@ -113,7 +125,15 @@
 				<label htmlFor="amount">Correo</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-envelope"></i>
-					<input formControlName="email" type="text" pInputText placeholder="Ingresar correo" />
+					<input maxlength="30" formControlName="email" type="email" [email]="true" pInputText placeholder="Ingresar correo" />
+					@if (nuevoAgenteForm.get('email').invalid && nuevoAgenteForm.get('email').touched) {
+						@if (nuevoAgenteForm.get('email').errors.required) {
+							<div>El correo es requerido</div>
+						}
+						@if (nuevoAgenteForm.get('email').errors.email) {
+							<div>El correo es invalido</div>
+						}
+					}
 				</span>
 			</div>
 	
@@ -132,14 +152,44 @@
 		</div>
 		
 		<p-divider></p-divider>
-		
+
+		<br>
+
+		<div class="p-fluid grid">
+	
+			<div class="field col-4">
+				<label htmlFor="amount">RFC</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-id-card"></i>
+					<input maxlength="13"  style="text-transform:uppercase" formControlName="rfc" type="text" pKeyFilter="alphanum" pInputText placeholder="Ingresar RFC"/>
+				</span>
+			</div>
+
+			<div class="field col-4">
+				<label htmlFor="amount">Alias</label>
+				<span class="p-input-icon-left">
+					<i class="pi pi-info-circle"></i>
+					<input maxlength="25" formControlName="alias" type="text" pInputText placeholder="Ingresar alias"/>
+				</span>
+			</div>
+	
+			<div class="field col-4">
+				<label htmlFor="amount">Tipo persona</label>
+				<p-dropdown [(ngModel)]="selectedTipo" [ngModelOptions]="{standalone: true}" [options]="tipos" optionLabel="tipo" [showClear]="true" placeholder="Selecciona un tipo"></p-dropdown>
+			</div>
+
+		</div>
+
+
+		<p-divider></p-divider>
+
 		<div class="p-fluid grid">
 	
 			<div class="field col-9">
 				<label htmlFor="amount">Calle</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-map-marker"></i>
-					<input formControlName="calle" type="text" pInputText placeholder="Ingresar calle"/>
+					<input maxlength="25" formControlName="calle" type="text" pInputText placeholder="Ingresar calle"/>
 				</span>
 			</div>
 
@@ -147,7 +197,7 @@
 				<label htmlFor="amount">Número</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-map-marker"></i>
-					<input formControlName="numero" type="text" pInputText placeholder="Ingresar número"/>
+					<input maxlength="4" formControlName="numero" type="text"  pKeyFilter="int" pInputText placeholder="Ingresar número"/>
 				</span>
 			</div>
 	
@@ -160,23 +210,23 @@
 				<label htmlFor="amount">Colonia</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-map-marker"></i>
-					<input formControlName="colonia" type="text" pInputText placeholder="Ingresar colonia"/>
+					<input maxlength="25" formControlName="colonia" type="text" pInputText placeholder="Ingresar colonia"/>
 				</span>
 			</div>
 
-			<div class="field col-2">
+			<div class="field col-3">
 				<label htmlFor="amount">Código postal</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-map-marker"></i>
-					<input formControlName="cp" type="text" pInputText placeholder="CP"/>
+					<input maxlength="5" formControlName="cp" type="text" pInputText placeholder="CP" pKeyFilter="int"/>
 				</span>
 			</div>
 
-			<div class="field col-5">
+			<div class="field col-4">
 				<label htmlFor="amount">Municipio</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-map-marker"></i>
-					<input formControlName="municipio" type="text" pInputText placeholder="Ingresar municipio"/>
+					<input maxlength="30" formControlName="municipio" type="text" pInputText placeholder="Ingresar municipio"/>
 				</span>
 			</div>
 	
@@ -191,7 +241,7 @@
 				<label htmlFor="amount">Contraseña</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-eye"></i>
-					<input formControlName="password" type="text" pInputText placeholder="Ingresar contraseña" />
+					<input maxlength="25" formControlName="password" type="text" pInputText placeholder="Ingresar contraseña" />
 				</span>
 			</div>
 	
@@ -199,7 +249,7 @@
 				<label htmlFor="amount">Repetir contraseña</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-eye"></i>
-					<input formControlName="passwordRepeat" type="text" pInputText placeholder="Ingresar contraseña" />
+					<input maxlength="25" formControlName="passwordRepeat" type="text" pInputText placeholder="Ingresar contraseña" />
 				</span>
 			</div>
 	
@@ -212,4 +262,107 @@
 			</div>
 		</div>
 	</form>
+</p-dialog>
+
+<p-dialog header="Actualizar vendedor" [modal]="true" (onHide)="cancelEdit()" [(visible)]="editMod" [style]="{ width: '25rem' }">
+	<!-- <span class="p-text-secondary block mb-5">El siguiente será eliminado:</span> -->
+	<form [formGroup]="editForm">
+
+		<div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">Correo</label>
+			<input maxlength="30" formControlName="email" pInputText id="email" type="email" [email]="true" class="flex-auto" autocomplete="off"/>
+			@if (editForm.get('email').invalid && editForm.get('email').touched) {
+				@if (editForm.get('email').errors.required) {
+					<small>El correo es requerido</small>
+				}
+				@if (editForm.get('email').errors.email) {
+					<small>El correo es invalido</small>
+				}
+			}
+		</div>
+		<div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">Nombre</label>
+			<input maxlength="20" formControlName="nombre" pInputText   id="email" class="flex-auto" autocomplete="off"/>
+		</div>
+
+		<div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">RFC</label>
+			<input maxlength="13"  style="text-transform:uppercase" formControlName="rfc" pInputText  pKeyFilter="alphanum" id="email" class="flex-auto" autocomplete="off"/>
+		</div>
+
+		<div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">Alias</label>
+			<input maxlength="20" formControlName="alias" pInputText   id="email" class="flex-auto" autocomplete="off"/>
+		</div>
+
+		<div class="flex align-items-center gap-3 mb-5">
+			<label htmlFor="amount">Tipo persona</label>
+			<p-dropdown [(ngModel)]="selectedTipo" [ngModelOptions]="{standalone: true}" [options]="tipos" optionLabel="tipo" [showClear]="true" placeholder="Selecciona un tipo"></p-dropdown>
+		</div>
+
+		<!-- <div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">Nombre</label>
+			<input maxlength="25" formControlName="nombre" pInputText pKeyFilter="alpha"  id="email" class="flex-auto" autocomplete="off"/>
+		</div> -->
+
+		<div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">Calle</label>
+			<input maxlength="25" formControlName="calle" pInputText pKeyFilter="alpha" class="flex-auto" autocomplete="off"/>
+		</div>
+		<div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">Número</label>
+			<input maxlength="4"  formControlName="numero" pInputText pKeyFilter="int"  id="email" class="flex-auto" autocomplete="off"/>
+		</div>
+		<div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">Colonia</label>
+			<input maxlength="25" formControlName="colonia" pInputText pKeyFilter="alpha"  id="email" class="flex-auto" autocomplete="off"/>
+		</div>
+		<div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">Código postal</label>
+			<input maxlength="5" formControlName="cp" pInputText pKeyFilter="int"  id="email" class="flex-auto" autocomplete="off"/>
+		</div>
+		<div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">Municipio</label>
+			<input maxlength="30" formControlName="municipio" pInputText pKeyFilter="alpha"  id="email" class="flex-auto" autocomplete="off"/>
+		</div>
+		<div class="flex align-items-center gap-3 mb-5">
+			<label class="font-semibold w-6rem">Telefono</label>
+			<!-- <input pInputText id="email" class="flex-auto" autocomplete="off"/> -->
+			<p-inputMask 
+			mask="(999) 999-9999" 
+			formControlName="telefono"
+			placeholder="(000) 000-0000" />
+		</div>
+
+	</form>
+	<div class="flex justify-content-end gap-2">
+		<p-button label="Cancelar" severity="secondary" (click)="cancelEdit()" />
+		<p-button label="Confirmar" (click)="saveEdit()"/>
+	</div>
+</p-dialog>
+
+<p-dialog header="Eliminar usuario" [modal]="true" [(visible)]="deleteMod" (onHide)="closeWarning()" [style]="{ width: '25rem' }">
+	<!-- <span class="p-text-secondary block mb-5">El siguiente será eliminado:</span> -->
+	<div class="flex align-items-center gap-3 mb-5">
+		<label class="font-semibold w-6rem">Rol</label>
+		<input pInputText id="email" class="flex-auto" autocomplete="off" [(ngModel)]="deleteRol" disabled/>
+	</div>
+	<div class="flex align-items-center gap-3 mb-5">
+		<label class="font-semibold w-6rem">Nombre</label>
+		<input pInputText id="email" class="flex-auto" autocomplete="off" [(ngModel)]="deleteName" disabled/>
+	</div>
+	<div class="flex justify-content-end gap-2">
+		<p-button label="Cancelar" severity="warning" (click)="cancelDelete()" />
+		<p-button label="Confirmar" severity="success" (click)="deleteProduct()" />
+	</div>
+</p-dialog>
+
+<p-dialog header="Advertencia" [modal]="true" [(visible)]="warningSaldoMod">
+	<div class="mt-3 mb-3 grid align-items-center">
+		<i class="pi pi-exclamation-triangle text-500 text-4xl"></i>
+		<span class="xl">El usuario no puede ser eliminado ya que cuenta con ${{saldo}} de saldo disponible.</span>
+	</div>
+	<div class="flex justify-content-end gap-2">
+		<p-button label="Cerrar" severity="success" (click)="closeWarning()" />
+	</div>
 </p-dialog>

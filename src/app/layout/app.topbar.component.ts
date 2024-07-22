@@ -1,14 +1,16 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { LayoutService } from "./service/app.layout.service";
 import { SplitButtonModule } from 'primeng/splitbutton';
 import { AuthService } from '../auth/service/user.service';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-topbar',
     templateUrl: './app.topbar.component.html',
 })
 export class AppTopBarComponent {
+    router = inject(Router)
 
     items: MenuItem[];
     name:String;
@@ -28,6 +30,13 @@ export class AppTopBarComponent {
                 icon: 'pi pi-sign-out',
                 command: () => {
                     this.cerrarSesion();
+                }
+            },
+            {
+                label: 'Cambiar contraseña',
+                icon: 'pi pi-key',
+                command: () => {
+                    this.router.navigate(['home/cambiar-contrasena'])
                 }
             },
         ];

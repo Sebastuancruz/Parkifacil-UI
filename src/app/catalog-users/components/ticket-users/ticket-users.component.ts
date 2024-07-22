@@ -1,3 +1,4 @@
+import { filter } from 'rxjs';
 import { Product } from 'src/app/demo/api/product';
 import { Component, Inject, OnInit, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
@@ -8,6 +9,7 @@ import { CatalogUsersService } from '../../service/catalogUsers.service';
 import { DialogModule } from 'primeng/dialog';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { TicketSaleService } from 'src/app/ticket-sales/service/ticket-sales.service';
 
 @Component({
 selector: 'app-ticket-users',
@@ -25,7 +27,7 @@ templateUrl: './ticket-users.component.html',
 styleUrl: './ticket-users.component.scss'
 })
 export class TicketUsersComponent implements OnInit {
-
+	ticketService = inject(TicketSaleService);
 	catalogUsers = inject(CatalogUsersService)
 	
 	cols: any[] = [];
@@ -57,7 +59,7 @@ export class TicketUsersComponent implements OnInit {
 
 	getSaldos(){
 		this.catalogUsers.getSaldos().subscribe((data: any)=>{
-			this.products = data
+			this.products = data.filter(product => product.agente.activo)
 			this.products.sort((a, b) => (a.id < b.id ? -1 : 1));
 
 			console.log(this.products)
@@ -79,9 +81,25 @@ export class TicketUsersComponent implements OnInit {
 	eliminarVenta(product: any){
 		console.log(product)
 		try{
-			this.catalogUsers.deleteVenta(product.id).subscribe((data)=>{});
+			this.catalogUsers.deleteVenta(product.id).subscribe((data)=>{
+
+				let bitacora = {
+					usuario: sessionStorage.getItem('nombre'),
+					vendedor: product.agente.nombre,
+					movimiento: 'REVOCACIÓN DE SALDO',
+					saldo: product.paquete,
+				  }
+
+				  this.ticketService.postBitacoraVentas(bitacora).subscribe({
+					next: (data) => {}
+				  })
+
+			});
 			this.visible = false;
 			this.addWarning("success",'Venta cancelada correctamente.', "Mensaje")
+
+
+
 		}catch(err){
 			this.addWarning("error",'Error al eliminar venta.', "Error")
 		}

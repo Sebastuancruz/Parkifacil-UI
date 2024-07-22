@@ -1,3 +1,4 @@
+import { Product } from 'src/app/demo/api/product';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -36,9 +37,19 @@ export class PenaltyReasonComponent implements OnInit{
   products = []
   cols: any[] = [];
   selectedProducts: any[] = [];
-  visibleModal: boolean = false;
 
   motivoForm: FormGroup;
+
+  edit: boolean = false;
+  visibleModal: boolean = false;
+  delete: boolean = false;
+
+  editId: number | undefined;
+  deleteId: number | undefined;
+
+  editMotivo: string | undefined;
+  deleteMotivo: string | undefined;
+  header: string;
   
   constructor(
     private datePipe:DatePipe,
@@ -108,13 +119,84 @@ export class PenaltyReasonComponent implements OnInit{
     })
   }
 
+  editDialog(motivo:any){ 
+    console.log(motivo)
+    this.edit = true;
+    this.editId = motivo.id;
+    this.editMotivo = motivo.motivo;
+
+    this.motivoForm.patchValue({
+      motivo: motivo.motivo
+    })
+
+    this.showDialog();
+  }
+
+  updateMotivo(){
+
+    if(this.motivoForm.invalid){
+      this.addWarning("warn",'Falta ingresar motivo.', "Advertencia")
+      return;
+    }
+
+    let saveValue = this.motivoForm.value
+
+    this.systemService.putMotivoMulta(this.editId, saveValue).subscribe({
+      next:(data)=>{
+        this.addWarning("success", "Motivo actualizado correctamente", "Mensaje")
+
+        setTimeout(()=>{ 
+          this.getMotivosMulta();
+        },1000)
+
+        this.hideDialog()
+      },error:(error)=>{
+        console.log(error)
+        this.addWarning("error",'Error al actualizar el motivo de multa.', "Error")
+      }
+    });
+  }
+
+  deleteMotiv(){
+    this.systemService.deleteMotivoMulta(this.deleteId).subscribe({
+      next:(data)=>{
+        
+        this.addWarning("success", "Motivo eliminado correctamente", "Mensaje")
+
+        setTimeout(()=>{ 
+          this.getMotivosMulta();
+        },1000)
+
+        this.hideDeleteDialog()
+      },error:(error)=>{
+        console.log(error)
+        this.addWarning("error",'Error al eliminar el motivo de multa.', "Error")
+      }
+    });
+  }
+
+  deleteDialog(product:any){
+    this.delete = true;
+    this.deleteId = product.id;
+    this.deleteMotivo = product.motivo;
+  }
+
+  hideDeleteDialog(){
+    this.delete = false;
+    this.deleteId = undefined;
+    this.deleteMotivo = undefined;
+  }
 
   showDialog(){
+    this.edit == true ? this.header = "Editar Motivo" : this.header = "Registrar Motivo";
     this.visibleModal = true;
   }
 
   hideDialog(): void{
     this.visibleModal = false;
+    this.edit = false;
+    this.editId = undefined;
+    this.editMotivo = undefined;
+    this.motivoForm.reset();
   }
-
 }

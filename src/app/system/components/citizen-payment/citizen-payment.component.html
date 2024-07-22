@@ -15,7 +15,7 @@
                               <i class="pi pi-angle-right text-500 line-height-3"></i>
                         </li>
                         <li>
-                              <span class="text-900 line-height-3 ">Parametros</span>
+                              <span class="text-900 line-height-3 ">Parametros de ventas</span>
                         </li>
                   </ul>
                   <br>
@@ -23,7 +23,7 @@
                   <p-toast></p-toast>
 
                         <div class="pb-2">   
-                              <span class="text-900 line-height-3 font-semibold  text-xl">Paquete</span>
+                              <span class="text-900 line-height-3 font-semibold  text-xl">Configuración para venta de saldo</span>
                         </div>
 
                        <form [formGroup]="costosForm">
@@ -63,12 +63,20 @@
                                            [ngModelOptions]="{standalone: true}"  [(ngModel)]="saldoMaximo" type="Number" placeholder="Monto mínimo"/>
                                     <!-- </span> -->
                               </div>
+                              <div class="field col-3">
+                                    <label htmlFor="amount">Comisión</label>
+                                    <!-- <span class="col-12"> -->
+                                          <!-- <i class="pi"></i> -->
+                                          <p-inputNumber suffix="%" [min]="0"
+                                           [ngModelOptions]="{standalone: true}"  [(ngModel)]="porcentajeGanancia" type="Number" placeholder="Ingresar comisión"/>
+                                    <!-- </span> -->
+                              </div>
                         </div>
                         <p-divider></p-divider>
                         <br>
 
                         <div class="pb-2">   
-                              <span class="text-900 line-height-3 font-semibold text-xl">Costos</span>
+                              <span class="text-900 line-height-3 font-semibold text-xl">Configuración para venta de tickets</span>
                         </div>
                         <div class="p-fluid grid">
                               <div class="field col-3">
@@ -99,14 +107,6 @@
 
 
                         <div class="p-fluid grid">
-                              <div class="field col-3">
-                                    <label htmlFor="amount">Comisión</label>
-                                    <!-- <span class="col-12"> -->
-                                          <!-- <i class="pi"></i> -->
-                                          <p-inputNumber suffix="%" [min]="0"
-                                           [ngModelOptions]="{standalone: true}"  [(ngModel)]="porcentajeGanancia" type="Number" placeholder="Ingresar comisión"/>
-                                    <!-- </span> -->
-                              </div>
                               <div class="field col-3">
                                     <label htmlFor="amount">Valor máximo código hacendario</label>
                                     <!-- <span class="col-12"> -->

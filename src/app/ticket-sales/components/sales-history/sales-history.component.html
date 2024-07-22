@@ -50,6 +50,7 @@
 							<p-tableHeaderCheckbox></p-tableHeaderCheckbox>
 					</th> -->
                               <th pSortableColumn="code">Fecha <p-sortIcon field="fecha"></p-sortIcon></th>
+                              <th pSortableColumn="code">Hora <p-sortIcon field="fecha"></p-sortIcon></th>
 					<th pSortableColumn="code">Nombre <p-sortIcon field="nombre"></p-sortIcon></th>
 					<th pSortableColumn="code">Dirección <p-sortIcon field="dirección"></p-sortIcon></th>
 					<th pSortableColumn="name">Saldo vendido <p-sortIcon field="horas"></p-sortIcon></th>
@@ -63,6 +64,11 @@
                         <span class="p-column-title"></span>
                         {{product.fecha}}
                         </td>
+
+						<td style="width:5%; min-width:8rem;">
+							<span class="p-column-title"></span>
+							{{product.hora}}
+							</td>
 
 				<td style="width:7%; min-width:15rem;"><span class="p-column-title">Nombre</span>
 					{{product.agente.nombre}}	

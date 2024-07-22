@@ -52,6 +52,10 @@ export class AuthService{
             this.currentUserLoginOn.next(false);
       }
 
+      cambiarContraseña(id:string,password:any){
+            return this.http.post<any>(environment.API_URL + API_URLS.POST_RESET_PASSWORD + id,password,this.httpOptions);
+      }
+
 
       private handleError(error:HttpErrorResponse){
             if(error.status===0){

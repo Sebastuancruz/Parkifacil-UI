@@ -10,6 +10,7 @@ import { TableModule } from 'primeng/table';
 import { ToolbarModule } from 'primeng/toolbar';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { AuditService } from 'src/app/audit/service/audit.service';
 
 @Component({
   selector: 'app-penalty-payment',
@@ -102,8 +103,23 @@ export class PenaltyPaymentComponent implements OnInit{
 
   pagarMulta(){
     let folioPago = this.folio;
+
+    if(!folioPago){
+      this.addWarning("error", "Favor de ingresar un folio de pago","Error")
+      return;
+    }
+
     this.paymentService.pagarMulta(this.idMulta, folioPago).subscribe({
       next: (data) =>{
+
+        let bitacora = {
+          usuario:  sessionStorage.getItem('nombre'),
+          movimiento: "ACTUALIZACIÓN",
+          multa: this.idMulta
+        }
+
+        this.paymentService.postBitacoraMulta(bitacora).subscribe((data)=>{console.log(data)})
+
         this.addWarning("success", "Multa pagada corrrectamente","Pago")
         this.getMultas();
         this.hideDialog();

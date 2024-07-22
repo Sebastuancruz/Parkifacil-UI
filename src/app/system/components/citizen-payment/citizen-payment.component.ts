@@ -67,6 +67,9 @@ export class CitizenPaymentComponent implements OnInit{
   maxInicio = new Date();
   minFinal = new Date();
   maxFinal = new Date();
+
+  userName: string;
+  currentValues: Costos
   
   constructor(
     private formBuilder: FormBuilder,
@@ -75,6 +78,7 @@ export class CitizenPaymentComponent implements OnInit{
   ngOnInit(){
     this.getCostos()
     this.createForm()
+    this.getUserData()
 
     this.minInicio.setHours(7,0,0,0)
     this.maxInicio.setHours(11,0,0,0)
@@ -83,6 +87,23 @@ export class CitizenPaymentComponent implements OnInit{
     this.maxFinal.setHours(24,0,0,0)
 
   }
+
+  createForm(): FormGroup{
+		return this.costosForm = this.formBuilder.group({
+			costoAuto: ['',],
+			costoMoto: ['',],
+			hora_fin: ['',],
+			hora_inicio: ['',],
+			paqueteDesde: ['', ],
+			paqueteHasta: ['', ],
+      intervalo: ['', ],
+			porcentajeGanancia: ['',],
+			ticketMaximo: ['', ],
+			valorHacendario: ['',],
+      saldoMaximo: ['',],
+		});
+	}
+
 
   updateValues(){
 
@@ -123,8 +144,10 @@ export class CitizenPaymentComponent implements OnInit{
 
     saveValue = this.costosForm.value 
 
-    console.log(saveValue)
-    console.log(this.hora_inicio)
+    console.log("update values",saveValue)
+
+    let modifiedFields = this.getModifiedFields(this.currentValues, saveValue);
+    //console.log("modifiedFields",modifiedFields)
 
     this.systemService.updateCostos(saveValue).subscribe({
       next: (data) => {
@@ -132,6 +155,13 @@ export class CitizenPaymentComponent implements OnInit{
         setTimeout(() => {
           this.getCostos();
         }, 1000);
+
+        this.systemService.postModifiedFields(modifiedFields).subscribe(
+          (data) => {
+            console.log("modifiedFields",data)
+          }
+        )
+
       },error: (error)=> {
         this.addWarning('error','Error al actualizar los datos','Advertencia')
         throw new console.error(error);
@@ -141,26 +171,12 @@ export class CitizenPaymentComponent implements OnInit{
   }
 }
 
-  createForm(): FormGroup{
-		return this.costosForm = this.formBuilder.group({
-			costoAuto: ['',],
-			costoMoto: ['',],
-			hora_fin: ['',],
-			hora_inicio: ['',],
-			paqueteDesde: ['', ],
-			paqueteHasta: ['', ],
-      intervalo: ['', ],
-			porcentajeGanancia: ['',],
-			ticketMaximo: ['', ],
-			valorHacendario: ['',],
-      saldoMaximo: ['',],
-		});
-	}
-
   getCostos(){
     this.systemService.getCostosSistema().subscribe({
 
       next: (data:Costos) => {
+
+        // console.log(data)
 
         let inicio = new Date();
         let fin = new Date();
@@ -180,12 +196,46 @@ export class CitizenPaymentComponent implements OnInit{
         this.valorHacendario = data.valorHacendario | 0
         this.saldoMaximo = data.saldoMaximo | 0
 
-      },error(err) {
-        
+        this.currentValues = data
+        this.currentValues.hora_inicio = inicio.getHours().toString().padStart(2, '0') + ':' + inicio.getMinutes().toString().padStart(2, '0')
+        this.currentValues.hora_fin = fin.getHours().toString().padStart(2, '0') + ':' + fin.getMinutes().toString().padStart(2, '0')
+        console.log("currentValues",this.currentValues)
+
+      },error: (error) =>{
+        console.error(error)
       },
      }
     )
   }
+
+  getModifiedFields(currentValues: any, updateValues: any): any[] {
+    const modifiedFields: any[] = [];
+
+    for (const key in currentValues) {
+        if (currentValues.hasOwnProperty(key) && updateValues.hasOwnProperty(key)) {
+            if (currentValues[key] !== updateValues[key]) {
+                modifiedFields.push({
+                    campo: key,
+                    valor_anterior: currentValues[key],
+                    valor_actual: updateValues[key],
+                    usuario: this.userName
+                });
+            }
+        }
+    }
+
+    return modifiedFields;
+}
+
+getUserData(){
+  let id = sessionStorage.getItem('id');
+  this.systemService.getUsuario(Number(id)).subscribe({
+    next: (data) => {
+      // console.log(data)
+      this.userName = data.nombre
+    }
+  })
+}
 
   addWarning(severity: string,message: string, resumen: string){
 		this.messageService.add({ severity: severity, summary: resumen, 

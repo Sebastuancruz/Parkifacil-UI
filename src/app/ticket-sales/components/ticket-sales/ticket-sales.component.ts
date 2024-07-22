@@ -168,7 +168,20 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
       this.ticketService.postVentaPaquete(saveValue).subscribe({
         next: (data) =>{
           this.addWarning("success","Venta registrada correctamente","Notificación")
+
+          let bitacora = {
+            usuario: sessionStorage.getItem('nombre'),
+            vendedor: this.selectedProduct.nombre,
+            movimiento: 'VENTA DE SALDO',
+            saldo: this.saldoAplicado,
+          }
           
+          this.ticketService.postBitacoraVentas(bitacora).subscribe({
+            next: (data) => {
+              console.log(data)
+            }
+          })
+
           this.ventaTicketsForm.reset();
           this.selectedAmount = undefined;
           this.selectedProduct = undefined

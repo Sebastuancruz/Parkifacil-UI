@@ -94,6 +94,15 @@ export class SystemUsersComponent implements OnInit{
     let saveValue = this.editForm.value;
     console.log(saveValue);
 
+    if(!this.editForm.valid){
+      
+      const camposInvalidos = this.obtenerCamposInvalidos();
+      console.log('Campos inválidos:', camposInvalidos);
+
+      this.addWarning('warn','Favor de llenar todos los campos.','Advertencia')
+      return;
+    }
+
     this.userService.putUser(saveValue).subscribe({
       next: (data) => {
         this.addWarning('success','Usuario editado correctamente.','Notificación')
@@ -112,6 +121,7 @@ export class SystemUsersComponent implements OnInit{
       }
     })
   }
+
 
   edit(product: any){
     this.editMod = true;
@@ -140,6 +150,19 @@ export class SystemUsersComponent implements OnInit{
     }) 
   }
 
+  obtenerCamposInvalidos() {
+    const camposInvalidos = [];
+    const controles = this.editForm.controls;
+
+    for (const nombreControl in controles) {
+      if (controles[nombreControl].invalid) {
+        camposInvalidos.push(nombreControl);
+      }
+    }
+
+    return camposInvalidos;
+  }
+
   cancelEdit(){
     this.editMod = false;
     this.editId = undefined;
@@ -149,10 +172,10 @@ export class SystemUsersComponent implements OnInit{
   createEditForm(): FormGroup{
 		return this.editForm = this.formBuilder.group({
 			id: [,],
-      nombre: ['',],
-			email: ['', ],
-      telefono: ['',],
-      iniciales:['',],
+      nombre: ['', Validators.required],
+			email: ['',  Validators.required],
+      telefono: ['',  Validators.required],
+      iniciales:['',  Validators.required],
 		});
 	}
 

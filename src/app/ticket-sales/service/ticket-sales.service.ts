@@ -43,4 +43,9 @@ export class TicketSaleService{
             return this.http.get<any>(environment.API_URL + API_URLS.GET_COSTOS, this.httpOptions);
       }
 
+      postBitacoraVentas(bitacora:any){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.post<any>(environment.API_URL + API_URLS.POST_BITACORA_VENTAS, bitacora, this.httpOptions);
+      }
+
 }

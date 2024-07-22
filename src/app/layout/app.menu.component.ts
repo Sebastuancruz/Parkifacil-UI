@@ -31,13 +31,15 @@ export class AppMenuComponent implements OnInit {
                     items: [
                         { label: 'Usuarios de sistema', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
                         { label: 'Usuarios', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes'] },
-                        { label: 'Venta de tickets', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
+                        { label: 'Venta de saldo', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
                         { label: 'Saldo vendedores', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
                         { label: 'Actualización de multas', icon: 'pi pi-fw pi-wallet', routerLink: ['/home/cobro-multas']},
                         { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
                         { label: 'Parametros', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/parametros'] },
-                        { label: 'Parametros ticket y multa', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/parametros-ticket-multa']},
+                        { label: 'Parametros ticket venta', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/parametros-ticket']},
+                        { label: 'Parametros ticket multa', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/parametros-multa'] },
                         { label: 'Motivos de multa', icon: 'pi pi-fw pi-book', routerLink: ['/home/motivos-multa'] },
+                        { label: 'Configuracion de parametros', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion-parametros'] },
                     ]
                 },
             ];
@@ -51,16 +53,16 @@ export class AppMenuComponent implements OnInit {
                 {
                     label: 'Ventas',
                     items: [
-                        { label: 'Usuarios', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes'] },
-                        { label: 'Venta de tickets', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
+                        { label: 'Venta de saldo', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
                         { label: 'Saldo vendedores', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
                         { label: 'Historial de ventas', icon: 'pi pi-fw pi-history', routerLink: ['/home/historial-ventas']},
                         { label: 'Actualización de multas', icon: 'pi pi-fw pi-wallet', routerLink: ['/home/cobro-multas']},
+                        { label: 'Vendedores', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes'] },
                     ]
                 },
             ];
 
-            this.router.navigate(['/home/agentes'])
+            this.router.navigate(['/home/venta-ticket'])
 
                 break;
             case 'SISTEMA':
@@ -69,17 +71,17 @@ export class AppMenuComponent implements OnInit {
                 {
                     label:'Sistema',
                     items:[
-                        { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
                         // { label: 'Usuarios de sistema', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
-                        { label: 'Parametros', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/parametros'] },
-                        { label: 'Parametros ticket y multa', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/parametros-ticket-multa'] },
+                        { label: 'Parametros de ventas', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/parametros'] },
+                        { label: 'Parametros ticket venta', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/parametros-ticket'] },
+                        { label: 'Parametros ticket multa', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/parametros-multa'] },
                         // { label: 'Auditoria', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/auditoria'] },
                         { label: 'Motivos de multa', icon: 'pi pi-fw pi-book', routerLink: ['/home/motivos-multa'] },
                     ]
                 }
             ];
 
-            this.router.navigate(['/home/configuracion'])
+            this.router.navigate(['/home/parametros'])
 
                 break;
             case 'ADMINISTRADOR':
@@ -88,9 +90,12 @@ export class AppMenuComponent implements OnInit {
                 {
                     label:'Administrador',
                     items:[
+                        { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
+                        { label: 'Configuracion de parametros', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/configuracion-parametros'] },
                         { label: 'Usuarios de sistema', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
                     ]
                 }
+                
             ];
 
             this.router.navigate(['/home/usuarios-sistema'])
@@ -104,6 +109,12 @@ export class AppMenuComponent implements OnInit {
                     label:'Auditor Web',
                     items:[
                         { label: 'Reportes de auditoria', icon: 'pi pi-fw pi-users', routerLink: ['/home/auditorias'] },
+                        { label: 'Bitacora de parametros de ventas', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/bitacora-parametros'] },
+                        { label: 'Bitacora de parametros ticket venta', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/bitacora-ticket-venta'] },
+                        { label: 'Bitacora de parametros ticket multa', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/bitacora-ticket-multa'] },
+                        { label: 'Bitacora de ventas', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/bitacora-ventas']},
+                        { label: 'Bitacora de multas', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/bitacora-multas']},
+                        { label: 'Bitacora de vendedores', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/bitacora-vendedores'] },
                     ]
                 }
             ];

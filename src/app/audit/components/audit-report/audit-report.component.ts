@@ -1,4 +1,3 @@
-import { Product } from 'src/app/demo/api/product';
 import { ProductService } from 'src/app/demo/service/product.service';
 import { Component, NgModule, OnInit, inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -12,6 +11,8 @@ import { ToastModule } from 'primeng/toast';
 import { ToolbarModule } from 'primeng/toolbar';
 import { AuditService } from '../../service/audit.service';
 import { InputTextareaModule } from 'primeng/inputtextarea';
+import { CalendarModule } from 'primeng/calendar';
+import { co } from '@fullcalendar/core/internal-common';
 
 @Component({
   selector: 'app-audit-report',
@@ -26,7 +27,8 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
     FormsModule, 
     ReactiveFormsModule,
     ToastModule,
-    InputTextareaModule
+    InputTextareaModule,
+    CalendarModule
   ],
   providers:[MessageService],
   templateUrl: './audit-report.component.html',
@@ -39,9 +41,12 @@ export class AuditReportComponent implements OnInit{
   selectedProducts: any;
   cols: any[] = [];
   incidencias: any[] = [];
+  ticketsAuditoria: any[] = [];
   selectedObs:any;
 
   visibleModal: boolean = false;
+  visibleTicket: boolean = false;
+  rangeDates: Date[] | undefined;
   
   ngOnInit(){ 
     this.getAuditorias();
@@ -57,7 +62,12 @@ export class AuditReportComponent implements OnInit{
 
   getAuditorias(){
     this.auditService.getAuditoriasTotal().subscribe((data)=>{
-      this.products = data.sort((a, b) => b.id - a.id);
+      let auditorias = this.transformAuditorias(data);
+
+      this.products = auditorias.sort((a, b) => b.id - a.id);
+
+      console.log(this.products);
+
     })
   }
 
@@ -68,10 +78,79 @@ export class AuditReportComponent implements OnInit{
     })
   }
 
+  async getTicketsByAuditoria(id:number){
+   this.auditService.getTicketsByAuditoria(id).subscribe((data) => {
+      this.ticketsAuditoria = data.sort((a, b) => b.id - a.id);
+      console.log(this.ticketsAuditoria);
+    })
+
+    this.visibleTicket = true;
+  }
+
   showIncidencias(product:any){
     this.getIncidenciasAuditoria(product.id);
     this.selectedObs = product.observacion;
     
     this.visibleModal = true;
   }
+
+  transformAuditorias(auditorias: any[]): any[] {
+    return auditorias.map(auditoria => {
+      if (auditoria.inicio) {
+        auditoria.inicio = `${this.formatTime(auditoria.inicio)}` 
+      }
+
+      if (auditoria.fin !== null) {
+        auditoria.fin =  `${this.formatTime(auditoria.fin)}`;
+      }
+
+      return auditoria;
+    });
+  }
+  
+  formatTime(timeArray: number[]): string {
+    const [hours = 0, minutes = 0, seconds = 0] = timeArray;
+    return `${this.padNumber(hours)}:${this.padNumber(minutes)}:${this.padNumber(seconds)}`;
+  }
+  
+  padNumber(num: number): string {
+    return num < 10 ? '0' + num : num.toString();
+  }
+
+  onDateRangeSelect(event: any) {
+    
+    if (this.rangeDates && this.rangeDates.length === 2) {
+      const [start, end] = this.rangeDates;
+
+      let startDateStr = this.formatDate(start);
+      let endDateStr;
+
+      if(end){
+        endDateStr = this.formatDate(end);
+      }
+
+      console.log(startDateStr, endDateStr);
+
+      this.products.filter(product => {
+        const productDate = product.fecha;
+        return productDate >= startDateStr && productDate <= endDateStr;
+      })
+     
+    } else {
+      this.products
+    }
+
+  }
+
+
+  formatDate(date: Date): string {
+    const format = new Date(date);
+    const day = String(format.getUTCDate()).padStart(2, '0');
+    const month = String(format.getUTCMonth() + 1).padStart(2, '0'); // Los meses empiezan desde 0
+    const year = format.getUTCFullYear();
+
+    return `${day}/${month}/${year}`;
+  }
+
 }
+
