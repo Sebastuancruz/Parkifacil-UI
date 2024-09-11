@@ -41,14 +41,20 @@ export class CatalogUsersService{
             return this.http.get<any>(environment.API_URL + API_URLS.GET_LISTADO_AGENTES, this.httpOptions);
       }
 
+      getAgentesMultas(){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_LISTADO_AGENTES_MULTAS, this.httpOptions);
+      }
+
       getSaldos(){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<any>(environment.API_URL + API_URLS.GET_SALDOS_AGENTES, this.httpOptions);
       }
 
-      getHistorial(){
+      getHistorial(month: number, year: number){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.get<any>(environment.API_URL + API_URLS.GET_HISTORIAL + sessionStorage.getItem("id"), this.httpOptions);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_HISTORIAL + sessionStorage.getItem("id") +
+                  `?mes=${month}&anio=${year}`, this.httpOptions);
       }
 
       getHistorialAgente(id: number){

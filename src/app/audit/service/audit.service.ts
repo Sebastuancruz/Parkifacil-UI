@@ -20,9 +20,9 @@ export class AuditService {
         return sessionStorage.getItem("token");
   }
 
-  getAuditoriasTotal(){
+  getAuditoriasTotal(month:number, year:number){
     this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-    return this.http.get<any>(environment.API_URL + API_URLS.GET_AUDITORIAS, this.httpOptions);
+    return this.http.get<any>(environment.API_URL + API_URLS.GET_AUDITORIAS + `?mes=${month}&anio=${year}`, this.httpOptions);
   }
 
   getIncidencias(id:number){
@@ -30,9 +30,9 @@ export class AuditService {
       return this.http.get<any>(environment.API_URL + API_URLS.GET_AUDITORIAS + "/incidencias/" +id ,this.httpOptions);
     }
 
-  getBitacoraParametros(){
+  getBitacoraParametros(month:number, year:number){
     this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-    return this.http.get<any>(environment.API_URL + API_URLS.GET_BITACORA_PARAMETROS, this.httpOptions);
+    return this.http.get<any>(environment.API_URL + API_URLS.GET_BITACORA_PARAMETROS + `?mes=${month}&anio=${year}`, this.httpOptions);
   }
 
   getTicketsByAuditoria(id:number){
@@ -40,19 +40,19 @@ export class AuditService {
     return this.http.get<any>(environment.API_URL + API_URLS.GET_AUDITORIAS + "/tickets/" +id ,this.httpOptions);
   }
 
-  getBitacoraVentasSaldo(){
+  getBitacoraVentasSaldo(month:number, year:number){
     this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-    return this.http.get<any>(environment.API_URL + API_URLS.GET_BITACORA_VENTAS, this.httpOptions);
+    return this.http.get<any>(environment.API_URL + API_URLS.GET_BITACORA_VENTAS + `?mes=${month}&anio=${year}`, this.httpOptions);
   }
 
-  getBitacoraMultas(){
+  getBitacoraMultas(month:number, year:number){
     this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-    return this.http.get<any>(environment.API_URL + API_URLS.GET_BITACORA_MULTAS, this.httpOptions);
+    return this.http.get<any>(environment.API_URL + API_URLS.GET_BITACORA_MULTAS + `?mes=${month}&anio=${year}`, this.httpOptions);
   }
 
-  getBitacoraVendedores(){
+  getBitacoraVendedores(month:number, year:number){
     this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-    return this.http.get<any>(environment.API_URL + API_URLS.GET_BITACORA_VENDEDORES, this.httpOptions);
+    return this.http.get<any>(environment.API_URL + API_URLS.GET_BITACORA_VENDEDORES + `?mes=${month}&anio=${year}`, this.httpOptions);
   }
 
 }

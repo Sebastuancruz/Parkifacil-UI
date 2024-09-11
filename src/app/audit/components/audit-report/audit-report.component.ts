@@ -1,3 +1,4 @@
+import { filter } from 'rxjs';
 import { ProductService } from 'src/app/demo/service/product.service';
 import { Component, NgModule, OnInit, inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -12,7 +13,9 @@ import { ToolbarModule } from 'primeng/toolbar';
 import { AuditService } from '../../service/audit.service';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { CalendarModule } from 'primeng/calendar';
-import { co } from '@fullcalendar/core/internal-common';
+import { CommonModule } from '@angular/common';
+import { Tooltip } from 'chart.js';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-audit-report',
@@ -28,7 +31,10 @@ import { co } from '@fullcalendar/core/internal-common';
     ReactiveFormsModule,
     ToastModule,
     InputTextareaModule,
-    CalendarModule
+    CalendarModule,
+    FormsModule,
+    CommonModule,
+    TooltipModule
   ],
   providers:[MessageService],
   templateUrl: './audit-report.component.html',
@@ -38,6 +44,7 @@ export class AuditReportComponent implements OnInit{
   auditService = inject(AuditService);
 
   products: any[] = [];
+  originalProducts: any[] = [];
   selectedProducts: any;
   cols: any[] = [];
   incidencias: any[] = [];
@@ -46,10 +53,18 @@ export class AuditReportComponent implements OnInit{
 
   visibleModal: boolean = false;
   visibleTicket: boolean = false;
-  rangeDates: Date[] | undefined;
+  rangeDates = []; 
+
+  month: number;
+  year: number;
   
   ngOnInit(){ 
-    this.getAuditorias();
+
+    const { month, year } = this.getCurrentMonthAndYear();
+	  this.month = month;
+	  this.year = year;
+
+    this.getAuditorias(month, year);
 
     this.cols = [
 			{ field: 'folio', header: 'Folio' },
@@ -57,14 +72,24 @@ export class AuditReportComponent implements OnInit{
 			{ field: 'fecha', header: 'Fecha' },
 			{ field: 'auditor', header: 'Auditor'},
 			{ field: 'accion', header: 'Accion'},
-	  ];
+	 ];
   }
 
-  getAuditorias(){
-    this.auditService.getAuditoriasTotal().subscribe((data)=>{
+  getCurrentMonthAndYear(): { month: number, year: number } {
+		const now = new Date();
+		const month = now.getMonth() + 1; // getMonth() returns month index starting from 0
+		const year = now.getFullYear();
+		// console.log(month, year)
+		return { month, year };
+	}
+
+  getAuditorias(month:number, year:number){
+    this.auditService.getAuditoriasTotal(month, year).subscribe((data)=>{
       let auditorias = this.transformAuditorias(data);
 
       this.products = auditorias.sort((a, b) => b.id - a.id);
+
+      this.originalProducts = this.products;
 
       console.log(this.products);
 
@@ -79,7 +104,7 @@ export class AuditReportComponent implements OnInit{
   }
 
   async getTicketsByAuditoria(id:number){
-   this.auditService.getTicketsByAuditoria(id).subscribe((data) => {
+  this.auditService.getTicketsByAuditoria(id).subscribe((data) => {
       this.ticketsAuditoria = data.sort((a, b) => b.id - a.id);
       console.log(this.ticketsAuditoria);
     })
@@ -117,32 +142,6 @@ export class AuditReportComponent implements OnInit{
     return num < 10 ? '0' + num : num.toString();
   }
 
-  onDateRangeSelect(event: any) {
-    
-    if (this.rangeDates && this.rangeDates.length === 2) {
-      const [start, end] = this.rangeDates;
-
-      let startDateStr = this.formatDate(start);
-      let endDateStr;
-
-      if(end){
-        endDateStr = this.formatDate(end);
-      }
-
-      console.log(startDateStr, endDateStr);
-
-      this.products.filter(product => {
-        const productDate = product.fecha;
-        return productDate >= startDateStr && productDate <= endDateStr;
-      })
-     
-    } else {
-      this.products
-    }
-
-  }
-
-
   formatDate(date: Date): string {
     const format = new Date(date);
     const day = String(format.getUTCDate()).padStart(2, '0');
@@ -151,6 +150,67 @@ export class AuditReportComponent implements OnInit{
 
     return `${day}/${month}/${year}`;
   }
+
+
+  filterProducts(avent:any): void {
+
+		const [startDate, endDate] = this.rangeDates.map(this.parseDate);
+
+    console.log(this.rangeDates)
+
+		// console.log(startDate)
+		// console.log(endDate)
+
+		const filteredProducts = this.originalProducts.filter(product => {
+			const productDate = this.parseDate(product.fecha);
+			return productDate >= startDate && productDate <= endDate;
+		});
+
+		this.products = filteredProducts; 
+	}
+
+	clearProducts(){
+		// this.products = this.originalProducts;
+    this.getAuditorias(this.month, this.year);
+	}
+
+	todayProducts(){
+    this.getAuditorias(this.month, this.year);
+
+    setTimeout(
+      () => {
+        this.filtertoday();
+      }, 500);
+	}
+
+  filtertoday(){
+		let today = this.rangeDates
+		today[1] = this.rangeDates[0];
+
+		const [startDate, endDate] = today.map(this.parseDate);
+		
+		const filteredProducts = this.originalProducts.filter(product => {
+			const productDate = this.parseDate(product.fecha);
+			return productDate >= startDate && productDate <= endDate;
+		});
+
+		this.products = filteredProducts; 
+  }
+
+  changeMonth(event:any){
+
+		console.log(event)
+
+		let month = event.month;
+		let year = event.year;
+
+		this.getAuditorias(month, year);
+	}
+
+	parseDate(dateString: string): Date {
+		const [day, month, year] = dateString.split('/').map(Number);
+		return new Date(year, month - 1, day);
+	}	
 
 }
 

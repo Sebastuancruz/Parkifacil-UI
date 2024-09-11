@@ -16,6 +16,7 @@ interface Parametros{
   // letrero: string;
   fundamento: string;
   footerMulta: string;
+  footerSegundaLinea: string;
   costoMulta: number;
   costoMaximoMulta : number;
 }
@@ -47,6 +48,7 @@ export class PenaltyParamsComponent implements OnInit{
   fundamento: string = '';
   footerMulta: string = '';
   userName: string;
+  footerSegundaLinea: string = '';
 
   costoMulta: number = 0;
   costoMaximoMulta: number = 0;
@@ -54,6 +56,10 @@ export class PenaltyParamsComponent implements OnInit{
   parametrosForm: FormGroup;
 
   currentValues: Parametros;
+
+  textoMaxlength: number = 35;
+
+  fundamentoMaxlength: number = 2500;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -83,6 +89,7 @@ export class PenaltyParamsComponent implements OnInit{
     this.parametrosForm.controls['footerMulta'].setValue(this.footerMulta)
     this.parametrosForm.controls['costoMulta'].setValue(this.costoMulta)
     this.parametrosForm.controls['costoMaximoMulta'].setValue(this.costoMaximoMulta)
+    this.parametrosForm.controls['footerSegundaLinea'].setValue(this.footerSegundaLinea)
 
     saveValue = this.parametrosForm.value
 
@@ -120,6 +127,7 @@ export class PenaltyParamsComponent implements OnInit{
 			footerMulta: ['',],
 			costoMulta: [0, ],
       costoMaximoMulta:[0,],
+      footerSegundaLinea: ['',]
 		});
 	}
 
@@ -134,9 +142,11 @@ export class PenaltyParamsComponent implements OnInit{
         this.footerMulta = data.footerMulta
         this.costoMulta = data.costoMulta
         this.costoMaximoMulta = data.costoMaximoMulta
+        this.footerSegundaLinea = data.footerSegundaLinea
 
         this.currentValues = data;
 
+          // console.log(this.footerSegundalinea)
       }, error: (error) =>{
         this.addWarning('error','Error al obtener los parametros','Advertencia')
       }

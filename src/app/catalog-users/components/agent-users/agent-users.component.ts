@@ -15,6 +15,7 @@ import { DividerModule } from 'primeng/divider';
 import { InputMaskModule } from 'primeng/inputmask';
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { ignoreElements, filter } from 'rxjs';
+import { TooltipModule } from 'primeng/tooltip';
 
 interface Rol{
 	id:number,
@@ -46,7 +47,8 @@ interface Agente{
 	ToastModule,
 	DividerModule,
 	InputMaskModule,
-	KeyFilterModule
+	KeyFilterModule,
+	TooltipModule
 ],
  providers:[MessageService],
   templateUrl: './agent-users.component.html',
@@ -296,8 +298,15 @@ export class AgentUsersComponent implements OnInit {
 
 		this.editForm.controls['id'].setValue(this.editId)
 		this.editForm.controls['tipo_persona'].setValue(this.selectedTipo.tipo)
+
 		let saveValue = this.editForm.value;
-		console.log(saveValue);
+
+		if(saveValue.rfc.length < 10){
+			this.addWarning("warn",'El RFC debe tener al menos 10 caracteres.', "Advertencia")
+			return;
+		}
+		
+		saveValue.rfc = saveValue.rfc.toUpperCase();
 	
 		this.userService.putUser(saveValue).subscribe({
 		  next: (data) => {
@@ -346,11 +355,17 @@ export class AgentUsersComponent implements OnInit {
 
 	registrarAgente(){
 
-		if(this.nuevoAgenteForm.valid && this.selectedRol && this.selectedTipo){
+		if(this.nuevoAgenteForm.valid && this.selectedTipo){
 
-			this.nuevoAgenteForm.controls['rol'].setValue(this.selectedRol.id)
+			this.nuevoAgenteForm.controls['rol'].setValue(4)
 			this.nuevoAgenteForm.controls['tipo_persona'].setValue(this.selectedTipo.tipo)
 			let saveValue = this.nuevoAgenteForm.value;
+
+			if(saveValue.rfc.length < 10){
+				this.addWarning("warn",'El RFC debe tener al menos 10 caracteres.', "Advertencia")
+				return;
+			}
+
 
 			if(saveValue.password !== saveValue.passwordRepeat){
 				this.addWarning("warn",'Las contraseñas deben coincidir.', "Advertencia")
@@ -358,8 +373,10 @@ export class AgentUsersComponent implements OnInit {
 
 			delete saveValue.passwordRepeat;
 
+			saveValue.rfc = saveValue.rfc.toUpperCase();
+
 			JSON.stringify(saveValue);
-			console.log(JSON.stringify(saveValue))
+			// console.log(JSON.stringify(saveValue))
 			this.userService.postNuevoAgente(saveValue).subscribe({
 				next: (data) => {
 					this.getAgentes();

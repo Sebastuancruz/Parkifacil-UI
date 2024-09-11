@@ -9,7 +9,7 @@
                             <i class="pi pi-angle-right text-500 line-height-3"></i>
                       </li>
                       <li>
-                            <a class="text-500 no-underline line-height-3 cursor-pointer">Sistema</a>
+                            <a class="text-500 no-underline line-height-3 cursor-pointer">Coordinador</a>
                       </li>
                       <li class="px-2">
                             <i class="pi pi-angle-right text-500 line-height-3"></i>
@@ -25,39 +25,84 @@
                     <form [formGroup]="parametrosForm">
 
                         <div class="pb-2">   
-                              <span class="text-900 line-height-3 font-semibold  text-xl">Ticket</span>
+                              <span class="text-900 line-height-3 font-semibold  text-xl">Nombre municipio</span>
                         </div>
   
                           
                         <div class="p-fluid grid">
-                          <div class="field col-12">
-                                <label htmlFor="amount">Nombre municipio</label>
+                          <div class="field col-4">
+                                <label htmlFor="amount">Linea 1</label>
                                 <span class="col-8" class="p-input-icon-left">
                                       <i class="pi pi-database"></i>
-                                      <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="municipio" type="text" pInputText placeholder="Nombre"/>
-                                </span>
-                          </div>
+                                      <input maxlength="30" [ngModelOptions]="{standalone: true}"  [(ngModel)]="municipio" type="text" pInputText placeholder="Nombre"/>
+                                    </span>
+                                    <small>Caracteres restantes: {{ municipioMaxlength - municipio.length }}</small>
+
+                              </div>
                       </div>
+
+                      <div class="p-fluid grid">
+                        <div class="field col-4">
+                              <label htmlFor="amount">Linea 2</label>
+                              <span class="col-8" class="p-input-icon-left">
+                                    <i class="pi pi-database"></i>
+                                    <input maxlength="30" [ngModelOptions]="{standalone: true}"  [(ngModel)]="municipioSegundaLinea" type="text" pInputText placeholder="Nombre"/>
+                              </span>
+                              <small>Caracteres restantes: {{ municipioMaxlength - municipioSegundaLinea.length }}</small>
+                        </div>
+                    </div>
+                      
+                    <div class="pb-2 pt-2">   
+                        <span class="text-900 line-height-3 font-semibold  text-xl">Eslogan</span>
+                  </div>
+
                     <div class="p-fluid grid">
-                          <div class="field col-12">
-                                <label htmlFor="amount">Eslogan</label>
+                          <div class="field col-4">
+                                <label htmlFor="amount">Linea 1</label>
                                 <span class="col-12" class="p-input-icon-left">
                                       <i class="pi pi-database"></i>
-                                      <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="eslogan" type="text" pInputText placeholder="Eslogan"/>
+                                      <input maxlength="30" [ngModelOptions]="{standalone: true}"  [(ngModel)]="eslogan" type="text" pInputText placeholder="Eslogan"/>
                                 </span>
+                                <small>Caracteres restantes: {{ esloganMaxlength - eslogan.length }}</small>
                           </div>
                     </div>
-  
+                    
+                    <div class="p-fluid grid">
+                        <div class="field col-4">
+                              <label htmlFor="amount">Linea 2</label>
+                              <span class="col-12" class="p-input-icon-left">
+                                    <i class="pi pi-database"></i>
+                                    <input maxlength="30" [ngModelOptions]="{standalone: true}"  [(ngModel)]="esloganSegundaLinea" type="text" pInputText placeholder="Eslogan"/>
+                              </span>
+                              <small>Caracteres restantes: {{ esloganMaxlength - esloganSegundaLinea.length }}</small>
+                        </div>
+                  </div>
+
+                  <div class="pb-2 pt-2">   
+                        <span class="text-900 line-height-3 font-semibold  text-xl">Texto impreso ticket</span>
+                  </div>
+
                     <div class="p-fluid grid">
                       <div class="field col-12">
-                            <label htmlFor="amount">Texto impreso ticket</label>
+                            <label htmlFor="amount">Linea 1</label>
                             <span class="col-12" class="p-input-icon-left">
                                   <i class="pi pi-database"></i>
-                                  <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="letrero" type="text" pInputText placeholder="Texto impreso ticket"/>
+                                  <input maxlength="50" [ngModelOptions]="{standalone: true}"  [(ngModel)]="letrero" type="text" pInputText placeholder="Texto impreso ticket"/>
                             </span>
+                            <small>Caracteres restantes: {{ textoMaxlength - letrero.length }}</small>
                       </div>
                 </div>
   
+                <!-- <div class="p-fluid grid">
+                  <div class="field col-12">
+                        <label htmlFor="amount">Linea 2</label>
+                        <span class="col-12" class="p-input-icon-left">
+                              <i class="pi pi-database"></i>
+                              <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="letrero" type="text" pInputText placeholder="Texto impreso ticket"/>
+                        </span>
+                  </div>
+            </div> -->
+
                     <!-- <p-divider></p-divider>
                     <br>
   

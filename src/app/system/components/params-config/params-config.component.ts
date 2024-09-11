@@ -13,6 +13,7 @@ import { SystemService } from '../../service/system.service';
 interface Parametros{
   valorHacendario: number;
   costoMaximoMulta: number;
+  utilidad_maxima: number;
 }
 
 @Component({
@@ -41,6 +42,7 @@ export class ParamsConfigComponent implements OnInit{
 
   valorHacendario: number;
   costoMaximoMulta: number;
+  utilidad_maxima: number;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -55,7 +57,8 @@ export class ParamsConfigComponent implements OnInit{
   createForm(): FormGroup{
 		return this.parametrosForm = this.formBuilder.group({
       costoMaximoMulta:[0,],
-      valorHacendario:[0,]
+      valorHacendario:[0,],
+      utilidad_maxima:[0,]
 		});
 	}
 
@@ -63,8 +66,9 @@ export class ParamsConfigComponent implements OnInit{
     this.systemService.getParametrosConfiguracion().subscribe({
       next: (data : Parametros) =>{
 
-       this.valorHacendario = data.valorHacendario
+        this.valorHacendario = data.valorHacendario
         this.costoMaximoMulta = data.costoMaximoMulta
+        this.utilidad_maxima = data.utilidad_maxima;
 
       }, error: (error) =>{
         this.addWarning('error','Error al obtener los parametros','Advertencia')
@@ -74,13 +78,14 @@ export class ParamsConfigComponent implements OnInit{
 
   updateValues(){
 
-    if(this.valorHacendario <= 0 || this.costoMaximoMulta <= 0){
+    if(this.valorHacendario <= 0 || this.costoMaximoMulta <= 0 || this.utilidad_maxima <= 0){
         this.addWarning('error','Los valores deben ser mayores a 0','Advertencia')
         return;
     }
 
     this.parametrosForm.controls['valorHacendario'].setValue(this.valorHacendario)
     this.parametrosForm.controls['costoMaximoMulta'].setValue(this.costoMaximoMulta)
+    this.parametrosForm.controls['utilidad_maxima'].setValue(this.utilidad_maxima)
 
     this.systemService.updateParametrosConfiguracion(this.parametrosForm.value).subscribe({
       next: (data)=>{

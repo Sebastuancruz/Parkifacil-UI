@@ -24,6 +24,8 @@ import { BitacoraMultaParamsComponent } from './audit/components/bitacora-multa-
 import { BitacoraVentasComponent } from './audit/components/bitacora-ventas/bitacora-ventas.component';
 import { BitacoraMultasComponent } from './audit/components/bitacora-multas/bitacora-multas.component';
 import { BitacoraVendedoresComponent } from './audit/components/bitacora-vendedores/bitacora-vendedores.component';
+import { AgentsComponent } from './catalog-users/components/agents/agents.component';
+import { TimezoneComponent } from './timezone/timezone/timezone.component';
 
 
 @NgModule({
@@ -55,7 +57,9 @@ import { BitacoraVendedoresComponent } from './audit/components/bitacora-vendedo
                     { path: 'bitacora-ticket-multa', component:BitacoraMultaParamsComponent},
                     { path: 'bitacora-ventas', component:BitacoraVentasComponent},
                     { path: 'bitacora-multas', component:BitacoraMultasComponent},
-                    { path: 'bitacora-vendedores', component: BitacoraVendedoresComponent}
+                    { path: 'bitacora-vendedores', component: BitacoraVendedoresComponent},
+                    { path: 'agentes-multas', component: AgentsComponent},
+                    { path: 'configuracion-tiempo', component: TimezoneComponent}
                 ]
             },{path: '**', redirectTo: '/notfound'}
             

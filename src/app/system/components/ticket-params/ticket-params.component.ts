@@ -15,6 +15,8 @@ interface Parametros{
   municipio: string;
   eslogan: string;
   letrero: string;
+  municipioSegundaLinea: string;
+  esloganSegundaLinea: string;
   // fundamento: string;
   // footerMulta: string;
   // costoMulta: number;
@@ -43,7 +45,9 @@ export class TicketParamsComponent implements OnInit{
   systemService = inject(SystemService)
 
   municipio: string = '';
+  municipioSegundaLinea: string = '';
   eslogan: string = '';
+  esloganSegundaLinea: string = '';
   letrero: string = '';
   fundamento: string = '';
   footerMulta: string = '';
@@ -51,6 +55,10 @@ export class TicketParamsComponent implements OnInit{
   costoMaximoMulta: number = 0;
 
   parametrosForm: FormGroup;
+
+  municipioMaxlength: number = 30;
+  esloganMaxlength: number = 30;
+  textoMaxlength: number = 50;
 
   userName: string;
 
@@ -66,6 +74,20 @@ export class TicketParamsComponent implements OnInit{
     this.getUserData();
   }
 
+    createForm(): FormGroup{
+		return this.parametrosForm = this.formBuilder.group({
+			municipio: ['',],
+      municipioSegundaLinea: ['',],
+      esloganSegundaLinea: ['',],
+			letrero: ['',],
+      eslogan: ['',],
+			// fundamento: ['',],
+			// footerMulta: ['',],
+			// costoMulta: [0, ],
+      // costoMaximoMulta:[0,],
+		});
+	}
+
   updateValues(){
 
     // if(this.costoMulta>this.costoMaximoMulta){
@@ -80,6 +102,8 @@ export class TicketParamsComponent implements OnInit{
     this.parametrosForm.controls['municipio'].setValue(this.municipio)
     this.parametrosForm.controls['eslogan'].setValue(this.eslogan)
     this.parametrosForm.controls['letrero'].setValue(this.letrero)
+    this.parametrosForm.controls['municipioSegundaLinea'].setValue(this.municipioSegundaLinea)
+    this.parametrosForm.controls['esloganSegundaLinea'].setValue(this.esloganSegundaLinea)
     // this.parametrosForm.controls['fundamento'].setValue(this.fundamento)
     // this.parametrosForm.controls['footerMulta'].setValue(this.footerMulta)
     // this.parametrosForm.controls['costoMulta'].setValue(this.costoMulta)
@@ -113,18 +137,6 @@ export class TicketParamsComponent implements OnInit{
     // }
   }
 
-  createForm(): FormGroup{
-		return this.parametrosForm = this.formBuilder.group({
-			municipio: ['',],
-      eslogan: ['',],
-			letrero: ['',],
-			// fundamento: ['',],
-			// footerMulta: ['',],
-			// costoMulta: [0, ],
-      // costoMaximoMulta:[0,],
-		});
-	}
-
   getParametrosTicket(){
     this.systemService.getParametrosTicket().subscribe({
       next: (data : Parametros) =>{
@@ -132,6 +144,8 @@ export class TicketParamsComponent implements OnInit{
         this.municipio = data.municipio
         this.eslogan = data.eslogan
         this.letrero = data.letrero
+        this.municipioSegundaLinea = data.municipioSegundaLinea
+        this.esloganSegundaLinea = data.esloganSegundaLinea
         // this.fundamento = data.fundamento
         // this.footerMulta = data.footerMulta
         // this.costoMulta = data.costoMulta

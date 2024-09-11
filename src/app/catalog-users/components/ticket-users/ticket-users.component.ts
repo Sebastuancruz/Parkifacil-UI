@@ -10,6 +10,7 @@ import { DialogModule } from 'primeng/dialog';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { TicketSaleService } from 'src/app/ticket-sales/service/ticket-sales.service';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
 selector: 'app-ticket-users',
@@ -20,7 +21,8 @@ imports: [
 	InputTextModule, 
 	ButtonModule,
 	DialogModule,
-	ToastModule
+	ToastModule,
+	TooltipModule
 ],
 providers:[MessageService],
 templateUrl: './ticket-users.component.html',

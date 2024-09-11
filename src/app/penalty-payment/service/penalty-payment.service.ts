@@ -21,9 +21,10 @@ export class PaymentService {
             return sessionStorage.getItem("token");
       }
 
-      getMultasTotal(){
+      getMultasTotal(month:number, year:number){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.get<any>(environment.API_URL + API_URLS.GET_MULTAS_TOTAL, this.httpOptions);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_MULTAS_TOTAL +
+                  `?mes=${month}&anio=${year}`, this.httpOptions);
       }
 
       pagarMulta(id: number, folio:string = "NA"){
@@ -34,5 +35,10 @@ export class PaymentService {
       postBitacoraMulta(bitacora:any){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.post<any>(environment.API_URL+API_URLS.POST_BITACORA_MULTAS,bitacora,this.httpOptions);
+      }
+
+      getImagenesMulta(id:number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_IMG_MULTA + id, this.httpOptions);
       }
 }

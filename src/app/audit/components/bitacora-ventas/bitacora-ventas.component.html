@@ -21,13 +21,27 @@
 				</li>
 			</ul>
 			<br>
-                  <p-toast></p-toast>
+                <p-toast></p-toast>
 			<p-toolbar styleClass="mb-4">
 				<ng-template pTemplate="left">
 
 					<span class="block mt-2 md:mt-0 p-input-icon-left">
 						<i class="pi pi-search"></i>
 						<input pInputText type="text" (input)="dtBitacora.filterGlobal($event.target.value, 'contains')" placeholder="Buscar..."  class="w-full sm:w-auto"/>
+					</span>
+					<span class="block ml-3 mt-2 md:mt-0 p-input-icon-left">
+						<i class="pi pi-calendar"></i>
+						<p-calendar clear
+						placeholder="Fecha" 
+						[(ngModel)]="rangeDates" 
+						selectionMode="range" 
+						dataType="string"
+						dateFormat="dd/mm/yy"
+						[showButtonBar]="true"
+						(onSelect)="filterProducts($event)"
+						(onMonthChange)="changeMonth($event)"
+						(onClearClick)="clearProducts()"
+						(onTodayClick)="todayProducts()"/>
 					</span>
 						<!-- <div class="my-2">
 								<button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
@@ -42,12 +56,12 @@
 
 		<ng-template pTemplate="header">
 			<tr>
-					<th pSortableColumn="code">Fecha<p-sortIcon field="folio"></p-sortIcon></th>
-                    <th pSortableColumn="code">Hora<p-sortIcon field="folio"></p-sortIcon></th>
-					<th pSortableColumn="name">Usuario<p-sortIcon field="fecha"></p-sortIcon></th>
-                    <th pSortableColumn="name">Vendedor<p-sortIcon field="fecha"></p-sortIcon></th>
-					<th pSortableColumn="name">Movimiento<p-sortIcon field="tipo"></p-sortIcon></th>
-					<th pSortableColumn="name">Saldo<p-sortIcon field="tipo"></p-sortIcon></th>
+					<th pSortableColumn="fecha">Fecha<p-sortIcon field="fecha"></p-sortIcon></th>
+                    <th>Hora</th>
+					<th>Usuario</th>
+                    <th>Vendedor</th>
+					<th>Movimiento</th>
+					<th>Saldo</th>
                     <!-- <th pSortableColumn="name">Valor actual<p-sortIcon field="fecha"></p-sortIcon></th> -->
 			</tr>
 	</ng-template>

@@ -13,6 +13,7 @@ import { ToastModule } from 'primeng/toast';
 import { CatalogUsersService } from 'src/app/catalog-users/service/catalogUsers.service';
 import { InputMaskModule } from 'primeng/inputmask';
 import { KeyFilterModule } from 'primeng/keyfilter';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-system-users',
@@ -28,7 +29,8 @@ import { KeyFilterModule } from 'primeng/keyfilter';
     ReactiveFormsModule,
     ToastModule,
     InputMaskModule,
-    KeyFilterModule
+    KeyFilterModule,
+    TooltipModule
 ],
   templateUrl: './system-users.component.html',
   providers:[MessageService],
@@ -54,7 +56,8 @@ export class SystemUsersComponent implements OnInit{
   roles = [
     {id:1, rol:"ADMINISTRADOR"},
     {id:2, rol:"VENTAS"},
-    {id:3, rol:"SISTEMA"},
+    // {id:3, rol:"SISTEMA"},
+    {id:3, rol:"COORDINADOR"},
     {id:6, rol:"AUDITOR MOVIL"},
     {id:8, rol:"AUDITOR WEB"}
   ]

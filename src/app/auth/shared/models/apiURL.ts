@@ -39,4 +39,8 @@ export enum API_URLS{
       POST_BITACORA_MULTAS = 'auditoria/bitacora/multas/registrar',
       GET_BITACORA_MULTAS = 'auditoria/bitacora/multas',
       GET_BITACORA_VENDEDORES = 'auditoria/bitacora/vendedores',
+      GET_LISTADO_AGENTES_MULTAS = 'agentes/multas',
+      GET_TIMEZONE = 'timezone/current',
+      SET_TIMEZONE = 'timezone/set',
+      GET_IMG_MULTA = 'multas/download/',
 }

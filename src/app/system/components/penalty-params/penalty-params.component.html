@@ -9,7 +9,7 @@
                             <i class="pi pi-angle-right text-500 line-height-3"></i>
                       </li>
                       <li>
-                            <a class="text-500 no-underline line-height-3 cursor-pointer">Sistema</a>
+                            <a class="text-500 no-underline line-height-3 cursor-pointer">Coordinador</a>
                       </li>
                       <li class="px-2">
                             <i class="pi pi-angle-right text-500 line-height-3"></i>
@@ -25,33 +25,52 @@
                     <form [formGroup]="parametrosForm">
   
                     <div class="pb-2">   
-                      <span class="text-900 line-height-3 font-semibold text-xl">Multa</span>
+                      <span class="text-900 line-height-3 font-semibold text-xl">Texto impreso multa</span>
                   </div>
   
                     
                   <div class="p-fluid grid">
                       <div class="field col-12">
-                            <label htmlFor="amount">Texto impreso multa</label>
+                            <label htmlFor="amount">Linea 1</label>
                             <span class="col-8" class="p-input-icon-left">
                                   <i class="pi pi-database"></i>
-                                  <input [ngModelOptions]="{standalone: true}"  [(ngModel)]="footerMulta"  type="text" pInputText placeholder="Texto impreso multa"/>
+                                  <input maxlength="35" [ngModelOptions]="{standalone: true}"  [(ngModel)]="footerMulta"  type="text" pInputText placeholder="Texto impreso multa"/>
                             </span>
+                            <small>Caracteres restantes: {{ textoMaxlength - footerMulta.length }}</small>
                       </div>
                   </div>
+
+                  <div class="p-fluid grid">
+                        <div class="field col-12">
+                              <label htmlFor="amount">Linea 2</label>
+                              <span class="col-8" class="p-input-icon-left">
+                                    <i class="pi pi-database"></i>
+                                    <input maxlength="35" [ngModelOptions]="{standalone: true}"  [(ngModel)]="footerSegundaLinea"  type="text" pInputText placeholder="Texto impreso multa"/>
+                              </span>
+                              <small>Caracteres restantes: {{ textoMaxlength - footerSegundaLinea.length }}</small>
+                        </div>
+                    </div>
+
+                    <div class="pb-2 pt-2">   
+                        <span class="text-900 line-height-3 font-semibold text-xl">Fundamento multa</span>
+                    </div>
+
                   <div class="p-fluid grid">
                       <div class="field col-12">
-                            <label htmlFor="amount">Fundamentos multa</label>
+                            <!-- <label htmlFor="amount">Fundamentos multa</label> -->
                             <textarea 
                             [ngModelOptions]="{standalone: true}"  [(ngModel)]="fundamento"
                               rows="5"
                               cols="30" 
-                              pInputTextarea>
-                          </textarea>
+                              pInputTextarea maxlength="2500">
+                         </textarea>
+                      <small>Caracteres restantes: {{ fundamentoMaxlength - fundamento.length }}</small>
+
                       </div>
                   </div>
   
                   <div class="p-fluid grid">
-                      <div class="field col-3">
+                      <div class="field col-fixed">
                             <label htmlFor="amount">Costo multa</label>
                             <span class="col-12" class="p-input-icon-left">
                               
@@ -62,7 +81,7 @@
                               </span>
                       </div>
 
-                      <div class="field col-4">
+                      <div class="field col-fixed">
                         <label htmlFor="amount">Costo máximo de multa por código hacendario</label>
                         <span class="col-12" class="p-input-icon-left">
                               <i class="pi pi-money-bill"></i>

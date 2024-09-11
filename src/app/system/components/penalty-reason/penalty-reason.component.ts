@@ -1,3 +1,4 @@
+import { Tooltip } from 'chart.js';
 import { Product } from 'src/app/demo/api/product';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -11,6 +12,7 @@ import { ToastModule } from 'primeng/toast';
 import { ToolbarModule } from 'primeng/toolbar';
 import { SystemService } from '../../service/system.service';
 import { DatePipe } from '@angular/common';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-penalty-reason',
@@ -24,7 +26,8 @@ import { DatePipe } from '@angular/common';
     DropdownModule, 
     FormsModule, 
     ReactiveFormsModule,
-    ToastModule
+    ToastModule,
+    TooltipModule
   ],
   templateUrl: './penalty-reason.component.html',
   providers:[MessageService, DatePipe],

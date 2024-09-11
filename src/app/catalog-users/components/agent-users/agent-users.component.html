@@ -30,7 +30,7 @@
 
 					<span class="block mt-2 md:mt-0 p-input-icon-left">
 						<i class="pi pi-search"></i>
-						<input pInputText type="text" (input)="dtUsuarios.filterGlobal($event.target.value, 'contains')" placeholder="Search..."  class="w-full sm:w-auto"/>
+						<input pInputText type="text" (input)="dtUsuarios.filterGlobal($event.target.value, 'contains')" placeholder="Alias, rfc, nombre"  class="w-full sm:w-auto"/>
 					</span>
 						
 				</ng-template>
@@ -90,8 +90,8 @@
                   </td> -->
 				<td>
 						<div class="flex justify-content-end">
-								<button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-info mr-5" (click)="edit(product)"></button>
-								<button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger" (click)="deleteModal(product)"></button>
+								<button  pTooltip="Actualizar información"  pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-info mr-5" (click)="edit(product)"></button>
+								<button  pTooltip="Desactivar vendedor"  pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger" (click)="deleteModal(product)"></button>
 						</div>
 				</td>
 		</tr>
@@ -102,19 +102,19 @@
 	</div>
 </div>
 
-<p-dialog header="Registrar usuario" [(visible)]="visibleModal" (onHide)="hideDialog()"  [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
+<p-dialog header="Registrar vendedor de tickets" [(visible)]="visibleModal" (onHide)="hideDialog()"  [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
 	
 	<form [formGroup]="nuevoAgenteForm">
 		<div class="p-fluid grid">
-			<div class="field col-4">
+			<!-- <div class="field col-4">
 				<label htmlFor="amount">Rol</label>
 				<p-dropdown [(ngModel)]="selectedRol" [ngModelOptions]="{standalone: true}" [options]="roles" optionLabel="rol" [showClear]="true" placeholder="Selecciona un rol"></p-dropdown>
-			</div>
-			<div class="field col-8">
+			</div> -->
+			<div class="field col-12">
 				<label htmlFor="amount">Nombre</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-user"></i>
-					<input maxlength="30" formControlName="nombre" type="text" pInputText placeholder="Ingresar nombre" />
+					<input maxlength="30" formControlName="nombre" maxlength="25" type="text" pInputText placeholder="Ingresar nombre" />
 				</span>
 			</div>
 		</div>
@@ -161,7 +161,7 @@
 				<label htmlFor="amount">RFC</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-id-card"></i>
-					<input maxlength="13"  style="text-transform:uppercase" formControlName="rfc" type="text" pKeyFilter="alphanum" pInputText placeholder="Ingresar RFC"/>
+					<input maxlength="13" style="text-transform:uppercase" formControlName="rfc" type="text" pKeyFilter="alphanum" pInputText placeholder="Ingresar RFC"/>
 				</span>
 			</div>
 
@@ -282,7 +282,7 @@
 		</div>
 		<div class="flex align-items-center gap-3 mb-5">
 			<label class="font-semibold w-6rem">Nombre</label>
-			<input maxlength="20" formControlName="nombre" pInputText   id="email" class="flex-auto" autocomplete="off"/>
+			<input maxlength="30" formControlName="nombre" pInputText   id="email" class="flex-auto" autocomplete="off"/>
 		</div>
 
 		<div class="flex align-items-center gap-3 mb-5">
@@ -307,7 +307,7 @@
 
 		<div class="flex align-items-center gap-3 mb-5">
 			<label class="font-semibold w-6rem">Calle</label>
-			<input maxlength="25" formControlName="calle" pInputText pKeyFilter="alpha" class="flex-auto" autocomplete="off"/>
+			<input maxlength="25" formControlName="calle" pInputText  class="flex-auto" autocomplete="off"/>
 		</div>
 		<div class="flex align-items-center gap-3 mb-5">
 			<label class="font-semibold w-6rem">Número</label>
@@ -315,7 +315,7 @@
 		</div>
 		<div class="flex align-items-center gap-3 mb-5">
 			<label class="font-semibold w-6rem">Colonia</label>
-			<input maxlength="25" formControlName="colonia" pInputText pKeyFilter="alpha"  id="email" class="flex-auto" autocomplete="off"/>
+			<input maxlength="25" formControlName="colonia" pInputText  id="email" class="flex-auto" autocomplete="off"/>
 		</div>
 		<div class="flex align-items-center gap-3 mb-5">
 			<label class="font-semibold w-6rem">Código postal</label>
@@ -323,7 +323,7 @@
 		</div>
 		<div class="flex align-items-center gap-3 mb-5">
 			<label class="font-semibold w-6rem">Municipio</label>
-			<input maxlength="30" formControlName="municipio" pInputText pKeyFilter="alpha"  id="email" class="flex-auto" autocomplete="off"/>
+			<input maxlength="30" formControlName="municipio" pInputText   id="email" class="flex-auto" autocomplete="off"/>
 		</div>
 		<div class="flex align-items-center gap-3 mb-5">
 			<label class="font-semibold w-6rem">Telefono</label>

@@ -11,6 +11,8 @@ import { TableModule } from 'primeng/table';
 import { ToastModule } from 'primeng/toast';
 import { ToolbarModule } from 'primeng/toolbar';
 import { AuditService } from '../../service/audit.service';
+import { CalendarModule } from 'primeng/calendar';
+import { TooltipModule } from 'primeng/tooltip';
 
 interface Bitacora {
   id:       number;
@@ -34,7 +36,10 @@ interface Bitacora {
     FormsModule, 
     ReactiveFormsModule,
     ToastModule,
-    InputTextareaModule
+    InputTextareaModule,
+    CalendarModule,
+    FormsModule,
+    TooltipModule
   ],
   providers:[MessageService],
   templateUrl: './bitacora-multas.component.html',
@@ -44,6 +49,9 @@ export class BitacoraMultasComponent implements OnInit{
   auditService = inject(AuditService);
   
   bitacora: Bitacora[] = [];
+  originalProducts: Bitacora[] = [];
+
+  rangeDates = []; 
   
   visibleModal: boolean = false;
 
@@ -58,17 +66,40 @@ export class BitacoraMultasComponent implements OnInit{
 
   folio: string | undefined
 
+  month: number; 
+  year: number;
+
   constructor(){}
   ngOnInit(){
-    this.getBitacora();
+    const { month, year } = this.getCurrentMonthAndYear();
+	  this.month = month;
+	  this.year = year;
+    this.getBitacora(month, year);
   }
 
-  getBitacora(){
-    this.auditService.getBitacoraMultas().subscribe((data:Bitacora[])=>{
+  getBitacora(month:number, year:number){
+    this.auditService.getBitacoraMultas(month,year).subscribe((data:Bitacora[])=>{
       this.bitacora = data.sort((a, b) => b.id - a.id);
+      this.originalProducts = this.bitacora;
     })
   }
+  getCurrentMonthAndYear(): { month: number, year: number } {
+		const now = new Date();
+		const month = now.getMonth() + 1; // getMonth() returns month index starting from 0
+		const year = now.getFullYear();
+		// console.log(month, year)
+		return { month, year };
+	}
 
+  changeMonth(event:any){
+
+		console.log(event)
+
+		let month = event.month;
+		let year = event.year;
+
+		this.getBitacora(month, year);
+	}
 
   showDialog(product: any): void{
     console.log(product);
@@ -81,4 +112,55 @@ export class BitacoraMultasComponent implements OnInit{
 
     this.visibleModal = true;
   }
+
+  filterProducts(avent:any): void {
+
+		const [startDate, endDate] = this.rangeDates.map(this.parseDate);
+
+    console.log(this.rangeDates)
+
+		// console.log(startDate)
+		// console.log(endDate)
+
+		const filteredProducts = this.originalProducts.filter(product => {
+			const productDate = this.parseDate(product.fecha);
+			return productDate >= startDate && productDate <= endDate;
+		});
+
+		this.bitacora = filteredProducts; 
+	}
+
+	clearProducts(){
+		// this.bitacora = this.originalProducts;
+    this.getBitacora(this.month, this.year);
+	}
+
+	todayProducts(){
+    this.getBitacora(this.month, this.year);
+    setTimeout(
+      () => {
+        this.filterToday();
+      },
+      500
+    );
+	}
+
+  filterToday(){
+    let today = this.rangeDates
+		today[1] = this.rangeDates[0];
+
+		const [startDate, endDate] = today.map(this.parseDate);
+		
+		const filteredProducts = this.originalProducts.filter(product => {
+			const productDate = this.parseDate(product.fecha);
+			return productDate >= startDate && productDate <= endDate;
+		});
+
+		this.bitacora = filteredProducts; 
+  }
+
+	parseDate(dateString: string): Date {
+		const [day, month, year] = dateString.split('/').map(Number);
+		return new Date(year, month - 1, day);
+	}	
 }

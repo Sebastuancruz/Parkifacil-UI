@@ -29,7 +29,7 @@ export class AppMenuComponent implements OnInit {
                 {
                     label: 'ACCESO MAESTRO',
                     items: [
-                        { label: 'Usuarios de sistema', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
+                        { label: 'Usuarios plataforma', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
                         { label: 'Usuarios', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes'] },
                         { label: 'Venta de saldo', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
                         { label: 'Saldo vendedores', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
@@ -53,7 +53,7 @@ export class AppMenuComponent implements OnInit {
                 {
                     label: 'Ventas',
                     items: [
-                        { label: 'Venta de saldo', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
+                        { label: 'Registro de venta de saldo', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
                         { label: 'Saldo vendedores', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
                         { label: 'Historial de ventas', icon: 'pi pi-fw pi-history', routerLink: ['/home/historial-ventas']},
                         { label: 'Actualización de multas', icon: 'pi pi-fw pi-wallet', routerLink: ['/home/cobro-multas']},
@@ -69,7 +69,7 @@ export class AppMenuComponent implements OnInit {
                 
             this.model = [
                 {
-                    label:'Sistema',
+                    label:'Coordinador Municipal',
                     items:[
                         // { label: 'Usuarios de sistema', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
                         { label: 'Parametros de ventas', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/parametros'] },
@@ -88,11 +88,13 @@ export class AppMenuComponent implements OnInit {
                 
             this.model = [
                 {
-                    label:'Administrador',
+                    label:'Administrador general',
                     items:[
+                        { label: 'Usuarios platafroma', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
+                        { label: 'Agentes de multas', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes-multas'] },
                         { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
-                        { label: 'Configuracion de parametros', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/configuracion-parametros'] },
-                        { label: 'Usuarios de sistema', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
+                        { label: 'Configuración de parametros código hacendario', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/configuracion-parametros'] },
+                        { label: 'Configuración de zona horaria', icon: 'pi pi-fw pi-clock', routerLink: ['/home/configuracion-tiempo'] },
                     ]
                 }
                 
