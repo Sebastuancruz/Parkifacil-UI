@@ -100,12 +100,16 @@
 						}
 
 						@case ("ticketMaximo") {
-							TICKET MAXIMO
+							TICKET MAXIMO AUTO
 						}
 
-						@case ("valorHacendario") {
-							VALOR HACENDARIO
+						@case ("ticketMaximoMoto") {
+							TICKET MAXIMO MOTO 
 						}
+
+						<!-- @case ("valorHacendario") {
+							VALOR HACENDARIO
+						} -->
 
 						@case ("saldoMaximo") {
 							SALDO MAXIMO
@@ -135,6 +139,18 @@
 							HORA FIN SÁBADO
 						}
 
+						@case ("costoMaximoMulta") {
+							COSTO MÁXIMO MULTA
+						}
+
+						@case ("utilidad_maxima") {
+							PORCENTAJE DE COMISIÓN PARA EL VENDEDOR
+						}
+
+						@case ("valorHacendario") {
+							HORA DE ESTACIONAMIENTO POR CÓDIGO HACENDARIO
+						}
+
 						@default {
 							{{product.campo}}
 						}
@@ -144,11 +160,12 @@
 
                 <td style="width:10%">
 					@if(product.campo == "costoAuto" || product.campo == "costoMoto" || product.campo == "paqueteDesde" || product.campo == "paqueteHasta"
-					|| product.campo == "ticketMaximo" || product.campo == "valorHacendario" || product.campo == "saldoMaximo" || product.campo == "intervalo"){
+					|| product.campo == "ticketMaximo" || product.campo == "valorHacendario" || product.campo == "saldoMaximo" || product.campo == "intervalo"
+					|| product.campo == "costoMaximoMulta"){
 						${{product.anterior}}
 					}
 
-					@else if (product.campo == "porcentajeGanancia") {
+					@else if (product.campo == "porcentajeGanancia" || product.campo == "utilidad_maxima") {
 						{{product.anterior}}%
 					}
 
@@ -159,11 +176,12 @@
 
                 <td style="width:10%">
                     @if(product.campo == "costoAuto" || product.campo == "costoMoto" || product.campo == "paqueteDesde" || product.campo == "paqueteHasta"
-					|| product.campo == "ticketMaximo" || product.campo == "valorHacendario" || product.campo == "saldoMaximo" || product.campo == "intervalo"){
+					|| product.campo == "ticketMaximo" || product.campo == "valorHacendario" || product.campo == "saldoMaximo" || product.campo == "intervalo"
+					|| product.campo == "costoMaximoMulta"){
 						${{product.actual}}
 					}
 
-					@else if (product.campo == "porcentajeGanancia") {
+					@else if (product.campo == "porcentajeGanancia" || product.campo == "utilidad_maxima") {
 						{{product.actual}}%
 					}
 

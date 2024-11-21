@@ -44,6 +44,10 @@ export class ParamsConfigComponent implements OnInit{
   costoMaximoMulta: number;
   utilidad_maxima: number;
 
+  userName: string;
+
+  currentsValues: Parametros;
+
   constructor(
     private formBuilder: FormBuilder,
 		private messageService: MessageService,
@@ -52,6 +56,7 @@ export class ParamsConfigComponent implements OnInit{
   ngOnInit(){
     this.createForm();
     this.getParametros();
+    this.getUserData();
   }
 
   createForm(): FormGroup{
@@ -70,6 +75,8 @@ export class ParamsConfigComponent implements OnInit{
         this.costoMaximoMulta = data.costoMaximoMulta
         this.utilidad_maxima = data.utilidad_maxima;
 
+        this.currentsValues = data;
+
       }, error: (error) =>{
         this.addWarning('error','Error al obtener los parametros','Advertencia')
       }
@@ -87,12 +94,22 @@ export class ParamsConfigComponent implements OnInit{
     this.parametrosForm.controls['costoMaximoMulta'].setValue(this.costoMaximoMulta)
     this.parametrosForm.controls['utilidad_maxima'].setValue(this.utilidad_maxima)
 
+    let saveValue = this.parametrosForm.value;
+    let modifiedFields = this.getModifiedFields(this.currentsValues, saveValue);
+
     this.systemService.updateParametrosConfiguracion(this.parametrosForm.value).subscribe({
       next: (data)=>{
         this.addWarning('success','Parametros actualizados correctamente','Exito')
         setTimeout(() => {
           this.getParametros();
         }, 1000);
+
+        this.systemService.postModifiedFields(modifiedFields).subscribe(
+          (data) => {
+            console.log("modifiedFields",data)
+          }
+        )
+
       }, error: (error)=>{
         this.addWarning('error','Error al actualizar los parametros','Advertencia')
       }
@@ -103,5 +120,34 @@ export class ParamsConfigComponent implements OnInit{
 		this.messageService.add({ severity: severity, summary: resumen, 
 		detail: message });
 	}
+
+  getModifiedFields(currentValues: any, updateValues: any): any[] {
+    const modifiedFields: any[] = [];
+
+    for (const key in currentValues) {
+        if (currentValues.hasOwnProperty(key) && updateValues.hasOwnProperty(key)) {
+            if (currentValues[key] !== updateValues[key]) {
+                modifiedFields.push({
+                    campo: key,
+                    valor_anterior: currentValues[key],
+                    valor_actual: updateValues[key],
+                    usuario: this.userName
+                });
+            }
+        }
+    }
+
+    return modifiedFields;
+}
+
+getUserData(){
+  let id = sessionStorage.getItem('id');
+  this.systemService.getUsuario(Number(id)).subscribe({
+    next: (data) => {
+      // console.log(data)
+      this.userName = data.nombre
+    }
+  })
+}
 
 }

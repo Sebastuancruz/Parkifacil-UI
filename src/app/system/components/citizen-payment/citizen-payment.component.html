@@ -72,14 +72,12 @@
                                            [ngModelOptions]="{standalone: true}"  [(ngModel)]="saldoMaximo" type="Number" placeholder="Saldo máximo"/>
                                     <!-- </span> -->
                               </div>
-                              <div class="field col-4">
+                              <!-- <div class="field col-4">
                                     <label htmlFor="amount">Comisión para el vendedor de tickets</label>
-                                    <!-- <span class="col-12"> -->
-                                          <!-- <i class="pi"></i> -->
+
                                           <p-inputNumber suffix="%" [min]="0"
-                                           [ngModelOptions]="{standalone: true}"  [(ngModel)]="porcentajeGanancia" type="Number" placeholder="Ingresar comisión"/>
-                                    <!-- </span> -->
-                              </div>
+                                          [ngModelOptions]="{standalone: true}"  [(ngModel)]="porcentajeGanancia" type="Number" placeholder="Ingresar comisión"/>
+                              </div> -->
 
                         </div>
                         
@@ -90,6 +88,26 @@
                         <div class="pb-2">   
                               <span class="text-900 line-height-3 font-semibold text-xl">Configuración para venta de tickets</span>
                         </div>
+
+                        <div class="p-fluid grid">
+                              <div class="field col-4">
+                                    <label htmlFor="amount">Venta máxima permitida por ticket para auto</label>
+                                    <!-- <span class="col-12"> -->
+                                          <!-- <i class="pi"></i> -->
+                                          <p-inputNumber mode="currency" currency="USD" locale="en-US" [min]="0"
+                                          [ngModelOptions]="{standalone: true}"  [(ngModel)]="ticketMaximo" type="number" placeholder="$8.00"/>
+                                    <!-- </span> -->
+                              </div>
+                              <div class="field col-4">
+                                    <label htmlFor="amount">Venta máxima permitida por ticket para moto</label>
+                                    <!-- <span class="col-12"> -->
+                                          <!-- <i class="pi"></i> -->
+                                          <p-inputNumber mode="currency" currency="USD" locale="en-US" [min]="0"
+                                          [ngModelOptions]="{standalone: true}"  [(ngModel)]="ticketMaximoMoto" type="number" placeholder="$8.00"/>
+                                    <!-- </span> -->
+                              </div>
+                        </div>
+
                         <div class="p-fluid grid">
                               <div class="field col-2">
                                     <label htmlFor="amount">Costo hora auto</label>
@@ -107,18 +125,6 @@
                                           [ngModelOptions]="{standalone: true}"  [(ngModel)]="costoMoto" type="number"  placeholder="Ingresar costo"/>
                                     <!-- </span> -->
                               </div>
-                              <div class="field col-4">
-                                    <label htmlFor="amount">Venta máxima permitida por ticket</label>
-                                    <!-- <span class="col-12"> -->
-                                          <!-- <i class="pi"></i> -->
-                                          <p-inputNumber mode="currency" currency="USD" locale="en-US" [min]="0"
-                                          [ngModelOptions]="{standalone: true}"  [(ngModel)]="ticketMaximo" type="number" placeholder="$8.00"/>
-                                    <!-- </span> -->
-                              </div>
-                        </div>
-
-
-                        <div class="p-fluid grid">
                               <div class="field col-3">
                                     <label htmlFor="amount">Valor máximo código hacendario</label>
                                     <!-- <span class="col-12"> -->

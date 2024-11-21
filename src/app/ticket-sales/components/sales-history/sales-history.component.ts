@@ -38,6 +38,7 @@ export class SalesHistoryComponent implements OnInit{
 
 	month: number;
 	year: number;
+	totalSaldos: number;
 
 	constructor(private filterService: FilterService) { }
 	ngOnInit(): void {
@@ -64,9 +65,9 @@ export class SalesHistoryComponent implements OnInit{
 
 	getCurrentMonthAndYear(): { month: number, year: number } {
 		const now = new Date();
-		const month = now.getMonth() + 1; // getMonth() returns month index starting from 0
+		const month = now.getMonth() + 1; 
 		const year = now.getFullYear();
-		// console.log(month, year)
+	
 		return { month, year };
 	}
 	
@@ -78,7 +79,12 @@ export class SalesHistoryComponent implements OnInit{
 
 			this.originalProducts = this.products;
 
-			// console.log(this.products)
+			const totalSaldos = this.products
+			.filter((product: any) => product.status === true) 
+			.reduce((sum: number, product: any) => sum + product.paquete, 0);
+		
+			this.totalSaldos = totalSaldos;
+
 		})
 	}
 
@@ -137,6 +143,12 @@ export class SalesHistoryComponent implements OnInit{
 		});
 
 		this.products = filteredProducts; 
+
+		const totalSaldos = this.products
+			.filter((product: any) => product.status === true) 
+			.reduce((sum: number, product: any) => sum + product.paquete, 0);
+		
+			this.totalSaldos = totalSaldos;
 	}
 
 	parseDate(dateString: string): Date {

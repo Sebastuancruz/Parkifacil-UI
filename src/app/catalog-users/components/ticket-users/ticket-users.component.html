@@ -116,7 +116,7 @@
 						<div class="flex justify-content-end">
 							<span class="p-column-title"></span>
 								@if (product.borrable) {
-									<button  pTooltip="Eliminar venta"  pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger mr-5" (click)="eliminarVenta(product)"></button>
+									<button  pTooltip="Eliminar venta"  pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger mr-5" (click)="openAuthModal(product)"></button>
 								}
 						</div>
 				</td>
@@ -126,3 +126,18 @@
 		</p-table>
 
 </p-dialog>	
+
+<p-dialog header="Solicita la autorización del administrador" [(visible)]="authorizationModal" [style]="{ width: '25rem' }">
+	<div class="flex align-items-center gap-3 mb-3">
+		<label for="username" class="font-semibold w-6rem">Usuario</label>
+		<input [(ngModel)]="user" pInputText id="username" class="flex-auto" autocomplete="off" />
+	</div>
+	<div class="flex align-items-center gap-3 mb-5">
+		<label for="email" class="font-semibold w-6rem">Contraseña</label>
+		<input [(ngModel)]="password" pInputText [type]="'password'"  id="email" class="flex-auto" autocomplete="new-password" />
+	</div>
+	<div class="flex justify-content-end gap-2">
+		<p-button label="Cancelar" severity="secondary" (onClick)="authorizationModal = false" />
+		<p-button label="Aceptar" (onClick)="solicitarAutorizacion()" />
+	</div>
+</p-dialog>

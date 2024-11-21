@@ -53,6 +53,12 @@
 						</div> -->
 				</ng-template>
 
+				<ng-template pTemplate="right">
+					<div>
+						<p>Total: ${{totalSaldos}}</p>
+					</div>
+				</ng-template>
+
 				<!-- <ng-template pTemplate="right">
 					<button pButton pRipple label="Agregar" icon="pi pi-plus" class="p-button-success mr-2" ></button>
 			</ng-template> -->
@@ -79,43 +85,16 @@
 	</ng-template>
 
 	<ng-template pTemplate="body" let-product>
-		<tr>
-            <td	style="width:10%; min-width:8rem;">
-                        <span class="p-column-title"></span>
-                        {{product.fecha}} 
-                        </td>
-
-						<td style="width:5%; min-width:8rem;">
-							<span class="p-column-title"></span>
-							{{product.hora}}
-							</td>
-
-							<td style="width:5%; min-width:10rem;"><span class="p-column-title">Nombre</span>
-								{{product.folio_interno}}	
-							</td>
-							<td style="width:5%; min-width:10rem;"><span class="p-column-title">Nombre</span>
-								{{product.folio_municipio}}	
-							</td>
-
-				<td style="width:7%; min-width:15rem;"><span class="p-column-title">Nombre</span>
-					{{product.agente.nombre}}	
-				</td>
-				<td style="width:10%; min-width:25rem;">
-					<span class="p-column-title"></span>
-					{{product.agente.direccion}}
-				</td>
-				
-				<td style="width:5%; min-width:8rem;">
-						<span class="p-column-title">Horas</span>
-						${{product.paquete}}
-				</td>
-				<!-- <td>
-						<div class="flex justify-content-end">
-								<button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-info mr-5" (click)="editProduct(product)"></button>
-						</div>
-				</td> -->
+		<tr [style.backgroundColor]="!product.status ? '#ffe5e5' : ''">
+			<td style="width:10%; min-width:8rem;">{{ product.fecha }}</td>
+			<td style="width:5%; min-width:8rem;">{{ product.hora }}</td>
+			<td style="width:5%; min-width:10rem;">{{ product.folio_interno }}</td>
+			<td style="width:5%; min-width:10rem;">{{ product.folio_municipio }}</td>
+			<td style="width:7%; min-width:15rem;">{{ product.agente.nombre }}</td>
+			<td style="width:10%; min-width:25rem;">{{ product.agente.direccion }}</td>
+			<td style="width:5%; min-width:8rem;">${{ product.paquete }}</td>
 		</tr>
-</ng-template>
+	</ng-template>
 
 		</p-table>
 		</div>

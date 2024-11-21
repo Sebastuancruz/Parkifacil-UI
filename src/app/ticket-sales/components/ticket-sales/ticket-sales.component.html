@@ -38,7 +38,7 @@
                         <p-dropdown [ngModelOptions]="{standalone: true}" appendTo="body" [options]="products" [(ngModel)]="selectedProduct" optionLabel="nombre" [showClear]="true" placeholder="Selecciona un vendedor">
 
                               <ng-template let-country pTemplate="item">
-                                    <div>{{ country.nombre }} - {{ country.direccion }}</div>
+                                    <div>{{country?.alias}} - {{ country.nombre }} - {{ country.direccion }}</div>
                               </ng-template>
                               
                         </p-dropdown>

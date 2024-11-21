@@ -11,6 +11,12 @@ import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { TicketSaleService } from 'src/app/ticket-sales/service/ticket-sales.service';
 import { TooltipModule } from 'primeng/tooltip';
+import { JwtUsuarioModelLogin } from 'src/app/auth/models/jwtUsuarioModelLogin';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { JwtResponseModel } from 'src/app/auth/models/jwtResponseModel';
+import { PasswordModule } from 'primeng/password';
+
+
 
 @Component({
 selector: 'app-ticket-users',
@@ -22,7 +28,10 @@ imports: [
 	ButtonModule,
 	DialogModule,
 	ToastModule,
-	TooltipModule
+	TooltipModule,
+	FormsModule,
+	ReactiveFormsModule,
+	PasswordModule
 ],
 providers:[MessageService],
 templateUrl: './ticket-users.component.html',
@@ -37,10 +46,14 @@ export class TicketUsersComponent implements OnInit {
 	selectedProducts: any[] = [];
 	products = []
 	history = []
+	venta:any;
 
 	visible: boolean = false;
+	authorizationModal: boolean = false;
 
 	header: string;
+	user:string = undefined;
+	password:string = undefined;
 	
 	constructor(private messageService: MessageService){}
 	ngOnInit(): void {
@@ -80,6 +93,43 @@ export class TicketUsersComponent implements OnInit {
 		this.visible = true
 	}
 
+	openAuthModal(product: any){
+		this.venta = product;
+		this.authorizationModal = true;
+	}
+
+	solicitarAutorizacion(){
+
+		if(!this.user || !this.password){
+			this.addWarning("error",'Por favor llene todos los campos.', "Error")
+			return;
+
+		}
+
+		let auth:JwtUsuarioModelLogin = {
+			email: this.user,
+			password: this.password
+		}
+
+		this.catalogUsers.postAutorizacion(auth).subscribe({
+			next: (data:JwtResponseModel) => {
+
+				if(data.rol != 'ADMINISTRADOR'){
+					this.addWarning("error",'Usuario no autorizado.', "Error")
+					return;
+				}
+
+				this.authorizationModal = false;
+				this.eliminarVenta(this.venta)
+			},
+			error: (err) => {
+				this.addWarning("error",'Error al autorizar eliminación.', "Error")
+			}
+		})
+		
+	}
+
+
 	eliminarVenta(product: any){
 		console.log(product)
 		try{
@@ -90,11 +140,15 @@ export class TicketUsersComponent implements OnInit {
 					vendedor: product.agente.nombre,
 					movimiento: 'REVOCACIÓN DE SALDO',
 					saldo: product.paquete,
-				  }
+				}
 
-				  this.ticketService.postBitacoraVentas(bitacora).subscribe({
+				this.venta = undefined;
+				this.user = undefined;
+				this.password = undefined;
+
+				this.ticketService.postBitacoraVentas(bitacora).subscribe({
 					next: (data) => {}
-				  })
+				})
 
 			});
 			this.visible = false;

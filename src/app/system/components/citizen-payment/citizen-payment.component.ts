@@ -24,6 +24,7 @@ paqueteHasta: number
 intervalo:number
 porcentajeGanancia: number
 ticketMaximo: number
+ticketMaximoMoto: number
 valorHacendario: number
 saldoMaximo: number
 utilidad_maxima: number
@@ -63,6 +64,7 @@ export class CitizenPaymentComponent implements OnInit{
   paqueteHasta: number = 0
   porcentajeGanancia: number = 0
   ticketMaximo: number = 0
+  ticketMaximoMoto: number = 0
   valorHacendario: number = 0
   intervalo: number = 0
   saldoMaximo: number = 0
@@ -117,6 +119,7 @@ export class CitizenPaymentComponent implements OnInit{
       intervalo: ['', ],
       porcentajeGanancia: ['',],
       ticketMaximo: ['', ],
+      ticketMaximoMoto: ['', ],
       valorHacendario: ['',],
       saldoMaximo: ['',],
       maximoSistema: ['',] 
@@ -149,12 +152,6 @@ export class CitizenPaymentComponent implements OnInit{
     if(!this.hora_inicio_sabado || !this.hora_fin_sabado){
 
       this.addWarning('error','Debe seleccionar un horario de operación','Advertencia')
-      return
-    }
-
-    if(this.porcentajeGanancia > this.utilidad_maxima){
-
-      this.addWarning('error',`La utilidad máxima para el vendedor es del ${this.utilidad_maxima}%`,'Advertencia')
       return
     }
 
@@ -193,6 +190,7 @@ export class CitizenPaymentComponent implements OnInit{
     this.costosForm.controls['intervalo'].setValue(this.intervalo)
     this.costosForm.controls['porcentajeGanancia'].setValue(this.porcentajeGanancia)
     this.costosForm.controls['ticketMaximo'].setValue(this.ticketMaximo)
+    this.costosForm.controls['ticketMaximoMoto'].setValue(this.ticketMaximoMoto)
     this.costosForm.controls['valorHacendario'].setValue(this.valorHacendario)
     this.costosForm.controls['saldoMaximo'].setValue(this.saldoMaximo)
     this.costosForm.controls['maximoSistema'].setValue(this.maximoSistema)
@@ -256,6 +254,7 @@ export class CitizenPaymentComponent implements OnInit{
         this.porcentajeGanancia = data.porcentajeGanancia | 0
         this.intervalo = data.intervalo | 0
         this.ticketMaximo = data.ticketMaximo | 0
+        this.ticketMaximoMoto = data.ticketMaximoMoto | 0
         this.valorHacendario = data.valorHacendario | 0
         this.saldoMaximo = data.saldoMaximo | 0
         this.utilidad_maxima = data.utilidad_maxima | 0

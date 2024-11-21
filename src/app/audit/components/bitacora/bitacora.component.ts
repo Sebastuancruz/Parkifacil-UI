@@ -78,7 +78,7 @@ export class BitacoraComponent implements OnInit{
       console.log(data); 
 
       let bitacora = data.filter((item) => item.campo !== 'municipio' && item.campo !== 'eslogan' && item.campo !== 'letrero'
-      && item.campo !== 'footerMulta' && item.campo !== 'fundamento' && item.campo !== 'costoMulta' && item.campo !== 'costoMaximoMulta'
+      && item.campo !== 'footerMulta' && item.campo !== 'fundamento' && item.campo !== 'costoMulta'
       && item.campo !== 'footerSegundaLinea' && item.campo !== 'esloganSegundaLinea' && item.campo !== 'municipioSegundaLinea');
 
       this.bitacora = bitacora.sort((a, b) => b.id - a.id);

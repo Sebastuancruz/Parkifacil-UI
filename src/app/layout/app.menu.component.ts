@@ -40,6 +40,7 @@ export class AppMenuComponent implements OnInit {
                         { label: 'Parametros ticket multa', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/parametros-multa'] },
                         { label: 'Motivos de multa', icon: 'pi pi-fw pi-book', routerLink: ['/home/motivos-multa'] },
                         { label: 'Configuracion de parametros', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion-parametros'] },
+                        { label: 'Configuración de zona horaria', icon: 'pi pi-fw pi-clock', routerLink: ['/home/configuracion-tiempo'] },
                     ]
                 },
             ];
@@ -94,7 +95,6 @@ export class AppMenuComponent implements OnInit {
                         { label: 'Agentes de multas', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes-multas'] },
                         { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
                         { label: 'Configuración de parametros código hacendario', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/configuracion-parametros'] },
-                        { label: 'Configuración de zona horaria', icon: 'pi pi-fw pi-clock', routerLink: ['/home/configuracion-tiempo'] },
                     ]
                 }
                 

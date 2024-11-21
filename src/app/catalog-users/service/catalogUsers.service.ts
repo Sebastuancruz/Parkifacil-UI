@@ -1,5 +1,7 @@
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Injectable } from "@angular/core";
+import { JwtResponseModel } from "src/app/auth/models/jwtResponseModel";
+import { JwtUsuarioModelLogin } from "src/app/auth/models/jwtUsuarioModelLogin";
 import { API_URLS } from "src/app/auth/shared/models/apiURL";
 import { environment } from "src/environments/environment";
 
@@ -64,7 +66,7 @@ export class CatalogUsersService{
 
       deleteVenta(id: number){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.delete<any>(environment.API_URL + API_URLS.GET_SALDOS_AGENTES + '/' + id, this.httpOptions);
+            return this.http.put<any>(environment.API_URL + API_URLS.GET_SALDOS_AGENTES + '/' + id, this.httpOptions);
       }
 
       borradoLogico(id: number){
@@ -95,5 +97,10 @@ export class CatalogUsersService{
       getVendedor(id:number){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<any>(environment.API_URL + API_URLS.GET_VENDEDORES + "/" + id, this.httpOptions);
+      }
+
+      postAutorizacion(autorizacion:JwtUsuarioModelLogin){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.post<JwtResponseModel>(environment.API_URL+API_URLS.LOGEO,autorizacion, this.httpOptions) 
       }
 }
