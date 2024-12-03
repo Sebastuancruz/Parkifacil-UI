@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { FilterService } from 'primeng/api';
+import { FilterService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
@@ -8,49 +8,96 @@ import { ToolbarModule } from 'primeng/toolbar';
 import { CatalogUsersService } from 'src/app/catalog-users/service/catalogUsers.service';
 import { FormsModule } from '@angular/forms';
 import { CalendarModule } from 'primeng/calendar';
-import { en } from '@fullcalendar/core/internal-common';
+import { A, en } from '@fullcalendar/core/internal-common';
+import { DialogModule } from 'primeng/dialog';
+import { TicketSaleService } from '../../service/ticket-sales.service';
+import { DropdownModule } from 'primeng/dropdown';
+import { Checkbox, CheckboxModule } from 'primeng/checkbox';
+import { ToastModule } from 'primeng/toast';
 
+interface Agente{
+	id_usuario_plataforma: number,
+	alias:string
+	nombre: string,
+	email: string,
+	direccion: string,
+	rol: string,
+}
 
 @Component({
 	selector: 'app-sales-history',
 	standalone: true,
 	imports: [
-    ToolbarModule, TableModule, InputTextModule, ButtonModule,CalendarModule, ReactiveFormsModule, FormsModule
+    ToolbarModule, 
+	TableModule, 
+	InputTextModule, 
+	ButtonModule,
+	CalendarModule, 
+	ReactiveFormsModule, 
+	FormsModule,
+	DialogModule,
+	DropdownModule,
+	CheckboxModule,
+	ToastModule
 	],
+	providers:[MessageService],
 	templateUrl: './sales-history.component.html',
 	styleUrl: './sales-history.component.scss'
 })
 export class SalesHistoryComponent implements OnInit{
-
+	ticketService = inject(TicketSaleService);
 	catalogUsers = inject(CatalogUsersService)
+
+	vendedores: Agente[] = [];
+	selectedVendedor:Agente | undefined;
 	
 	cols: any[] = [];
 	selectedProducts: any[] = [];
 	products = [
 	]
+	es:any;
 
 	originalProducts = [
 	]
 	
 	rangeDates = []; 
 
-	es:any;
 
 	month: number;
 	year: number;
 	totalSaldos: number;
 
-	constructor(private filterService: FilterService) { }
+	excelReportDialog: boolean = false;
+	allSellers: boolean = false;
+
+	constructor(private filterService: FilterService, private messageService: MessageService) { }
 	ngOnInit(): void {
 	const { month, year } = this.getCurrentMonthAndYear();
 	this.month = month;
 	this.year = year;
 	this.getSaldos(month, year);
+	this.getAgentesTicket();
 	this.cols = [
 			{ field: 'nombre', header: 'Nombre' },
 			{ field: 'horas', header: 'Horas' },
 			{ field: 'direccion', header:'Dirección'}
 	];
+	}
+
+	generateExcelReport(){
+		if(this.allSellers == false && this.selectedVendedor == undefined){
+			this.addWarning('error', 'Seleccione un vendedor o todos los vendedores', 'Error');
+			return;
+		}
+	}
+
+	getAgentesTicket(){
+		this.ticketService.getAgentesTicket().subscribe((data: Agente[])=>{
+			this.vendedores = data;
+			this.vendedores.sort((a, b) => (a.id_usuario_plataforma < b.id_usuario_plataforma ? -1 : 1));
+	
+			console.log(this.vendedores)
+		})
 	}
 
 	changeMonth(event:any){
@@ -156,5 +203,10 @@ export class SalesHistoryComponent implements OnInit{
 		const [day, month, year] = dateString.split('/').map(Number);
 		return new Date(year, month - 1, day);
 	}	
+
+	addWarning(severity: string,message: string, resumen: string){
+		this.messageService.add({ severity: severity, summary: resumen, 
+		detail: message });
+	}
 }
 

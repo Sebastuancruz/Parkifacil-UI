@@ -22,6 +22,8 @@
 			</ul>
 			<br>
 
+			<p-toast></p-toast>
+
 			<p-toolbar styleClass="mb-4">
 				<ng-template pTemplate="left">
 
@@ -54,9 +56,16 @@
 				</ng-template>
 
 				<ng-template pTemplate="right">
-					<div>
-						<p>Total: ${{totalSaldos}}</p>
-					</div>
+				
+						<div class="px-2">
+							<p>Total: ${{totalSaldos}}</p>
+						</div>
+						
+						<div class="px-2">
+							<p-button severity="success" icon="pi pi-file-excel" (click)="excelReportDialog = true"/>
+						</div>
+						
+
 				</ng-template>
 
 				<!-- <ng-template pTemplate="right">
@@ -100,3 +109,37 @@
 		</div>
 	</div>
 </div>
+
+<p-dialog 
+    header="Reporte de ventas" 
+    [(visible)]="excelReportDialog" 
+    [modal]="true" 
+    [style]="{ width: '25rem' }" 
+    [draggable]="false" 
+    [resizable]="false"
+	(onHide)="excelReportDialog = false">
+        <div>
+
+			<div class="mb-4">
+				<p-checkbox 
+				[(ngModel)]="allSellers" 
+				[binary]="true" 
+				label="Todos los vendedores"
+				inputId="binary" />
+			</div>
+
+			<p-dropdown [disabled]="allSellers" [ngModelOptions]="{standalone: true}" appendTo="body" [options]="vendedores" [(ngModel)]="selectedVendedor" optionLabel="nombre" [showClear]="true" placeholder="Selecciona un vendedor">
+
+				<ng-template let-country pTemplate="item">
+					<div>{{country?.alias}} - {{ country.nombre }}</div>
+				</ng-template>
+				
+			</p-dropdown>
+
+		</div>
+
+		<div class="flex justify-content-start gap-2 mt-5">
+			<p-button severity="danger" label="Cancelar" (onClick)="excelReportDialog = false" />
+			<p-button severity="success" label="Generar reporte" (onClick)="generateExcelReport()" />
+		</div>
+</p-dialog>

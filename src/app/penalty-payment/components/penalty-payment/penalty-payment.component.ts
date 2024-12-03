@@ -56,6 +56,7 @@ export class PenaltyPaymentComponent implements OnInit{
   tipoMulta: string | undefined
   agente: string | undefined
   documento:string | undefined
+  ubication: string | undefined
 
   monto: number | undefined
   idMulta: number | undefined
@@ -138,6 +139,8 @@ export class PenaltyPaymentComponent implements OnInit{
 
     this.vehiculo = `${product?.placa} ${product.marca} ${product.modelo}`;
     this.tipoMulta = product.tipo;
+
+    this.ubication = product.ubicacion ?? "No disponible";
     this.documento = product.documento;
     this.monto = product.monto;
     this.agente = product.agente.nombre;
@@ -145,8 +148,6 @@ export class PenaltyPaymentComponent implements OnInit{
     this.visibleModal = true;
     this.pagada = product.pagada;
     this.folio = product.folio_municipio;
-
-    // console.log(this.documento)
   }
 
   hideDialog(): void{
@@ -159,6 +160,7 @@ export class PenaltyPaymentComponent implements OnInit{
     this.idMulta = undefined
     this.pagada = undefined
     this.folio = undefined
+    this.ubication = undefined
   }
 
   async getMultas(month:number,year:number){
