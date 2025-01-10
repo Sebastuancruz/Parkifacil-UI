@@ -85,7 +85,9 @@ export class BitacoraMultaParamsComponent implements OnInit{
         item.campo == 'footerMulta' 
       || item.campo == 'costoMulta' 
       || item.campo == 'fundamento'
-      || item.campo == 'footerSegundaLinea');
+      || item.campo == 'footerSegundaLinea'
+      || item.campo == 'horarioInicioMulta'
+      || item.campo == 'horarioFinMulta');
       this.bitacora = bitacora.sort((a, b) => b.id - a.id);
       this.originalProducts = this.bitacora;
       console.log(this.bitacora); 

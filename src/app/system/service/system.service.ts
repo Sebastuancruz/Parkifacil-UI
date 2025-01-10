@@ -28,6 +28,18 @@ interface Costos{
     costoMulta: number;
   }
 
+  interface Parquimetro{
+    id: number,
+    ubicacion:string,
+    alias: string,
+    calle1: string,
+    calle2: string,
+    referencia: string,
+    status: boolean;
+  }
+
+  type PartialParquimetro = Partial<Parquimetro>;
+
 @Injectable({
   providedIn: 'root'
 })
@@ -77,11 +89,6 @@ export class SystemService {
     return this.http.post<any>(environment.API_URL + API_URLS.UPDATE_COSTOS,datos,this.httpOptions);
   }
 
-  // updateParametros(datos: Parametros){
-  //   this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-  //   return this.http.post<any>(environment.API_URL + API_URLS.UPDATE_PARAMETROS,datos,this.httpOptions);
-  // }
-
   updateParametrosTicket(datos: ParametrosTicket){
     this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
     return this.http.post<any>(environment.API_URL + API_URLS.UPDATE_PARAMETROS_TICKET,datos,this.httpOptions);
@@ -130,5 +137,25 @@ export class SystemService {
   updateParametrosConfiguracion(datos: any){
     this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
     return this.http.post<any>(environment.API_URL + API_URLS.UPDATE_PARAMETROS_CONFIGURACION,datos,this.httpOptions);
+  }
+
+  getParquimetrosActivos(){
+    this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+    return this.http.get<Parquimetro[]>(environment.API_URL + API_URLS.PARQUIMETROS_CATALOGO, this.httpOptions);
+  }
+
+  registerParquimetro(parquimetro: PartialParquimetro){
+    this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+    return this.http.post<any>(environment.API_URL + API_URLS.PARQUIMETROS_CATALOGO,parquimetro,this.httpOptions);
+  }
+
+  editParquimetro(parquimetro: PartialParquimetro){
+    this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+    return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CATALOGO + "/actualizar" ,parquimetro,this.httpOptions);
+  }
+
+  removeParquimetro(id: number){
+    this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+    return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CATALOGO + "/eliminar/" + id,{},this.httpOptions);
   }
 }

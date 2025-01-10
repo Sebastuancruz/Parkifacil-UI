@@ -66,9 +66,8 @@ export class BitacoraComponent implements OnInit{
 
   getCurrentMonthAndYear(): { month: number, year: number } {
 		const now = new Date();
-		const month = now.getMonth() + 1; // getMonth() returns month index starting from 0
+		const month = now.getMonth() + 1;
 		const year = now.getFullYear();
-		// console.log(month, year)
 		return { month, year };
 	}
 	
@@ -79,7 +78,8 @@ export class BitacoraComponent implements OnInit{
 
       let bitacora = data.filter((item) => item.campo !== 'municipio' && item.campo !== 'eslogan' && item.campo !== 'letrero'
       && item.campo !== 'footerMulta' && item.campo !== 'fundamento' && item.campo !== 'costoMulta'
-      && item.campo !== 'footerSegundaLinea' && item.campo !== 'esloganSegundaLinea' && item.campo !== 'municipioSegundaLinea');
+      && item.campo !== 'footerSegundaLinea' && item.campo !== 'esloganSegundaLinea' && item.campo !== 'municipioSegundaLinea'
+      && item.campo !== 'horarioInicioMulta' && item.campo !== 'horarioFinMulta');
 
       this.bitacora = bitacora.sort((a, b) => b.id - a.id);
       this.originalProducts = this.bitacora;

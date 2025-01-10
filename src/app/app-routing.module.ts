@@ -26,6 +26,8 @@ import { BitacoraMultasComponent } from './audit/components/bitacora-multas/bita
 import { BitacoraVendedoresComponent } from './audit/components/bitacora-vendedores/bitacora-vendedores.component';
 import { AgentsComponent } from './catalog-users/components/agents/agents.component';
 import { TimezoneComponent } from './timezone/timezone/timezone.component';
+import { ParkingMetersCatalogComponent } from './system/components/parking-meters-catalog/parking-meters-catalog.component';
+import { CashRegisterClosingComponent } from './ticket-sales/components/cash-register-closing/cash-register-closing.component';
 
 
 @NgModule({
@@ -59,7 +61,9 @@ import { TimezoneComponent } from './timezone/timezone/timezone.component';
                     { path: 'bitacora-multas', component:BitacoraMultasComponent},
                     { path: 'bitacora-vendedores', component: BitacoraVendedoresComponent},
                     { path: 'agentes-multas', component: AgentsComponent},
-                    { path: 'configuracion-tiempo', component: TimezoneComponent}
+                    { path: 'configuracion-tiempo', component: TimezoneComponent},
+                    { path: 'parquimetros-catalogo', component: ParkingMetersCatalogComponent},
+                    { path: 'corte-caja', component: CashRegisterClosingComponent}
                 ]
             },{path: '**', redirectTo: '/notfound'}
             
@@ -69,3 +73,4 @@ import { TimezoneComponent } from './timezone/timezone/timezone.component';
 })
 export class AppRoutingModule {
 }
+

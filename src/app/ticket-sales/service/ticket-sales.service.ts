@@ -48,4 +48,39 @@ export class TicketSaleService{
             return this.http.post<any>(environment.API_URL + API_URLS.POST_BITACORA_VENTAS, bitacora, this.httpOptions);
       }
 
+      getCortes(month:number, year:number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/listar" + `?mes=${month}&anio=${year}`, this.httpOptions);
+      }
+
+      postCorte(corte:any){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.post<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/registrar", corte, this.httpOptions);
+      }
+
+      getImportesByCorte(id:number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/importe/" + id, this.httpOptions);
+      }
+
+      postImporte(importe:any){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.post<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/importe", importe, this.httpOptions);
+      }
+
+      putDeleteImporte(id:number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/importe/eliminar/" + id, this.httpOptions);
+      }
+
+      putDeleteCorte(id:number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/eliminar/" + id, this.httpOptions);
+      }
+
+      putCerrarCorte(id:number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/cerrar/" + id, this.httpOptions);
+      }
+
 }

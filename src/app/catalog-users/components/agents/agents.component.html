@@ -120,7 +120,7 @@
 				<label htmlFor="amount">Correo</label>
 				<span class="p-input-icon-left">
 					<i class="pi pi-envelope"></i>
-					<input maxlength="30" formControlName="email" type="email" [email]="true" pInputText placeholder="Ingresar correo" />
+					<input maxlength="50" formControlName="email" type="email" [email]="true" pInputText placeholder="Ingresar correo" />
 					@if (nuevoAgenteForm.get('email').invalid && nuevoAgenteForm.get('email').touched) {
 						@if (nuevoAgenteForm.get('email').errors.required) {
 							<div>El correo es requerido</div>

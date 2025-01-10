@@ -43,4 +43,8 @@ export enum API_URLS{
       GET_TIMEZONE = 'timezone/current',
       SET_TIMEZONE = 'timezone/set',
       GET_IMG_MULTA = 'multas/download/',
+      PARQUIMETROS_CATALOGO = 'parquimetros/catalogo',
+      PARQUIMETROS_CORTE = 'parquimetros/corte',
+
+
 }

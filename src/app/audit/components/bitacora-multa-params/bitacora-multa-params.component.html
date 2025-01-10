@@ -98,6 +98,14 @@
 							FOOTER SEGUNDA LINEA
 						}
 
+						@case ("horarioInicioMulta") {
+							INICIO DE APLICACIÓN DE MULTAS
+						}
+
+						@case ("horarioFinMulta") {
+							FIN DE APLICACIÓN DE MULTAS 
+						}
+
 						@default {
 							{{product.campo}}
 						}
@@ -123,6 +131,16 @@
 						{{product.anterior}}
 					}
 
+					@if(product.campo == 'horarioInicioMulta'){
+						{{product.anterior}}
+					}
+
+					@if(product.campo == 'horarioFinMulta'){
+						{{product.anterior}}
+					}
+
+
+
                 </td>
 
                 <td style="width:10%">
@@ -140,6 +158,14 @@
 						}
 
 						@if(product.campo == 'footerSegundaLinea'){
+							{{product.actual}}
+						}
+
+						@if(product.campo == 'horarioInicioMulta'){
+							{{product.actual}}
+						}
+
+						@if(product.campo == 'horarioFinMulta'){
 							{{product.actual}}
 						}
                    

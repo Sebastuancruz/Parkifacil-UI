@@ -1,0 +1,283 @@
+<div class="grid">
+	<div class="col-12">
+
+		<div class="card px-6 py-6"> 
+
+
+			<ul class="list-none p-0 m-0 flex align-items-center font-medium mb-3">
+				<li>
+					<a class="text-500 no-underline line-height-3 cursor-pointer">Home</a>
+				</li>
+				<li class="px-2">
+					<i class="pi pi-angle-right text-500 line-height-3"></i>
+				</li>
+				<li>
+					<a class="text-500 no-underline line-height-3 cursor-pointer">Ventas</a>
+				</li>
+				<li class="px-2">
+					<i class="pi pi-angle-right text-500 line-height-3"></i>
+				</li>
+				<li>
+					<span class="text-900 line-height-3">Registro de corte de caja</span>
+				</li>
+			</ul>
+			<br>
+
+			<p-toast />
+    		<p-confirmDialog />
+
+
+            <p-toolbar styleClass="mb-4">
+				<ng-template pTemplate="left">
+
+					<span class="block mt-2 md:mt-0 p-input-icon-left">
+						<i class="pi pi-search"></i>
+						<input pInputText type="text" (input)="dtCorte.filterGlobal($event.target.value, 'contains')" placeholder="Parquimetro"  class="w-full sm:w-auto"/>
+					</span>
+
+					<span class="block ml-3 mt-2 md:mt-0 p-input-icon-left">
+						<i class="pi pi-calendar"></i>
+						<p-calendar clear
+						placeholder="Fecha" 
+						[(ngModel)]="rangeDates" 
+						selectionMode="range" 
+						dataType="string"
+						dateFormat="dd/mm/yy"
+						[showButtonBar]="true"
+						(onSelect)="filterProducts($event)"
+						(onMonthChange)="changeMonth($event)"
+						(onClearClick)="clearProducts()"
+						(onTodayClick)="todayProducts()"/>
+					</span>
+						
+				</ng-template>
+
+				<ng-template pTemplate="right">
+					<button pButton pRipple label="Registrar corte" icon="pi pi-plus" class="p-button-success mr-2" (click)="visibleRegisterModal = true"></button>
+			</ng-template>
+		</p-toolbar>
+
+			<div class="w-full flex justify-content-end  my-3">
+				<p>Total: {{totalAmount | currency}}</p>
+			</div>
+
+            <p-table #dtCorte [value]="products" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['parquimetro.alias','corte','total']" 
+		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" 
+        currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" selectionMode="multiple" [rowHover]="true" dataKey="id">
+
+		<ng-template pTemplate="header">
+		<tr>
+					<th pSortableColumn="fecha">Fecha</th>
+					<th>Parquimetro</th>
+                    <th>No. de corte</th>
+                    <th>Total</th>
+                    <th>Detalle</th>
+					<th>Eliminar</th>
+		</tr>
+		</ng-template>
+
+		<ng-template pTemplate="body" let-product>
+			<tr>	
+				<td style="width:10%; min-width:10rem; ">
+				{{product.fecha_corte }}
+				</td>
+
+				<td style="width:14%; min-width:14rem; ">
+					{{product.parquimetro.alias }}
+				</td>
+
+				<td style="width:14%; min-width:10rem;">
+					<div class="flex justify-content-center">
+					{{product.corte }}
+					</div>
+				</td>
+
+				<td style="width:10%; min-width:10rem; ">
+					{{product.total | currency:'USD' }}
+				</td>
+
+				<td style="width:7%; min-width:7rem; ">
+					<div class="flex">
+                    	<button  pTooltip="Revisar importes"  pButton pRipple icon="pi pi-eye" class="p-button-rounded p-button-info mr-5" (click)="amountsDetail(product)"></button>
+            		</div>
+				</td>
+
+				<td style="width:7%; min-width:7rem; ">
+					<div class="flex">
+                    	<button  pTooltip="Eliminar corte"  pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger mr-5" (click)="deleteCorte(product)"></button>
+            		</div>
+				</td>
+		</tr>
+		</ng-template>
+
+		</p-table>
+
+		</div>
+	</div>
+</div>
+
+
+<p-dialog header="Registrar corte" [(visible)]="visibleRegisterModal" [modal]="true" [style]="{ width: '25rem' }" [draggable]="false" [resizable]="true"
+(onHide)="visibleRegisterModal=false">
+    <form [formGroup]="closingForm">
+
+		<div class="p-fluid grid">
+            <div class="field col-12">
+                <label for="ubicacion">No. de corte</label>
+                <span class="p-input-icon-left">
+					<p-inputNumber formControlName="corte" placeholder="Ingresa el número de corte" />
+                </span>
+            </div>
+    	</div>
+
+        <div class="p-fluid grid">
+                <div class="field col-12">
+                        <label for="alias">Parquimetro</label>
+                        <p-dropdown [options]="parkingMeters" formControlName="parquimetro" optionLabel="alias"
+						placeholder="Selecciona un parquimetro" [showClear]="true" optionValue="id">
+						</p-dropdown>
+                </div>
+        </div>
+
+		<div class="p-fluid grid">
+			<div class="field col-12">
+					<label for="alias">Fecha inicio</label>
+					<p-calendar appendTo="body" formControlName="fecha_inicio" dateFormat="dd/mm/yy" placeholder="Selecciona el primer día del corte"/>
+			</div>
+		</div>
+
+		<div class="p-fluid grid">
+			<div class="field col-12">
+					<label for="alias">Fecha fin</label>
+					<p-calendar appendTo="body" formControlName="fecha_fin" dateFormat="dd/mm/yy" placeholder="Selecciona el último día del corte"/>
+			</div>
+		</div>
+
+        <div class="p-fluid grid">
+                <div class="field col-12">
+                    <p-button (click)="registerCashClosing()" label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="left"></p-button>
+                </div>
+        </div>
+
+    </form>
+</p-dialog>
+
+<p-dialog header="Registrar importes" [(visible)]="visibleAmountModal" [modal]="true" [style]="{ width: '55rem' }" [draggable]="false" [resizable]="true"
+closable="false">
+    <form [formGroup]="amountForm">
+
+			<div class="flex align-content-center flex-wrap mt-3 gap-3">
+
+				<div class="flex align-items-center justify-content-center">
+					<div class="flex flex-column">
+						<label for="fecha">Fecha</label>
+						<p-calendar appendTo="body" formControlName="fecha" dateFormat="dd/mm/yy" placeholder="Selecciona la fecha"/>
+					</div>
+				</div>
+
+
+				<div class="flex align-items-center justify-content-center">
+					<div class="flex flex-column">
+						<label for="tickets">Tickets</label>
+						<span class="p-input-icon-left">
+							<p-inputNumber formControlName="tickets" placeholder="Ingresa el número de corte" />
+						</span>
+					</div>
+				</div>
+
+				<div class="flex align-items-center justify-content-center">
+					<div class="flex flex-column">
+						<label for="importe">Importe</label>
+						<span class="p-input-icon-left">
+							<p-inputNumber mode="currency" currency="USD" locale="en-US"
+                            formControlName="importe" type="Number" placeholder="Monto mínimo"/>
+						</span>
+					</div>
+				</div>
+		
+				<div class="flex align-items-center justify-content-center mt-3">
+						<div class="">
+							<p-button (click)="registerAmount()" label="Agregar" [raised]="false" severity="success" icon="pi pi-plus" iconPos="left"></p-button>
+						</div>
+				</div>
+
+			</div>
+
+    </form>
+
+	<p-table [value]="amounts" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['nombre','email', 'rfc', 'alias']" 
+		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" 
+        currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" selectionMode="multiple" [rowHover]="true" dataKey="id">
+
+		<ng-template pTemplate="header">
+		<tr>
+					<th pSortableColumn="fecha">Fecha</th>
+					<th>Tickets</th>
+                    <th>Importe</th>
+					<th></th>
+		</tr>
+		</ng-template>
+
+		<ng-template pTemplate="body" let-product>
+			<tr>	
+				<td style="width:10%; min-width:10rem; ">
+				{{product.fecha * 1000 | date:'dd/MM/yyyy' }}
+				</td>
+
+				<td style="width:10%; min-width:10rem; ">
+				{{product.tickets }}
+				</td>
+
+				<td style="width:10%; min-width:10rem; ">
+				{{product.importe | currency:'USD' }}
+				</td>
+
+				<td style="width:8%; min-width:8rem; ">
+					<div class="flex justify-content-end">
+                    	<button  pTooltip="Eliminar importe" pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger mr-5" (click)="deleteImporteByCorte(product)"></button>
+            		</div>
+				</td>
+		</tr>
+		</ng-template>
+		</p-table>
+		<ng-template pTemplate="footer" class="w-full">
+			<div class="w-full flex flex-row-reverse flex-wrap">
+				<p-button class="mr-7" (click)="confirm2($event)" label="Cerrar corte" [raised]="false" severity="success" icon="pi pi-save" iconPos="left"></p-button>
+			</div>
+		</ng-template>
+
+</p-dialog>
+
+
+<p-dialog [header]="cashCutDetailHeader" [(visible)]="visibleAmountDetail" [modal]="true" [style]="{ width: '35rem' }" [draggable]="false" [resizable]="true"
+closable="false">
+	<p-table [value]="amountDetail" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['nombre','email', 'rfc', 'alias']" 
+		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" 
+        currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" selectionMode="multiple" [rowHover]="true" dataKey="id">
+
+		<ng-template pTemplate="header">
+		<tr>
+					<th pSortableColumn="fecha">Fecha</th>
+					<th>Tickets</th>
+                    <th>Importe</th>
+					<th></th>
+		</tr>
+		</ng-template>
+
+		<ng-template pTemplate="body" let-product>
+			<tr>	
+				<td style="width:10%; min-width:10rem; ">
+				{{product.fecha * 1000 | date:'dd/MM/yyyy' }}
+				</td>
+
+				<td style="width:10%; min-width:10rem; ">
+				{{product.tickets }}
+				</td>
+
+				<td style="width:10%; min-width:10rem; ">
+				{{product.importe | currency:'USD' }}
+				</td>
+		</tr>
+		</ng-template>
+		</p-table>
+</p-dialog>

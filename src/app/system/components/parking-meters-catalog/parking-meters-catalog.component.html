@@ -1,0 +1,174 @@
+<div class="grid">
+	<div class="col-12">
+
+		<div class="card px-6 py-6"> 
+
+
+			<ul class="list-none p-0 m-0 flex align-items-center font-medium mb-3">
+				<li>
+					<a class="text-500 no-underline line-height-3 cursor-pointer">Home</a>
+				</li>
+				<li class="px-2">
+					<i class="pi pi-angle-right text-500 line-height-3"></i>
+				</li>
+				<li>
+					<a class="text-500 no-underline line-height-3 cursor-pointer">Administrador general</a>
+				</li>
+				<li class="px-2">
+					<i class="pi pi-angle-right text-500 line-height-3"></i>
+				</li>
+				<li>
+					<span class="text-900 line-height-3">Catálogo de parquímetros</span>
+				</li>
+			</ul>
+			<br>
+
+			<p-toast></p-toast>
+
+
+            <p-toolbar styleClass="mb-4">
+				<ng-template pTemplate="left">
+
+					<span class="block mt-2 md:mt-0 p-input-icon-left">
+						<i class="pi pi-search"></i>
+						<input pInputText type="text" (input)="dtParquimetros.filterGlobal($event.target.value, 'contains')" placeholder="Alias, ubicación"  class="w-full sm:w-auto"/>
+					</span>
+						
+				</ng-template>
+
+				<ng-template pTemplate="right">
+					<button pButton pRipple label="Registrar parquimetro" icon="pi pi-plus" class="p-button-success mr-2" (click)="visibleModal = true"></button>
+			</ng-template>
+		</p-toolbar>
+
+
+            <p-table #dtParquimetros [value]="products" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['nombre','email', 'rfc', 'alias']" 
+		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" 
+        currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" selectionMode="multiple" [rowHover]="true" dataKey="id">
+
+		<ng-template pTemplate="header">
+		<tr>
+					<th pSortableColumn="name">Alias</th>
+					<th pSortableColumn="name">Ubicación</th>
+					<th></th>
+		</tr>
+	</ng-template>
+
+	<ng-template pTemplate="body" let-product>
+		<tr>	
+		<td style="width:15%; min-width:15rem; ">
+				{{product.alias}}
+		</td>
+
+		<td style="width:14%; min-width:14rem; ">
+				{{product.ubicacion}}
+		</td>
+
+		<td style="width:10%; min-width:15rem; "><span class="p-column-title">Nombre</span>
+				<div class="flex justify-content-end">
+                    <button  pTooltip="Actualizar información"  pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-info mr-5" (click)="edit(product)"></button>
+                    <button  pTooltip="Eliminar parquimetro"  pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger" (click)="deleteModal(product)"></button>
+            </div>
+		</td>
+		</tr>
+</ng-template>
+
+		</p-table>
+
+		</div>
+	</div>
+</div>
+
+
+<p-dialog [header]="dialogHeader" [(visible)]="visibleModal" [modal]="true" [style]="{ width: '20vw' }" [draggable]="false" [resizable]="false"
+(onHide)="cancelEdit()">
+    <form [formGroup]="parquimetroForm">
+
+        <div class="p-fluid grid">
+                <div class="field col-12">
+                        <label for="alias">Alias</label>
+                        <span class="p-input-icon-left">
+                            <i class="pi pi-exclamation-circle"></i>
+                            <input formControlName="alias" maxlength="50" type="text" pInputText placeholder="Ingresar alias" />
+                        </span>
+                </div>
+        </div>
+        <div class="p-fluid grid">
+            <div class="field col-12">
+                <label for="ubicacion">Ubicación</label>
+                <span class="p-input-icon-left">
+                        <i class="pi pi-exclamation-circle"></i>
+                        <input formControlName="ubicacion" maxlength="50" type="text" pInputText pKeyFilter="alpha"  placeholder="Ingresar ubicación" />
+                </span>
+            </div>
+    	</div>
+	
+		<div class="p-fluid grid">
+            <div class="field col-12">
+                <label for="ubicacion">Entre calles</label>
+                <span class="p-input-icon-left">
+                        <i class="pi pi-exclamation-circle"></i>
+                        <input formControlName="calle1" maxlength="50" type="text" pInputText pKeyFilter="alpha"  placeholder="Ingresar calle" />
+                </span>
+            </div>
+    	</div>
+
+		<div class="p-fluid grid">
+			<div class="field col-12">
+                <span class="p-input-icon-left">
+                        <i class="pi pi-exclamation-circle"></i>
+                        <input formControlName="calle2" maxlength="50" type="text" pInputText pKeyFilter="alpha"  placeholder="Ingresar calle" />
+                </span>
+            </div>
+		</div>
+
+		<div class="p-fluid grid">
+			<div class="field col-12">
+				<label for="ubicacion">Referencia</label>
+				<span class="p-input-icon-left">
+						<i class="pi pi-exclamation-circle"></i>
+						<input formControlName="referencia" maxlength="80" type="text" pInputText pKeyFilter="alpha"  placeholder="Ingresar referencia" />
+				</span>
+			</div>
+		</div>
+
+		<!-- <div class="p-fluid grid">
+        
+    	</div> -->
+
+		@if (mode == "edit") {
+			<div class="p-fluid grid">
+                <div class="field col-12">
+                    <p-button (click)="confirmEdit()" label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="left"></p-button>
+                </div>
+        	</div>
+		}
+
+		@else{
+			<div class="p-fluid grid">
+                <div class="field col-12">
+                    <p-button (click)="registerParkingMeter()" label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="left"></p-button>
+                </div>
+        	</div>
+		}
+
+    </form>
+</p-dialog>
+
+<p-dialog header="Eliminar parquimetro" [(visible)]="visibleModalDelete" [modal]="true" [style]="{ width: '20vw' }" [draggable]="false" [resizable]="false">
+    <div class="p-fluid grid">
+        <div class="field col-12">
+                <label for="alias">Alias</label>
+                <span class="p-input-icon-left">
+                    <i class="pi pi-exclamation-circle"></i>
+                    <input [(ngModel)]="selectedProductAlias" maxlength="50" type="text" pInputText readonly/>
+                </span>
+        </div>
+        <div class="p-fluid grid">
+            <div class="field col-12 ml-3">
+                <p-button (click)="confirmDelete()" label="Confirmar" [raised]="false" severity="warning"></p-button>
+            </div>
+        </div>
+</div>
+</p-dialog>
+

@@ -9,16 +9,16 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { ToastModule } from 'primeng/toast';
 import { SystemService } from '../../service/system.service';
+import { CalendarModule } from 'primeng/calendar';
 
 interface Parametros{
-  // municipio: string;
-  // eslogan: string;
-  // letrero: string;
   fundamento: string;
   footerMulta: string;
   footerSegundaLinea: string;
   costoMulta: number;
   costoMaximoMulta : number;
+  horarioFinMulta: any;
+  horarioInicioMulta: any;
 }
 
 @Component({
@@ -33,7 +33,8 @@ interface Parametros{
     ToastModule, 
     ReactiveFormsModule,
     FormsModule,
-    InputNumberModule
+    InputNumberModule,
+    CalendarModule
   ],
   providers:[MessageService],
   templateUrl: './penalty-params.component.html',
@@ -61,6 +62,14 @@ export class PenaltyParamsComponent implements OnInit{
 
   fundamentoMaxlength: number = 2500;
 
+  minInicio = new Date();
+  maxInicio = new Date();
+  minFinal = new Date();
+  maxFinal = new Date();
+
+  hora_fin: Date|undefined
+  hora_inicio: Date|undefined
+
   constructor(
     private formBuilder: FormBuilder,
 		private messageService: MessageService,
@@ -69,27 +78,44 @@ export class PenaltyParamsComponent implements OnInit{
     this.getParametrosMulta();
     this.createForm();
     this.getUserData();
+
+    this.minInicio.setHours(7,0,0,0)
+    this.maxInicio.setHours(11,0,0,0)
+    
+    this.minFinal.setHours(12,0,0,0)
+    this.maxFinal.setHours(24,0,0,0)
   }
 
   updateValues(){
 
     if(this.costoMulta>this.costoMaximoMulta){
-
       this.addWarning('error',`El costo de la multa debe ser menor 
-      al costo del código hacendario`,'Advertencia')
+      al costo del código hacendario`,'Advertencia');
+      return;
+    }
 
-    }else{
+    if(!this.hora_inicio || !this.hora_fin){
+      this.addWarning('error','Debe seleccionar un horario de operación','Advertencia')
+      return
+    }
 
     let saveValue;
-    
-    // this.parametrosForm.controls['municipio'].setValue(this.municipio)
-    // this.parametrosForm.controls['eslogan'].setValue(this.eslogan)
-    // this.parametrosForm.controls['letrero'].setValue(this.letrero)
+
+    let startHours = this.hora_inicio.getHours().toString().padStart(2, '0')
+    let startMinutes = this.hora_inicio.getMinutes().toString().padStart(2, '0')
+    let formatedStart = `${startHours}:${startMinutes}`
+
+    let endHours = this.hora_fin.getHours().toString().padStart(2, '0')
+    let endMinutes = this.hora_fin.getMinutes().toString().padStart(2, '0')
+    let formatedEnd = `${endHours}:${endMinutes}`
+
     this.parametrosForm.controls['fundamento'].setValue(this.fundamento)
     this.parametrosForm.controls['footerMulta'].setValue(this.footerMulta)
     this.parametrosForm.controls['costoMulta'].setValue(this.costoMulta)
     this.parametrosForm.controls['costoMaximoMulta'].setValue(this.costoMaximoMulta)
     this.parametrosForm.controls['footerSegundaLinea'].setValue(this.footerSegundaLinea)
+    this.parametrosForm.controls['horarioInicioMulta'].setValue(formatedStart)
+    this.parametrosForm.controls['horarioFinMulta'].setValue(formatedEnd)
 
     saveValue = this.parametrosForm.value
 
@@ -114,20 +140,17 @@ export class PenaltyParamsComponent implements OnInit{
         this.addWarning('error','Error al actualizar parametros','Advertencia')
       }
     })
-
-    }
   }
 
   createForm(): FormGroup{
 		return this.parametrosForm = this.formBuilder.group({
-			// municipio: ['',],
-      // eslogan: ['',],
-			// letrero: ['',],
 			fundamento: ['',],
 			footerMulta: ['',],
 			costoMulta: [0, ],
       costoMaximoMulta:[0,],
-      footerSegundaLinea: ['',]
+      footerSegundaLinea: ['',],
+      horarioInicioMulta: [0,],
+      horarioFinMulta: [0,]
 		});
 	}
 
@@ -135,18 +158,26 @@ export class PenaltyParamsComponent implements OnInit{
     this.systemService.getParametrosMulta().subscribe({
       next: (data : Parametros) =>{
 
-        // this.municipio = data.municipio
-        // this.eslogan = data.eslogan
-        // this.letrero = data.letrero
         this.fundamento = data.fundamento
         this.footerMulta = data.footerMulta
         this.costoMulta = data.costoMulta
         this.costoMaximoMulta = data.costoMaximoMulta
         this.footerSegundaLinea = data.footerSegundaLinea
 
+        let inicio = new Date();
+        let fin = new Date();
+
+        this.hora_inicio = inicio
+        this.hora_fin = fin
+
+        inicio.setHours(data.horarioInicioMulta[0],data.horarioInicioMulta[1],0,0)
+        fin.setHours(data.horarioFinMulta[0],data.horarioFinMulta[1],0,0)
+
         this.currentValues = data;
 
-          // console.log(this.footerSegundalinea)
+        this.currentValues.horarioInicioMulta = inicio.getHours().toString().padStart(2, '0') + ':' + inicio.getMinutes().toString().padStart(2, '0')
+        this.currentValues.horarioFinMulta = fin.getHours().toString().padStart(2, '0') + ':' + fin.getMinutes().toString().padStart(2, '0')
+
       }, error: (error) =>{
         this.addWarning('error','Error al obtener los parametros','Advertencia')
       }

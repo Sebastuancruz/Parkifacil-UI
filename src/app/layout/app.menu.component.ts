@@ -41,6 +41,7 @@ export class AppMenuComponent implements OnInit {
                         { label: 'Motivos de multa', icon: 'pi pi-fw pi-book', routerLink: ['/home/motivos-multa'] },
                         { label: 'Configuracion de parametros', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion-parametros'] },
                         { label: 'Configuración de zona horaria', icon: 'pi pi-fw pi-clock', routerLink: ['/home/configuracion-tiempo'] },
+                        { label: 'Catálogo de parquímetros', icon: 'pi pi-fw pi-database', routerLink: ['/home/parquimetros-catalogo'] },
                     ]
                 },
             ];
@@ -54,6 +55,7 @@ export class AppMenuComponent implements OnInit {
                 {
                     label: 'Ventas',
                     items: [
+                        { label: 'Registro de corte de caja', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/corte-caja'] },
                         { label: 'Registro de venta de saldo', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
                         { label: 'Saldo vendedores', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
                         { label: 'Historial de ventas', icon: 'pi pi-fw pi-history', routerLink: ['/home/historial-ventas']},
@@ -63,7 +65,7 @@ export class AppMenuComponent implements OnInit {
                 },
             ];
 
-            this.router.navigate(['/home/venta-ticket'])
+            this.router.navigate(['/home/corte-caja'])
 
                 break;
             case 'SISTEMA':
@@ -92,6 +94,7 @@ export class AppMenuComponent implements OnInit {
                     label:'Administrador general',
                     items:[
                         { label: 'Usuarios platafroma', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
+                        { label: 'Catálogo de parquímetros', icon: 'pi pi-fw pi-database', routerLink: ['/home/parquimetros-catalogo'] },
                         { label: 'Agentes de multas', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes-multas'] },
                         { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
                         { label: 'Configuración de parametros código hacendario', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/configuracion-parametros'] },

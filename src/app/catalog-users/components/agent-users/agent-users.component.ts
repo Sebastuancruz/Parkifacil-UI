@@ -33,9 +33,9 @@ interface Agente{
 }
 
 @Component({
-  selector: 'app-agent-users',
-  standalone: true,
-  imports: [
+selector: 'app-agent-users',
+standalone: true,
+imports: [
 	ToolbarModule, 
 	TableModule, 
 	InputTextModule, 
@@ -50,9 +50,9 @@ interface Agente{
 	KeyFilterModule,
 	TooltipModule
 ],
- providers:[MessageService],
-  templateUrl: './agent-users.component.html',
-  styleUrl: './agent-users.component.scss'
+providers:[MessageService],
+templateUrl: './agent-users.component.html',
+styleUrl: './agent-users.component.scss'
 })
 
 export class AgentUsersComponent implements OnInit {
