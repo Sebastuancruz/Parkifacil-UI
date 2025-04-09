@@ -53,6 +53,7 @@
 				</ng-template>
 
 				<ng-template pTemplate="right">
+					<button pButton pRipple label="Generar reporte" icon="pi pi-file" class="p-button-info mr-2" (click)="visibleReportModal = true"></button>
 					<button pButton pRipple label="Registrar corte" icon="pi pi-plus" class="p-button-success mr-2" (click)="visibleRegisterModal = true"></button>
 			</ng-template>
 		</p-toolbar>
@@ -102,6 +103,7 @@
             		</div>
 				</td>
 
+
 				<td style="width:7%; min-width:7rem; ">
 					<div class="flex">
                     	<button  pTooltip="Eliminar corte"  pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger mr-5" (click)="deleteCorte(product)"></button>
@@ -141,17 +143,17 @@
 
 		<div class="p-fluid grid">
 			<div class="field col-12">
-					<label for="alias">Fecha inicio</label>
+					<label for="alias">Fecha</label>
 					<p-calendar appendTo="body" formControlName="fecha_inicio" dateFormat="dd/mm/yy" placeholder="Selecciona el primer día del corte"/>
 			</div>
 		</div>
 
-		<div class="p-fluid grid">
+		<!-- <div class="p-fluid grid">
 			<div class="field col-12">
 					<label for="alias">Fecha fin</label>
 					<p-calendar appendTo="body" formControlName="fecha_fin" dateFormat="dd/mm/yy" placeholder="Selecciona el último día del corte"/>
 			</div>
-		</div>
+		</div> -->
 
         <div class="p-fluid grid">
                 <div class="field col-12">
@@ -163,24 +165,24 @@
 </p-dialog>
 
 <p-dialog header="Registrar importes" [(visible)]="visibleAmountModal" [modal]="true" [style]="{ width: '55rem' }" [draggable]="false" [resizable]="true"
-closable="false">
+[closable]="false">
     <form [formGroup]="amountForm">
 
 			<div class="flex align-content-center flex-wrap mt-3 gap-3">
 
-				<div class="flex align-items-center justify-content-center">
+				<!-- <div class="flex align-items-center justify-content-center">
 					<div class="flex flex-column">
 						<label for="fecha">Fecha</label>
 						<p-calendar appendTo="body" formControlName="fecha" dateFormat="dd/mm/yy" placeholder="Selecciona la fecha"/>
 					</div>
-				</div>
+				</div> -->
 
 
 				<div class="flex align-items-center justify-content-center">
 					<div class="flex flex-column">
 						<label for="tickets">Tickets</label>
 						<span class="p-input-icon-left">
-							<p-inputNumber formControlName="tickets" placeholder="Ingresa el número de corte" />
+							<p-inputNumber formControlName="tickets" placeholder="Ingresa el número de tickets" />
 						</span>
 					</div>
 				</div>
@@ -190,7 +192,7 @@ closable="false">
 						<label for="importe">Importe</label>
 						<span class="p-input-icon-left">
 							<p-inputNumber mode="currency" currency="USD" locale="en-US"
-                            formControlName="importe" type="Number" placeholder="Monto mínimo"/>
+                            formControlName="importe" type="Number" placeholder="Ingresa el monto del importe"/>
 						</span>
 					</div>
 				</div>
@@ -211,7 +213,7 @@ closable="false">
 
 		<ng-template pTemplate="header">
 		<tr>
-					<th pSortableColumn="fecha">Fecha</th>
+					<!-- <th pSortableColumn="fecha">Fecha</th> -->
 					<th>Tickets</th>
                     <th>Importe</th>
 					<th></th>
@@ -220,9 +222,9 @@ closable="false">
 
 		<ng-template pTemplate="body" let-product>
 			<tr>	
-				<td style="width:10%; min-width:10rem; ">
+				<!-- <td style="width:10%; min-width:10rem; ">
 				{{product.fecha * 1000 | date:'dd/MM/yyyy' }}
-				</td>
+				</td> -->
 
 				<td style="width:10%; min-width:10rem; ">
 				{{product.tickets }}
@@ -257,18 +259,18 @@ closable="false">
 
 		<ng-template pTemplate="header">
 		<tr>
-					<th pSortableColumn="fecha">Fecha</th>
+					<!-- <th pSortableColumn="fecha">Fecha del corte</th> -->
 					<th>Tickets</th>
                     <th>Importe</th>
-					<th></th>
+					<!-- <th></th> -->
 		</tr>
 		</ng-template>
 
 		<ng-template pTemplate="body" let-product>
 			<tr>	
-				<td style="width:10%; min-width:10rem; ">
+				<!-- <td style="width:10%; min-width:10rem; ">
 				{{product.fecha * 1000 | date:'dd/MM/yyyy' }}
-				</td>
+				</td> -->
 
 				<td style="width:10%; min-width:10rem; ">
 				{{product.tickets }}
@@ -280,4 +282,17 @@ closable="false">
 		</tr>
 		</ng-template>
 		</p-table>
+</p-dialog>
+
+
+<p-dialog header="Seleccione el tipo de reporte" [(visible)]="visibleReportModal" [modal]="true" [style]="{ width: '35rem' }" [draggable]="false" [resizable]="true"
+closable="true">
+	<div class="flex justify-content-center flex-wrap gap-4">
+		<div>
+			<button pButton pRipple label="Reporte sencillo" icon="pi pi-file" class="p-button-info mr-2" (click)="generateParkingMeterReport()"></button>
+		</div>
+		<div>
+			<button pButton pRipple label="Reporte detallado" icon="pi pi-file" class="p-button-info mr-2" (click)="generateDetailedReport()"></button>
+		</div>
+	</div>
 </p-dialog>

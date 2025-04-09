@@ -19,6 +19,8 @@ interface Parametros{
   costoMaximoMulta : number;
   horarioFinMulta: any;
   horarioInicioMulta: any;
+  horarioFinMultaSabado: any;
+  horarioInicioMultaSabado: any;
 }
 
 @Component({
@@ -60,7 +62,7 @@ export class PenaltyParamsComponent implements OnInit{
 
   textoMaxlength: number = 35;
 
-  fundamentoMaxlength: number = 2500;
+  fundamentoMaxlength: number = 3500;
 
   minInicio = new Date();
   maxInicio = new Date();
@@ -69,6 +71,9 @@ export class PenaltyParamsComponent implements OnInit{
 
   hora_fin: Date|undefined
   hora_inicio: Date|undefined
+
+  hora_fin_sabado: Date|undefined
+  hora_inicio_sabado: Date|undefined
 
   constructor(
     private formBuilder: FormBuilder,
@@ -99,6 +104,11 @@ export class PenaltyParamsComponent implements OnInit{
       return
     }
 
+    if(!this.hora_inicio_sabado || !this.hora_fin_sabado){
+      this.addWarning('error','Debe seleccionar un horario de operación','Advertencia')
+      return
+    }
+
     let saveValue;
 
     let startHours = this.hora_inicio.getHours().toString().padStart(2, '0')
@@ -109,6 +119,14 @@ export class PenaltyParamsComponent implements OnInit{
     let endMinutes = this.hora_fin.getMinutes().toString().padStart(2, '0')
     let formatedEnd = `${endHours}:${endMinutes}`
 
+    let startHoursSabado = this.hora_inicio_sabado.getHours().toString().padStart(2, '0')
+    let startMinutesSabado = this.hora_inicio_sabado.getMinutes().toString().padStart(2, '0')
+    let formatedStartSabado = `${startHoursSabado}:${startMinutesSabado}`
+
+    let endHoursSabado = this.hora_fin_sabado.getHours().toString().padStart(2, '0')
+    let endMinutesSabado = this.hora_fin_sabado.getMinutes().toString().padStart(2, '0')
+    let formatedEndSabado = `${endHoursSabado}:${endMinutesSabado}`
+
     this.parametrosForm.controls['fundamento'].setValue(this.fundamento)
     this.parametrosForm.controls['footerMulta'].setValue(this.footerMulta)
     this.parametrosForm.controls['costoMulta'].setValue(this.costoMulta)
@@ -116,6 +134,8 @@ export class PenaltyParamsComponent implements OnInit{
     this.parametrosForm.controls['footerSegundaLinea'].setValue(this.footerSegundaLinea)
     this.parametrosForm.controls['horarioInicioMulta'].setValue(formatedStart)
     this.parametrosForm.controls['horarioFinMulta'].setValue(formatedEnd)
+    this.parametrosForm.controls['horarioInicioMultaSabado'].setValue(formatedStartSabado)
+    this.parametrosForm.controls['horarioFinMultaSabado'].setValue(formatedEndSabado)
 
     saveValue = this.parametrosForm.value
 
@@ -150,7 +170,9 @@ export class PenaltyParamsComponent implements OnInit{
       costoMaximoMulta:[0,],
       footerSegundaLinea: ['',],
       horarioInicioMulta: [0,],
-      horarioFinMulta: [0,]
+      horarioFinMulta: [0,],
+      horarioInicioMultaSabado: [0,],
+      horarioFinMultaSabado: [0,],
 		});
 	}
 
@@ -167,16 +189,27 @@ export class PenaltyParamsComponent implements OnInit{
         let inicio = new Date();
         let fin = new Date();
 
+        let inicioSabado = new Date();
+        let finSabado = new Date();
+
         this.hora_inicio = inicio
         this.hora_fin = fin
 
+        this.hora_inicio_sabado = inicioSabado
+        this.hora_fin_sabado = finSabado
+
         inicio.setHours(data.horarioInicioMulta[0],data.horarioInicioMulta[1],0,0)
         fin.setHours(data.horarioFinMulta[0],data.horarioFinMulta[1],0,0)
+
+        inicioSabado.setHours(data.horarioInicioMultaSabado[0],data.horarioInicioMultaSabado[1],0,0)
+        finSabado.setHours(data.horarioFinMultaSabado[0],data.horarioFinMultaSabado[1],0,0)
 
         this.currentValues = data;
 
         this.currentValues.horarioInicioMulta = inicio.getHours().toString().padStart(2, '0') + ':' + inicio.getMinutes().toString().padStart(2, '0')
         this.currentValues.horarioFinMulta = fin.getHours().toString().padStart(2, '0') + ':' + fin.getMinutes().toString().padStart(2, '0')
+        this.currentValues.horarioInicioMultaSabado = inicioSabado.getHours().toString().padStart(2, '0') + ':' + inicioSabado.getMinutes().toString().padStart(2, '0')
+        this.currentValues.horarioFinMultaSabado = finSabado.getHours().toString().padStart(2, '0') + ':' + finSabado.getMinutes().toString().padStart(2, '0')
 
       }, error: (error) =>{
         this.addWarning('error','Error al obtener los parametros','Advertencia')

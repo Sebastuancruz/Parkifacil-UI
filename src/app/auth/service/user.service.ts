@@ -15,6 +15,7 @@ export class AuthService{
 
       router = inject(Router)
 
+
       httpOptions = {
             headers: new HttpHeaders({
                   'Content-Type': 'application/json'
@@ -32,6 +33,7 @@ export class AuthService{
       login(credentials:JwtUsuarioModelLogin):Observable<any>{
             return this.http.post<JwtResponseModel>(environment.API_URL+API_URLS.LOGEO,credentials, this.httpOptions).pipe(
             tap( (userData) => {
+
                   sessionStorage.setItem("token", userData.token);
                   sessionStorage.setItem("nombre", userData.nombre);
                   sessionStorage.setItem("rol", userData.rol);
@@ -57,14 +59,25 @@ export class AuthService{
       }
 
 
-      private handleError(error:HttpErrorResponse){
-            if(error.status===0){
-                  console.error('Se ha producio un error ', error.error);
+      private handleError(error: HttpErrorResponse) {
+            let errorMessage = 'Algo falló. Por favor, intente nuevamente.';
+
+            if (error.status === 0) {
+                  console.error('Se ha producido un error de red o del cliente:', error.error);
+                  errorMessage = 'No se pudo conectar con el servidor. Verifique su conexión a internet.';
+            } else if (error.status >= 400 && error.status < 500) {
+                  console.error(`Error del cliente (${error.status}):`, error.error);
+                  errorMessage = error.error?.message || 'Solicitud inválida. Por favor, revise los datos enviados.';
+            } else if (error.status >= 500) {
+                  console.error(`Error del servidor (${error.status}):`, error.error);
+                  errorMessage = 'El servidor no puede procesar su solicitud en este momento. Inténtelo más tarde.';
+            } else if(error.status == 200){
+                  console.error('Error del servidor:', error.error);
+                  errorMessage = error.error?.message || 'Error inesperado. Por favor, intente nuevamente.';
+            } else {
+                  console.error('Error inesperado:', error.error);
             }
-            else{
-                  console.error('Backend retornó el código de estado ', error);
-            }
-                  return throwError(()=> new Error('Algo falló. Por favor intente nuevamente.'));
+            return throwError(() => new Error(errorMessage));
       }
 
       get userData():Observable<String>{

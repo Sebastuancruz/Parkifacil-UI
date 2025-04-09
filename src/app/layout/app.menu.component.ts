@@ -1,15 +1,16 @@
 import { OnInit, inject } from '@angular/core';
 import { Component } from '@angular/core';
 import { LayoutService } from './service/app.layout.service';
-import { MenuItem } from 'primeng/api';
+import { MenuItem, MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
-import { throwError } from 'rxjs';
 
 @Component({
     selector: 'app-menu',
-    templateUrl: './app.menu.component.html'
+    templateUrl: './app.menu.component.html',
+    providers:[MessageService]
 })
 export class AppMenuComponent implements OnInit {
+    messageService = inject(MessageService);
 
     model: any[] = [];
 
@@ -55,8 +56,9 @@ export class AppMenuComponent implements OnInit {
                 {
                     label: 'Ventas',
                     items: [
-                        { label: 'Registro de corte de caja', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/corte-caja'] },
+                       
                         { label: 'Registro de venta de saldo', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
+                        { label: 'Registro de corte de caja', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/corte-caja'] },
                         { label: 'Saldo vendedores', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
                         { label: 'Historial de ventas', icon: 'pi pi-fw pi-history', routerLink: ['/home/historial-ventas']},
                         { label: 'Actualización de multas', icon: 'pi pi-fw pi-wallet', routerLink: ['/home/cobro-multas']},
@@ -65,9 +67,26 @@ export class AppMenuComponent implements OnInit {
                 },
             ];
 
-            this.router.navigate(['/home/corte-caja'])
+            this.router.navigate(['/home/venta-ticket'])
 
-                break;
+            break;
+
+            case 'AGENTE_CORTES':
+
+            this.model = [
+                {
+                    label: 'Cortes de caja',
+                    items:[
+                        { label: 'Registro de corte de caja', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/corte-caja'] },
+                        { label: 'Registro de multas', icon: 'pi pi-fw pi-wallet', routerLink: ['/home/cobro-multas']}
+                    ]
+                }
+            ]
+
+
+            this.router.navigate(['/home/corte-caja'])
+            break;
+
             case 'SISTEMA':
                 
             this.model = [
@@ -140,4 +159,9 @@ export class AppMenuComponent implements OnInit {
                 break;
         }
     }
+
+    addWarning(severity: string,message: string, resumen: string){
+		this.messageService.add({ severity: severity, summary: resumen, 
+		detail: message });
+	}
 }

@@ -62,7 +62,7 @@
                             [ngModelOptions]="{standalone: true}"  [(ngModel)]="fundamento"
                               rows="5"
                               cols="30" 
-                              pInputTextarea maxlength="2500">
+                              pInputTextarea maxlength="3500">
                          </textarea>
                       <small>Caracteres restantes: {{ fundamentoMaxlength - fundamento.length }}</small>
 
@@ -92,65 +92,128 @@
 
 
                   <div class="p-fluid grid mt-3">
-                        <div class="flex flex-column">
+                        <div class="flex">
+                              <div class="flex flex-column">
                               
-                              <div class="ml-3">
-                                    <span class="text-900 line-height-3 font-semibold text-xl">Horario de Operación Lunes a Viernes
-                                          <br>(Formato de 24 horas)  
-                                    </span>
-                              </div>
-
-                              <div class="flex">
-                                    <div class="field col-4">
-
-                                          <label for="amount">Desde</label>
-                                          <span class="col-12" class="p-input-icon-left">
-                                                <!-- <i class="pi pi-stopwatch"></i>
-                                                <p-inputNumber [ngModelOptions]="{standalone: true}" suffix="AM" [min]="1"  [max]="11"  [(ngModel)]="hora_inicio" type="Number" pInputText placeholder="Hora inicio"/> -->
-                                          
-                                                <p-calendar
-                                                [ngModelOptions]="{standalone: true}"
-                                                [(ngModel)]="hora_inicio" 
-                                                [iconDisplay]="'input'" 
-                                                [showIcon]="true" 
-                                                [timeOnly]="true" 
-                                                [minDate]="minInicio"
-                                                [maxDate]="maxInicio"
-                                                >
-                                                      <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
-                                                            <i 
-                                                            class="pi pi-clock pointer-events-none pointer-events-none" 
-                                                            (click)="clickCallBack($event)"></i>
-                                                      </ng-template>
-                                                </p-calendar>
-                                                
-                                                
+                                    <div class="ml-3">
+                                          <span class="text-900 line-height-3 font-semibold text-xl">Horario de Operación Lunes a Viernes
+                                                <br>(Formato de 24 horas)  
                                           </span>
                                     </div>
-                                    <div class="field col-4">
-                                          <label htmlFor="amount">Hasta</label>
-                                          <span class="col-12" class="p-input-icon-left">
-                                                <!-- <i class="pi pi-stopwatch"></i>
-                                                <p-inputNumber [ngModelOptions]="{standalone: true}" suffix="PM" [min]="12" [max]="24" [(ngModel)]="hora_fin " type="number" pInputText placeholder="Hora fin"/> -->
-                                                <p-calendar
-                                                [ngModelOptions]="{standalone: true}"
-                                                [(ngModel)]="hora_fin" 
-                                                [iconDisplay]="'input'" 
-                                                [showIcon]="true" 
-                                                [timeOnly]="true" 
-                                                [minDate]="minFinal"
-                                                [maxDate]="maxFinal"
-                                                >
-                                                      <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
-                                                            <i 
-                                                            class="pi pi-clock pointer-events-none pointer-events-none" 
-                                                            (click)="clickCallBack($event)"></i>
-                                                      </ng-template>
-                                                </p-calendar>
+      
+                                    <div class="flex">
+                                          <div class="field col-4">
+      
+                                                <label for="amount">Desde</label>
+                                                <span class="col-12" class="p-input-icon-left">
+                                                      <!-- <i class="pi pi-stopwatch"></i>
+                                                      <p-inputNumber [ngModelOptions]="{standalone: true}" suffix="AM" [min]="1"  [max]="11"  [(ngModel)]="hora_inicio" type="Number" pInputText placeholder="Hora inicio"/> -->
+                                                
+                                                      <p-calendar
+                                                      [ngModelOptions]="{standalone: true}"
+                                                      [(ngModel)]="hora_inicio" 
+                                                      [iconDisplay]="'input'" 
+                                                      [showIcon]="true" 
+                                                      [timeOnly]="true" 
+                                                      [minDate]="minInicio"
+                                                      [maxDate]="maxInicio"
+                                                      >
+                                                            <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
+                                                                  <i 
+                                                                  class="pi pi-clock pointer-events-none pointer-events-none" 
+                                                                  (click)="clickCallBack($event)"></i>
+                                                            </ng-template>
+                                                      </p-calendar>
+                                                      
+                                                      
+                                                </span>
+                                          </div>
+                                          <div class="field col-4">
+                                                <label htmlFor="amount">Hasta</label>
+                                                <span class="col-12" class="p-input-icon-left">
+                                                      <!-- <i class="pi pi-stopwatch"></i>
+                                                      <p-inputNumber [ngModelOptions]="{standalone: true}" suffix="PM" [min]="12" [max]="24" [(ngModel)]="hora_fin " type="number" pInputText placeholder="Hora fin"/> -->
+                                                      <p-calendar
+                                                      [ngModelOptions]="{standalone: true}"
+                                                      [(ngModel)]="hora_fin" 
+                                                      [iconDisplay]="'input'" 
+                                                      [showIcon]="true" 
+                                                      [timeOnly]="true" 
+                                                      [minDate]="minFinal"
+                                                      [maxDate]="maxFinal"
+                                                      >
+                                                            <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
+                                                                  <i 
+                                                                  class="pi pi-clock pointer-events-none pointer-events-none" 
+                                                                  (click)="clickCallBack($event)"></i>
+                                                            </ng-template>
+                                                      </p-calendar>
+                                                </span>
+                                          </div>
+                                    </div>
+                                    
+                              </div>
+
+                              <div class="flex flex-column">
+                              
+                                    <div class="ml-3">
+                                          <span class="text-900 line-height-3 font-semibold text-xl">Horario de Operación Sábado
+                                                <br>(Formato de 24 horas)  
                                           </span>
                                     </div>
+      
+                                    <div class="flex">
+                                          <div class="field col-4">
+      
+                                                <label for="amount">Desde</label>
+                                                <span class="col-12" class="p-input-icon-left">
+                                                      <!-- <i class="pi pi-stopwatch"></i>
+                                                      <p-inputNumber [ngModelOptions]="{standalone: true}" suffix="AM" [min]="1"  [max]="11"  [(ngModel)]="hora_inicio" type="Number" pInputText placeholder="Hora inicio"/> -->
+                                                
+                                                      <p-calendar
+                                                      [ngModelOptions]="{standalone: true}"
+                                                      [(ngModel)]="hora_inicio_sabado" 
+                                                      [iconDisplay]="'input'" 
+                                                      [showIcon]="true" 
+                                                      [timeOnly]="true" 
+                                                      [minDate]="minInicio"
+                                                      [maxDate]="maxInicio"
+                                                      >
+                                                            <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
+                                                                  <i 
+                                                                  class="pi pi-clock pointer-events-none pointer-events-none" 
+                                                                  (click)="clickCallBack($event)"></i>
+                                                            </ng-template>
+                                                      </p-calendar>
+                                                      
+                                                      
+                                                </span>
+                                          </div>
+                                          <div class="field col-4">
+                                                <label htmlFor="amount">Hasta</label>
+                                                <span class="col-12" class="p-input-icon-left">
+                                                      <!-- <i class="pi pi-stopwatch"></i>
+                                                      <p-inputNumber [ngModelOptions]="{standalone: true}" suffix="PM" [min]="12" [max]="24" [(ngModel)]="hora_fin " type="number" pInputText placeholder="Hora fin"/> -->
+                                                      <p-calendar
+                                                      [ngModelOptions]="{standalone: true}"
+                                                      [(ngModel)]="hora_fin_sabado" 
+                                                      [iconDisplay]="'input'" 
+                                                      [showIcon]="true" 
+                                                      [timeOnly]="true" 
+                                                      [minDate]="minFinal"
+                                                      [maxDate]="maxFinal"
+                                                      >
+                                                            <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
+                                                                  <i 
+                                                                  class="pi pi-clock pointer-events-none pointer-events-none" 
+                                                                  (click)="clickCallBack($event)"></i>
+                                                            </ng-template>
+                                                      </p-calendar>
+                                                </span>
+                                          </div>
+                                    </div>
+                                    
                               </div>
-                              
                         </div>
                   </div>
                     

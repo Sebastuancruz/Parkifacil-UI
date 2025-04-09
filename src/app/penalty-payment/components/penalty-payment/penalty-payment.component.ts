@@ -1,5 +1,4 @@
 import { filter } from 'rxjs';
-import { Product } from 'src/app/demo/api/product';
 import { PaymentService } from './../../service/penalty-payment.service';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -7,7 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
-import { TableModule } from 'primeng/table';
+import { ColumnFilter, TableModule } from 'primeng/table';
 import { ToolbarModule } from 'primeng/toolbar';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -15,12 +14,15 @@ import { AuditService } from 'src/app/audit/service/audit.service';
 import { TooltipModule } from 'primeng/tooltip';
 import { CalendarModule } from 'primeng/calendar';
 import { GalleriaModule } from 'primeng/galleria';
+import { CheckboxModule } from 'primeng/checkbox';
+import generatePDF from '../../../pdfReport/penalty-report';
+import { an } from '@fullcalendar/core/internal-common';
 
 @Component({
   selector: 'app-penalty-payment',
   standalone: true,
   imports: [ToolbarModule, TableModule, ButtonModule, InputTextModule, DialogModule, DropdownModule, FormsModule, ToastModule,
-    TooltipModule, CalendarModule, ReactiveFormsModule, GalleriaModule
+      TooltipModule, CalendarModule, ReactiveFormsModule, GalleriaModule,CheckboxModule
   ],
   providers:[MessageService],
   templateUrl: './penalty-payment.component.html',
@@ -72,6 +74,21 @@ export class PenaltyPaymentComponent implements OnInit{
   imageModal:boolean = false;
   imagenesMulta:any[] | undefined;
 
+  agentes: any[] = [];
+  selectedAgente:any;
+  pendig: boolean = false;
+  payed:boolean = false;
+
+  visibleReportModal: boolean = false;
+
+  showPayed:boolean | null;
+
+  printProducts: any[] = [];
+  unfilteredProducts: any[] = [];
+
+  rol: string
+
+
   responsiveOptions: any[] = [
     {
         breakpoint: '1024px',
@@ -91,9 +108,12 @@ export class PenaltyPaymentComponent implements OnInit{
   
   ngOnInit(){
 
+    this.rol = sessionStorage.getItem('rol');
+
     const now = new Date();
 		const month = now.getMonth() + 1; // getMonth() returns month index starting from 0
 		const year = now.getFullYear();
+    this.getAgentes();
 
     this.getMultas(month, year);
     this.cols = [
@@ -102,6 +122,70 @@ export class PenaltyPaymentComponent implements OnInit{
 			{ field: 'rol', header: 'Rol' },
 	];
 
+  }
+
+  // filterPayed(){
+  //   if(this.showPayed){
+  //     this.products = this.originalProducts.filter((product) => product.pagada === true);
+  //   }
+
+  //   if (!this.showPayed) {
+  //     this.products = this.originalProducts.filter((product) => product.pagada === false);
+  //   }
+  // }
+
+  onTableFilter(event:any){
+    this.showPayed = event.filters.pagada.value;
+    console.log(this.showPayed)
+  }
+
+  closeReportModal(){
+    this.visibleReportModal = false
+    this.selectedAgente = undefined;
+  }
+
+  generateReport(): void {
+
+    console.log("product to report:",this.products)
+
+    console.log("selected agente:",this.selectedAgente)
+
+    if(this.showPayed == true){
+      this.printProducts = this.products.filter((product) => product.pagada === true);
+    }else if(this.showPayed == false){
+      this.printProducts = this.products.filter((product) => product.pagada === false);
+    }else if(this.showPayed == null){
+      this.printProducts = this.products;
+    }
+
+    if(this.selectedAgente){
+      this.printProducts = this.printProducts.filter((product) => product.agente.id === this.selectedAgente.idUsuarioPlataforma);
+    }
+
+    console.log("products to report processed:",this.printProducts)
+
+    let today = new Date();
+    let date = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
+    let total = this.printProducts.reduce((acc, product) => acc + product.monto, 0);
+    let formattedTotal = this.formatCurrency(total);
+
+    this.printProducts.sort((a, b) => (a.id > b.id ? -1 : 1));
+
+
+    generatePDF(this.printProducts, formattedTotal, this.printProducts.length ,date);
+
+    this.closeReportModal()
+  }
+
+  formatCurrency(total: number): string {
+    return total.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+  }
+  
+
+  getAgentes(){
+    this.paymentService.getAgentesMulta().subscribe((data)=>{
+      this.agentes = data;  
+    })
   }
 
   async getCurrentMonthAndYear(): Promise<{ month: number; year: number; }> {
@@ -165,9 +249,21 @@ export class PenaltyPaymentComponent implements OnInit{
 
   async getMultas(month:number,year:number){
     this.paymentService.getMultasTotal(month,year).subscribe((data)=>{
-      this.products = data;
-      this.products.sort((a, b) => (a.id > b.id ? -1 : 1));
-      this.originalProducts = this.products;
+      
+      
+      if(this.rol == "AGENTE_CORTES"){
+        this.products = data.filter((product) => product.pagada === true);
+        this.products.sort((a, b) => (a.id > b.id ? -1 : 1));
+        this.originalProducts = data.filter((product) => product.pagada === true);;
+      }else{
+        this.products = data
+        this.products.sort((a, b) => (a.id > b.id ? -1 : 1));
+        this.originalProducts = data;
+      }
+
+      
+
+
     })
   }
 
@@ -202,6 +298,37 @@ export class PenaltyPaymentComponent implements OnInit{
     })
   }
 
+  condonarMulta(){
+    let folioPago = this.folio;
+
+    if(!folioPago){
+      this.addWarning("error", "Favor de ingresar un folio de pago","Error")
+      return;
+    }
+
+    this.paymentService.condonarMulta(this.idMulta, folioPago).subscribe({
+      next: async (data) =>{
+
+        let bitacora = {
+          usuario:  sessionStorage.getItem('nombre'),
+          movimiento: "ACTUALIZACIÓN",
+          multa: this.idMulta
+        }
+
+        this.paymentService.postBitacoraMulta(bitacora).subscribe((data)=>{console.log(data)})
+
+        this.addWarning("success", "Multa condonada corrrectamente","Multa")
+        const { month, year } = await this.getCurrentMonthAndYear();
+        this.getMultas(month, year);
+        this.hideDialog();
+        this.folio = undefined;
+      }, error: (errorData) =>{ 
+        console.log(errorData)
+        this.addWarning("error", errorData.error.message,"Error")
+      }
+    })
+  }
+
   addWarning(severity: string,message: string, resumen: string){
 		this.messageService.add({ severity: severity, summary: resumen, 
 		detail: message });
@@ -214,16 +341,21 @@ export class PenaltyPaymentComponent implements OnInit{
 		console.log(startDate)
 		console.log(endDate)
 
-		const filteredProducts = this.originalProducts.filter(product => {
+		let filteredProducts = this.originalProducts.filter(product => {
 			const productDate = this.parseDate(product.fechaCandado);
 			return productDate >= startDate && productDate <= endDate;
 		});
+
+    // if(this.showPayed){
+    //   filteredProducts = filteredProducts.filter((product) => product.pagada === true);
+    // }
 
 		this.products = filteredProducts; 
 	}
 
 	clearProducts(){
 		this.products = this.originalProducts;
+    this.showPayed = false;
 	}
 
 	async todayProducts(){

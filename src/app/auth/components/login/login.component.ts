@@ -69,7 +69,7 @@ export class LoginComponent implements OnInit{
           console.log(userData);
         },
         error: (errorData) => {
-          console.error(errorData);
+          console.log(errorData);
           console.log(errorData.status);
           this.addWarning('error','Usuario o contraseña incorrectos.')
 

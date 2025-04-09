@@ -8,6 +8,7 @@ export enum API_URLS{
       GET_VENDEDORES = 'agentes/tickets',
       GET_MULTAS_TOTAL = 'multas',
       PUT_PAGAR_MULTA = 'multas/pagar/',
+      PUT_CONDONAR_MULTA = 'multas/condonar/',
       GET_PAQUETES_SALDO = 'ventas/paquetes',
       GET_COSTOS = 'ventas/costos',
       GET_HISTORIAL = 'ventas/historial/',

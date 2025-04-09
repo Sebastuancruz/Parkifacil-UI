@@ -1,7 +1,6 @@
-import { map } from 'rxjs/operators';
 import { SystemService } from './../../../system/service/system.service';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, importProvidersFrom, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -13,25 +12,19 @@ import { ToolbarModule } from 'primeng/toolbar';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CalendarModule } from 'primeng/calendar';
-import { TicketSaleService } from '../../service/ticket-sales.service';
+import { Corte, Importe, Parquimetro, TicketSaleService } from '../../service/ticket-sales.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import generatePDF from '../../../pdfReport/parking-meter-report';
+import generateDetailedPDF from '../../../pdfReport/detailed-amounts-report';
+import { catchError, forkJoin, map, of } from 'rxjs';
 
-interface Parquimetro{
-  id?: number,
-  ubicacion:string,
-  alias: string,
-  status?: boolean;
-}
-
-interface Corte{
-  id?: number,
-  fecha_inicio: Date,
-  fecha_fin: Date,
-  fecha_corte: any,
-  corte:number
-  parquimetro: Parquimetro,
-  status?: boolean
-  total: number
+interface DetailCashCut{
+  alias: string;
+  fecha_corte: string;
+  inicio: string;
+  fin: string;
+  importes: Importe[];
+  total: number;
 }
 
 @Component({
@@ -75,6 +68,7 @@ export class CashRegisterClosingComponent implements OnInit{
   visibleRegisterModal: boolean = false;
   visibleAmountModal: boolean = false;
   visibleAmountDetail: boolean = false;
+  visibleReportModal: boolean = false;
 
   idCorte: number;
   noCorte: number;
@@ -89,12 +83,12 @@ export class CashRegisterClosingComponent implements OnInit{
   closingForm = new FormGroup({
     corte : new FormControl('',[Validators.required]),
     fecha_inicio: new FormControl(new Date(),[Validators.required]),
-    fecha_fin: new FormControl(new Date(),[Validators.required]),
+    fecha_fin: new FormControl(new Date()),
     parquimetro: new FormControl('',[Validators.required]),
   })
 
   amountForm = new FormGroup({
-    fecha: new FormControl(new Date(),[Validators.required]),
+    fecha: new FormControl(new Date()),
     importe: new FormControl('',[Validators.required]),
     tickets: new FormControl('',[Validators.required]),
   })
@@ -105,6 +99,111 @@ export class CashRegisterClosingComponent implements OnInit{
 	    this.year = year;
       this.getParquimetros();
       this.getCortes(month, year);
+  }
+
+  generateParkingMeterReport(){
+    if(this.products.length == 0){
+      this.addWarning('warn','No hay cortes para generar el reporte','Sin cortes');
+      this.visibleReportModal = false;
+      return;
+    }
+
+    let values = this.products.map((product)=>{
+      return {
+        fecha_corte: product.fecha_corte,
+        hora_corte: product.hora_corte,
+        alias: product.parquimetro.alias,
+        corte: product.corte,
+        total: product.total
+      }
+    })
+
+    let today = new Date();
+    let day = today.getDate().toString().padStart(2, '0');
+    let month = (today.getMonth() + 1).toString().padStart(2, '0');
+    let year = today.getFullYear();
+    let date = `${day}-${month}-${year}`;
+
+    const total = this.products.reduce((acc, value) => acc + value.total, 0);
+
+    generatePDF(values, this.formatCurrency(total), this.products.length, date);
+    this.visibleReportModal = false;
+
+  }
+
+  generateDetailedReport(): void {
+    if (this.products.length === 0) {
+      this.addWarning('warn', 'No hay cortes para generar el reporte', 'Sin cortes');
+      this.visibleReportModal = false;
+      return;
+    }
+  
+    const observables = this.products.map((product) => {
+      return this.salesService.getImportesByCorte(product.id).pipe(
+        map((importes) => ({
+          alias: product.parquimetro.alias,
+          fecha_corte: `${product.fecha_corte} ${product.hora_corte}`,
+          inicio: product.fecha_inicio,
+          fin: product.fecha_fin,
+          importes: importes, 
+          total: product.total,
+        })),
+        catchError((error) => {
+          this.addWarning('error', `Error al obtener los importes para el corte ${product.id}`, 'Error');
+          return of({ 
+            alias: product.parquimetro.alias,
+            fecha_corte: product.fecha_corte,
+            inicio: product.fecha_inicio,
+            fin: product.fecha_fin,
+            importes: [], 
+            total: product.total,
+          });
+        })
+      );
+    });
+  
+    forkJoin(observables).subscribe({
+      next: (values: DetailCashCut[]) => {
+
+        
+        let formatValues = values.map((value)=>{
+          return {
+            alias: value.alias,
+            fecha_corte: value.fecha_corte,
+            inicio: value.inicio,
+            fin: value.fin,
+            importes: value.importes.map((importe)=>{
+              return {
+                fecha: this.formatDate(new Date(importe.fecha * 1000)),
+                tickets: importe.tickets,
+                importe: importe.importe
+              }
+            }),
+            total: value.total
+          }
+        })
+
+        
+        const total = formatValues.reduce((acc, value) => acc + value.total, 0);
+
+        let today = new Date();
+        let day = today.getDate().toString().padStart(2, '0');
+        let month = (today.getMonth() + 1).toString().padStart(2, '0');
+        let year = today.getFullYear();
+        let date = `${day}-${month}-${year}`;
+
+
+
+        generateDetailedPDF(formatValues, this.formatCurrency(total), this.products.length, date);
+      },
+      error: (error) => {
+        console.error('Error al generar el reporte detallado:', error);
+      },
+    });
+  }
+
+  formatCurrency(total: number): string {
+    return total.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
   }
 
   getParquimetros(){
@@ -121,10 +220,18 @@ export class CashRegisterClosingComponent implements OnInit{
   getCortes(month, year){
       this.salesService.getCortes(month,year).subscribe({
         next: (data) => {
-          this.products = data.map((element:Corte) => {
-            element.fecha_corte = this.formatDate(new Date(element.fecha_corte * 1000));
+            let mapProdcts: Corte[] = [];
+            mapProdcts = data.map((element: Corte) => {
+            let formatDate = new Date(element.fecha_corte * 1000);
+            element.fecha_corte = this.formatDate(formatDate);
+            element.hora_corte = this.formatTime(formatDate);
+            element.fecha_inicio = this.formatDate(new Date(element.fecha_inicio * 1000));
+            element.fecha_fin = this.formatDate(new Date(element.fecha_fin * 1000));
             return element;
-          });
+            }).sort((a, b) => b.id - a.id);
+
+          this.originalProducts = mapProdcts;
+          this.products = mapProdcts;
           this.totalAmount = 0;
           console.log(this.products)
           data.forEach((element:Corte)=>{
@@ -142,6 +249,16 @@ export class CashRegisterClosingComponent implements OnInit{
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const year = date.getFullYear();
     return `${day}/${month}/${year}`;
+  }
+
+  formatTime(date: Date): string {
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${hours}:${minutes}`;
+  }
+
+  formatDateTime(date: Date): string {
+    return `${this.formatDate(date)} ${this.formatTime(date)}`;
   }
 
   amountsDetail(product:any){
@@ -183,7 +300,7 @@ export class CashRegisterClosingComponent implements OnInit{
       const formattedData = {
         ...formData,
         fecha_inicio: this.formatToISO(formData.fecha_inicio),
-        fecha_fin: this.formatToISO(formData.fecha_fin)
+        fecha_fin: this.formatToISO(formData.fecha_inicio)
       }
 
       this.salesService.postCorte(formattedData).subscribe({
@@ -309,6 +426,8 @@ export class CashRegisterClosingComponent implements OnInit{
         const productDate = this.parseDate(product.fecha_corte);
         return productDate >= startDate && productDate <= endDate;
       });
+
+      console.log(filteredProducts)
   
       this.products = filteredProducts; 
     }
@@ -317,7 +436,7 @@ export class CashRegisterClosingComponent implements OnInit{
       this.getCortes(this.month, this.year);
     }
   
-    todayProducts(){
+    async todayProducts(){
   
       this.getCortes(this.month, this.year);
   

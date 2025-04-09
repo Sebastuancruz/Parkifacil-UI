@@ -3,6 +3,33 @@ import { Injectable } from "@angular/core";
 import { API_URLS } from "src/app/auth/shared/models/apiURL";
 import { environment } from "src/environments/environment";
 
+export interface Parquimetro{
+      id?: number,
+      ubicacion:string,
+      alias: string,
+      status?: boolean;
+}
+
+export interface Corte{
+      id?: number,
+      fecha_inicio: any,
+      fecha_fin: any,
+      fecha_corte: any,
+      hora_corte: string,
+      corte:number
+      parquimetro: Parquimetro,
+      status?: boolean
+      total: number
+}
+
+export interface Importe{
+      corte: Corte,
+      fecha: any,
+      id: number,
+      importe: number,
+      status: boolean,
+      tickets: number
+}
 
 @Injectable({
       providedIn: 'root'
@@ -60,7 +87,7 @@ export class TicketSaleService{
 
       getImportesByCorte(id:number){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.get<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/importe/" + id, this.httpOptions);
+            return this.http.get<Importe[]>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/importe/" + id, this.httpOptions);
       }
 
       postImporte(importe:any){

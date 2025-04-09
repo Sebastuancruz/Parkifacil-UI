@@ -25,7 +25,7 @@
 			<p-toast></p-toast>
 
                   <p-toolbar styleClass="mb-4">
-				<ng-template pTemplate="right">
+				<ng-template pTemplate="left">
 
 					<span class="block mt-2 md:mt-0 p-input-icon-left">
 						<i class="pi pi-search"></i>
@@ -46,12 +46,23 @@
 						(onClearClick)="clearProducts()"
 						(onTodayClick)="todayProducts()"/>
 					</span>
-						<!-- <div class="my-2">
-								<button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
-								<button pButton pRipple label="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button>
-						</div> -->
 				</ng-template>
-
+				<ng-template pTemplate="right">
+					<div class="flex gap-5 items-center"> 
+						<!-- <div class="mt-2">
+							<p-checkbox [binary]="true" [(ngModel)]="showPayed" (onChange)="filterPayed()" inputId="showPayed" />
+							<label for="showPayed" class="ml-1">Pagadas</label>
+						</div> -->
+						<div>
+							@if (rol === 'AGENTE_CORTES') {
+								<button pButton pRipple label="Generar reporte" icon="pi pi-file" class="p-button-info mr-2" (click)="generateReport()"></button>
+							} @else{
+								<button pButton pRipple label="Generar reporte" icon="pi pi-file" class="p-button-info mr-2" (click)="visibleReportModal = true"></button>
+							}
+							<!-- <button pButton pRipple icon="pi pi-file-pdf" class="p-button-success mr-2" (click)="visibleReportModal = true"></button> -->
+						</div>
+					</div>
+				</ng-template>
 				<!-- <ng-template pTemplate="right">
 					<button pButton pRipple label="Agregar" icon="pi pi-plus" class="p-button-success mr-2" ></button>
 			</ng-template> -->
@@ -60,7 +71,7 @@
 
 		<p-table #dtMultas [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['placa','tipo','marca','modelo','multa']" 
 		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" 
-		[(selection)]="selectedProducts" selectionMode="multiple" [rowHover]="true" dataKey="id">
+		[(selection)]="selectedProducts" selectionMode="multiple" [rowHover]="true" dataKey="id" (onFilter)="onTableFilter($event)">
 
 		<ng-template pTemplate="header">
 			<tr>	<th pSortableColumn="fechaCandado">Fecha<p-sortIcon field="fechaCandado"/></th>
@@ -68,9 +79,17 @@
 					<th>Folio</th>
 					<th>Vehiculo</th>
 					<th>Tipo multa</th>
-					<th>Estatus</th>
+					@if (rol !== 'AGENTE_CORTES') {
+						<th>
+							<div class="flex justify-content-center align-items-center gap-1">
+								Estatus
+							<p-columnFilter type="boolean" field="pagada" (onChange)="filterStatus($event)"></p-columnFilter>
+							</div>
+						</th>
+					
                         <th></th>
 						<th></th>
+					}
 			</tr>
 	</ng-template>
 
@@ -95,15 +114,11 @@
 						<span class="p-column-title">tipo</span>
 						{{product.multa}}
 				</td>
-                        <td style="width:10%; min-width:10rem;">
-                              @if (product.pagada) {
-                                    PAGADA
-                              }
-
-                              @else {
-                                    PENDIENTE
-                              }
-                        </td>
+                        @if (rol !== 'AGENTE_CORTES') {
+							<td style="width:10%; min-width:10rem;">
+								{{product.status}}
+						  </td>
+						
 
 				<td>
 							<div class="flex justify-content-end">
@@ -118,6 +133,7 @@
 								<!-- <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger" (click)="deleteProduct(product)"></button> -->
 						</div>
 				</td>
+			}
 		</tr>
 </ng-template>
 
@@ -219,11 +235,15 @@
             </div>
 
             <div class="p-fluid grid">
-                  <div class="field col-9"></div>
+                  <!-- <div class="field col-9"></div> -->
                   <div class="field col-3">
                         <p-button (click)="pagarMulta()" label="Pagar" [raised]="false" severity="success" 
-				icon="pi pi-save" iconPos="left" [disabled]="pagada"></p-button>
+				 iconPos="left" [disabled]="pagada"></p-button>
                   </div>
+				  <div class="field col-3">
+					<p-button (click)="condonarMulta()" label="Condonar" [raised]="false" severity="warning" 
+					 iconPos="left" [disabled]="pagada"></p-button>
+			  </div>
             </div>
       </p-dialog>
 
@@ -265,3 +285,20 @@
                 style="width: 100%; display: block;" />
         </ng-template>
 </p-galleria>
+
+<p-dialog header="Reporte de multas" [modal]="true" [(visible)]="visibleReportModal" (onHide)="closeReportModal()" [style]="{ width: '30vw' }" [draggable]="false" [resizable]="false">
+	<div class="flex flex-column items-center justify-content-center">
+		<div class="pt-3">
+			<p-dropdown 
+    		[options]="agentes" 
+    		[(ngModel)]="selectedAgente" 
+   			optionLabel="nombre" 
+    		placeholder="Selecciona un agente"
+    		appendTo="body" />
+		</div>
+		<div class="flex pt-5"> 
+			<button pButton pRipple label="Cancelar" class="p-button-danger mr-2" (click)="closeReportModal()"></button>
+			<button pButton pRipple label="Generar reporte" class="p-button-success mr-2" (click)="generateReport()" ></button>
+		</div>
+	</div>
+</p-dialog>

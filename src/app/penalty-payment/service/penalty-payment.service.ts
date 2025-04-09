@@ -32,6 +32,12 @@ export class PaymentService {
             return this.http.put<any>(environment.API_URL+API_URLS.PUT_PAGAR_MULTA+id+"/"+folio,{},this.httpOptions);
       }
 
+
+      condonarMulta(id: number, folio:string = "NA"){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.put<any>(environment.API_URL+API_URLS.PUT_CONDONAR_MULTA+id+"/"+folio,{},this.httpOptions);
+      }
+
       postBitacoraMulta(bitacora:any){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.post<any>(environment.API_URL+API_URLS.POST_BITACORA_MULTAS,bitacora,this.httpOptions);
@@ -40,5 +46,10 @@ export class PaymentService {
       getImagenesMulta(id:number){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<any>(environment.API_URL + API_URLS.GET_IMG_MULTA + id, this.httpOptions);
+      }
+
+      getAgentesMulta(){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_LISTADO_AGENTES_MULTAS, this.httpOptions);
       }
 }
