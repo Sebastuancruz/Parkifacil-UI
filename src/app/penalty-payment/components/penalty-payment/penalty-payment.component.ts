@@ -8,7 +8,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
 import { ColumnFilter, TableModule } from 'primeng/table';
 import { ToolbarModule } from 'primeng/toolbar';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { AuditService } from 'src/app/audit/service/audit.service';
 import { TooltipModule } from 'primeng/tooltip';
@@ -17,19 +17,20 @@ import { GalleriaModule } from 'primeng/galleria';
 import { CheckboxModule } from 'primeng/checkbox';
 import generatePDF from '../../../pdfReport/penalty-report';
 import { an } from '@fullcalendar/core/internal-common';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-penalty-payment',
   standalone: true,
   imports: [ToolbarModule, TableModule, ButtonModule, InputTextModule, DialogModule, DropdownModule, FormsModule, ToastModule,
-      TooltipModule, CalendarModule, ReactiveFormsModule, GalleriaModule,CheckboxModule
+      TooltipModule, CalendarModule, ReactiveFormsModule, GalleriaModule,CheckboxModule, ConfirmDialogModule
   ],
-  providers:[MessageService],
+  providers:[MessageService, ConfirmationService],
   templateUrl: './penalty-payment.component.html',
   styleUrl: './penalty-payment.component.scss',
 })
 export class PenaltyPaymentComponent implements OnInit{
-
+  
   paymentService = inject(PaymentService);
 
   visibleModal: boolean = false;
@@ -86,6 +87,8 @@ export class PenaltyPaymentComponent implements OnInit{
   printProducts: any[] = [];
   unfilteredProducts: any[] = [];
 
+  subsidizeModal: boolean = false;
+
   rol: string
 
 
@@ -104,7 +107,9 @@ export class PenaltyPaymentComponent implements OnInit{
     }
 ];
 
-  constructor(private messageService: MessageService,){}
+  constructor(private messageService: MessageService,
+    private confirmationService: ConfirmationService,
+  ){}
   
   ngOnInit(){
 
@@ -299,14 +304,8 @@ export class PenaltyPaymentComponent implements OnInit{
   }
 
   condonarMulta(){
-    let folioPago = this.folio;
 
-    if(!folioPago){
-      this.addWarning("error", "Favor de ingresar un folio de pago","Error")
-      return;
-    }
-
-    this.paymentService.condonarMulta(this.idMulta, folioPago).subscribe({
+    this.paymentService.condonarMulta(this.idMulta).subscribe({
       next: async (data) =>{
 
         let bitacora = {
@@ -317,7 +316,7 @@ export class PenaltyPaymentComponent implements OnInit{
 
         this.paymentService.postBitacoraMulta(bitacora).subscribe((data)=>{console.log(data)})
 
-        this.addWarning("success", "Multa condonada corrrectamente","Multa")
+        this.addWarning("success", "Multa subsidiada corrrectamente","Multa")
         const { month, year } = await this.getCurrentMonthAndYear();
         this.getMultas(month, year);
         this.hideDialog();
@@ -328,6 +327,25 @@ export class PenaltyPaymentComponent implements OnInit{
       }
     })
   }
+
+  confirm() {
+    this.confirmationService.confirm({
+        header: 'Confirmar',
+        message: 'Please confirm to proceed moving forward.',
+        acceptIcon: 'pi pi-check mr-2',
+        rejectIcon: 'pi pi-times mr-2',
+        rejectButtonStyleClass: 'p-button-sm',
+        acceptButtonStyleClass: 'p-button-outlined p-button-sm',
+        acceptLabel: 'Confirmar',
+        rejectLabel: 'Cancelar',
+        accept: () => {
+            this.condonarMulta();
+        },
+        reject: () => {
+            this.messageService.add({ severity: 'error', summary: 'Cancelada', detail: 'La operación fue cancelada', life: 3000 });
+        }
+    });
+}
 
   addWarning(severity: string,message: string, resumen: string){
 		this.messageService.add({ severity: severity, summary: resumen, 

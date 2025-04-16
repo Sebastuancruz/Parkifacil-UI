@@ -74,7 +74,9 @@
 		[(selection)]="selectedProducts" selectionMode="multiple" [rowHover]="true" dataKey="id" (onFilter)="onTableFilter($event)">
 
 		<ng-template pTemplate="header">
-			<tr>	<th pSortableColumn="fechaCandado">Fecha<p-sortIcon field="fechaCandado"/></th>
+			<tr>
+				<th>Número</th>	
+				<th pSortableColumn="fechaCandado">Fecha<p-sortIcon field="fechaCandado"/></th>
 					<th>Hora</th>
 					<th>Folio</th>
 					<th>Vehiculo</th>
@@ -96,6 +98,9 @@
 	<ng-template pTemplate="body" let-product>
 		<tr>
 				<td style="width:7%; min-width:7rem;">
+					{{product.numero}}
+				</td>
+				<td style="width:7%; min-width:7rem;">
 					<span class="p-column-title">fechaCandado</span>
 					{{product.fechaCandado}}
 				</td>
@@ -116,7 +121,13 @@
 				</td>
                         @if (rol !== 'AGENTE_CORTES') {
 							<td style="width:10%; min-width:10rem;">
-								{{product.status}}
+								@if(product.status === 'CONDONADA'){
+									SUBSIDIADA
+								}
+								@else {
+									{{product.status}}
+								}
+								
 						  </td>
 						
 
@@ -241,11 +252,23 @@
 				 iconPos="left" [disabled]="pagada"></p-button>
                   </div>
 				  <div class="field col-3">
-					<p-button (click)="condonarMulta()" label="Condonar" [raised]="false" severity="warning" 
+					<p-button (click)="confirm()" label="Subsidiar" [raised]="false" severity="warning" 
 					 iconPos="left" [disabled]="pagada"></p-button>
 			  </div>
             </div>
       </p-dialog>
+
+	<!-- <p-confirmDialog header="Confirmar" [visible]="subsidizeModal" icon="pi pi-exclamation-triangle" message="¿Estas seguro de subsidiar la multa?" 
+			acceptLabel="Aceptar" rejectLabel="Cancelar" [accept]="subsidizeMulta()" [reject]="subsidizeModal = false"></p-confirmDialog> -->
+
+			<p-confirmDialog>
+				<ng-template pTemplate="message" let-message>
+					<div class="flex flex-column align-items-center w-full gap-3 border-bottom-1 surface-border">
+						<i class="pi pi-exclamation-circle text-6xl text-primary-500"></i>
+						<p>¿Estas seguro de subsidiar la multa?</p>
+					</div>
+				</ng-template>
+			</p-confirmDialog>
 
 	<!-- <p-dialog 
     [modal]="true"

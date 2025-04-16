@@ -35,7 +35,7 @@ export class PaymentService {
 
       condonarMulta(id: number, folio:string = "NA"){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.put<any>(environment.API_URL+API_URLS.PUT_CONDONAR_MULTA+id+"/"+folio,{},this.httpOptions);
+            return this.http.put<any>(environment.API_URL+API_URLS.PUT_CONDONAR_MULTA+id,{},this.httpOptions);
       }
 
       postBitacoraMulta(bitacora:any){

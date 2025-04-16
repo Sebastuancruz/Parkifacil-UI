@@ -13,6 +13,7 @@ const generatePDF = (
 
   const tableBody = [
     [
+      { text: "No.", style: "tableHeader" },
       { text: "Fecha", style: "tableHeader" },
       { text: "Hora", style: "tableHeader" },
       { text: "Folio multa", style: "tableHeader" },
@@ -23,6 +24,7 @@ const generatePDF = (
       { text: "Monto", style: "tableHeader" }
     ],
     ...products.map((product) => [
+      { text: products.indexOf(product) + 1, style: "tableBody" },
       { text: product.fechaCandado, style: "tableBody" },
       { text: product.horaCandado, style: "tableBody" },
       { text: product.folio_multa, style: "tableBody" },
@@ -79,7 +81,7 @@ const generatePDF = (
       {
         table: {
           headerRows: 1,
-          widths: [50, 50, 50, 50, 50, 50, 50, 50],
+          widths: [15,50, 50, 50, 50, 50, 50, 50, 50],
           body: tableBody,
         },
         layout: "lightHorizontalLines",
@@ -103,7 +105,7 @@ const generatePDF = (
   const docDefinition: any = {
       content,
       styles,
-      pageMargins: [40, 100, 40, 60], 
+      pageMargins: [20, 100, 40, 60], 
       header: function (currentPage, pageCount) {
       
         
