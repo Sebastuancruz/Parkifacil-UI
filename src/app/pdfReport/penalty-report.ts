@@ -8,13 +8,14 @@ const generatePDF = (
   products: any[],
   total: string,
   totalMultas: number,
-  date: string
+  date: string,
+  paymentReport: boolean = false,
 ) => {
 
   const tableBody = [
     [
       { text: "No.", style: "tableHeader" },
-      { text: "Fecha", style: "tableHeader" },
+      { text: paymentReport?"Fecha de pago":"Fecha", style: "tableHeader" },
       { text: "Hora", style: "tableHeader" },
       { text: "Folio multa", style: "tableHeader" },
       { text: "Vehículo", style: "tableHeader" },
@@ -25,7 +26,7 @@ const generatePDF = (
     ],
     ...products.map((product) => [
       { text: products.indexOf(product) + 1, style: "tableBody" },
-      { text: product.fechaCandado, style: "tableBody" },
+      { text: paymentReport?new Date(product.fechaPago).toLocaleDateString("es-CL"): product.fechaCandado, style: "tableBody" },
       { text: product.horaCandado, style: "tableBody" },
       { text: product.folio_multa, style: "tableBody" },
       { text: `${product.marca} ${product.color}`, style: "tableBody" },
@@ -51,7 +52,7 @@ const generatePDF = (
     },
     tableHeader: {
       bold: true,
-      fontSize: 12,
+      fontSize: 11,
       color: "black",
       alignment: "center",
     },
@@ -71,7 +72,7 @@ const generatePDF = (
         columns: [
           {
             stack: [
-              { text: `Reporte de pago de multas`, style: "header" },
+              { text: paymentReport? `Reporte de pago de Multas`:`Reporte General de Multas`, style: "header" },
               { text: `Fecha de impresión: ${date}`, style: "subheader" },
             ],
           },

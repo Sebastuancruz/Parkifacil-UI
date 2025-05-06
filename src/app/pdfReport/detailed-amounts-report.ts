@@ -36,7 +36,7 @@ const generateDetailedPDF = (
   });
 
   content.push({
-    text: `Fecha de reporte: ${date}`,
+    text: `Fecha de impresión de reporte: ${date}`,
     style: "subheader",
     alignment: "center",
     margin: [0, 0, 0, 20],

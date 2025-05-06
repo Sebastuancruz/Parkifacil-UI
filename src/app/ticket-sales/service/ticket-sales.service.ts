@@ -20,6 +20,7 @@ export interface Corte{
       parquimetro: Parquimetro,
       status?: boolean
       total: number
+      totalTickets: number
 }
 
 export interface Importe{
@@ -36,7 +37,7 @@ export interface Importe{
 })
 export class TicketSaleService{
 
-      constructor(private http: HttpClient) { 
+      constructor(private http: HttpClient) {
 
       }
 

@@ -10,6 +10,7 @@ type Product = {
     alias: string;
     corte: number;
     total: number;
+    totalTickets: number;
 }
 
 
@@ -19,29 +20,31 @@ const generatePDF = (
     totalCortes: number,
     date: string,
   ) => {
-  
+
     const tableBody = [
-   
+
         [
           { text: "Fecha del corte", style: "tableHeader", border: [true, true, true, true] },
           // { text: "Hora corte", style: "tableHeader", border: [true, true, true, true] },
           { text: "Parquímetro", style: "tableHeader", border: [true, true, true, true] },
           { text: "No. de corte", style: "tableHeader", border: [true, true, true, true] },
+          { text: "Total tickets", style: "tableHeader", border: [true, true, true, true] },
           { text: "Total", style: "tableHeader", border: [true, true, true, true] },
         ],
-    
+
         ...products.map((product) => [
           { text: product.fecha_corte, style: "tableBody", border: [true, true, true, true] },
           // { text: product.hora_corte, style: "tableBody", border: [true, true, true, true] },
           { text: product.alias, style: "tableBody", border: [true, true, true, true] },
           { text: product.corte.toString(), style: "tableBody", border: [true, true, true, true] },
+          { text: product.totalTickets.toString(), style: "tableBody", border: [true, true, true, true] },
           { text: `$ ${product.total}`, style: "tableBody", border: [true, true, true, true] },
         ]),
       ];
-  
+
     const content: any[] = [];
-  
-  
+
+
     content.push({
       columns: [
         {
@@ -59,13 +62,13 @@ const generatePDF = (
     content.push({
     table: {
         headerRows: 1,
-        widths: ["*", "*", "*","*"],
+        widths: ["*", "*", "*","*","*"],
         body: tableBody,
     },
     layout: "lightHorizontalLines",
     margin: [0, 10, 0, 10],
     });
-    
+
     content.push({
         columns: [
           { text: "", width: "*" },
@@ -79,7 +82,7 @@ const generatePDF = (
           },
         ],
       });
-  
+
       const styles = {
         header: {
           fontSize: 11,
@@ -104,15 +107,15 @@ const generatePDF = (
           alignment: "center",
         },
       };
-  
-  
+
+
     const docDefinition: any = {
       content,
       styles,
-      pageMargins: [40, 100, 40, 60], 
+      pageMargins: [40, 100, 40, 60],
       header: function (currentPage, pageCount) {
-      
-        
+
+
         return {
 
           stack: [
@@ -120,10 +123,10 @@ const generatePDF = (
               image: reportResource.header,
               width: 380,
               alignment: "center",
-              margin: [0, 5, 0, 0], 
+              margin: [0, 5, 0, 0],
             },
           ],
-          margin: [0, 20, 0, 0], 
+          margin: [0, 20, 0, 0],
         };
       },
       footer: function (currentPage, pageCount) {
@@ -140,7 +143,7 @@ const generatePDF = (
         };
       },
     };
-  
+
     pdfMake.createPdf(docDefinition).open();
   };
 

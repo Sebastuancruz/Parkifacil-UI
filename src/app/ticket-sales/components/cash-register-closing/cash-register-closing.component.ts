@@ -17,6 +17,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import generatePDF from '../../../pdfReport/parking-meter-report';
 import generateDetailedPDF from '../../../pdfReport/detailed-amounts-report';
 import { catchError, forkJoin, map, of } from 'rxjs';
+import { CsvService } from '../../service/csv.service';
 
 interface DetailCashCut{
   alias: string;
@@ -57,6 +58,7 @@ export class CashRegisterClosingComponent implements OnInit{
   messageService = inject(MessageService);
   salesService = inject(TicketSaleService);
   confirmationService = inject(ConfirmationService);
+  csvService = inject(CsvService);
 
   products: Corte[] = [];
   parkingMeters: Parquimetro[] = [];
@@ -77,8 +79,8 @@ export class CashRegisterClosingComponent implements OnInit{
   year: number;
 
   parkingMeterAlias: string;
-  cashCutDetailHeader: string; 
-  
+  cashCutDetailHeader: string;
+
 
   closingForm = new FormGroup({
     corte : new FormControl('',[Validators.required]),
@@ -92,13 +94,40 @@ export class CashRegisterClosingComponent implements OnInit{
     importe: new FormControl('',[Validators.required]),
     tickets: new FormControl('',[Validators.required]),
   })
-  
+
   ngOnInit(): void {
       const { month, year } = this.getCurrentMonthAndYear();
 	    this.month = month;
 	    this.year = year;
       this.getParquimetros();
       this.getCortes(month, year);
+  }
+
+  generateCsv(){
+    if(this.products.length == 0){
+        this.addWarning('warn','No hay cortes para generar el reporte','Sin cortes');
+        this.visibleReportModal = false;
+        return;
+      }
+
+      let values = this.products.map((product)=>{
+        return {
+          "fecha corte": product.fecha_corte,
+          "hora corte": product.hora_corte,
+          "parquimetro": product.parquimetro.alias,
+          "corte": product.corte,
+          "total tickets": product.totalTickets,
+          "total": product.total,
+        }
+      })
+
+      let today = new Date();
+    let day = today.getDate().toString().padStart(2, '0');
+    let month = (today.getMonth() + 1).toString().padStart(2, '0');
+    let year = today.getFullYear();
+    let date = `${day}-${month}-${year}`;
+
+      this.csvService.exportToCsv(values, `corte-${date}.csv`);
   }
 
   generateParkingMeterReport(){
@@ -114,10 +143,15 @@ export class CashRegisterClosingComponent implements OnInit{
         hora_corte: product.hora_corte,
         alias: product.parquimetro.alias,
         corte: product.corte,
-        total: product.total
+        total: product.total,
+        totalTickets: product.totalTickets
       }
     })
 
+    console.log(JSON.stringify(values))
+
+
+    this.visibleReportModal = false;
     let today = new Date();
     let day = today.getDate().toString().padStart(2, '0');
     let month = (today.getMonth() + 1).toString().padStart(2, '0');
@@ -137,7 +171,7 @@ export class CashRegisterClosingComponent implements OnInit{
       this.visibleReportModal = false;
       return;
     }
-  
+
     const observables = this.products.map((product) => {
       return this.salesService.getImportesByCorte(product.id).pipe(
         map((importes) => ({
@@ -145,27 +179,27 @@ export class CashRegisterClosingComponent implements OnInit{
           fecha_corte: `${product.fecha_corte} ${product.hora_corte}`,
           inicio: product.fecha_inicio,
           fin: product.fecha_fin,
-          importes: importes, 
+          importes: importes,
           total: product.total,
         })),
         catchError((error) => {
           this.addWarning('error', `Error al obtener los importes para el corte ${product.id}`, 'Error');
-          return of({ 
+          return of({
             alias: product.parquimetro.alias,
             fecha_corte: product.fecha_corte,
             inicio: product.fecha_inicio,
             fin: product.fecha_fin,
-            importes: [], 
+            importes: [],
             total: product.total,
           });
         })
       );
     });
-  
+
     forkJoin(observables).subscribe({
       next: (values: DetailCashCut[]) => {
 
-        
+
         let formatValues = values.map((value)=>{
           return {
             alias: value.alias,
@@ -183,7 +217,7 @@ export class CashRegisterClosingComponent implements OnInit{
           }
         })
 
-        
+
         const total = formatValues.reduce((acc, value) => acc + value.total, 0);
 
         let today = new Date();
@@ -285,12 +319,12 @@ export class CashRegisterClosingComponent implements OnInit{
   }
 
   addWarning(severity: string,message: string, resumen: string){
-		this.messageService.add({ severity: severity, summary: resumen, 
+		this.messageService.add({ severity: severity, summary: resumen,
 		detail: message });
 	}
 
   registerCashClosing(){
-      
+
       if(!this.closingForm.valid){
         this.addWarning('warn','Favor de llenar todos los campos','Campos vacios');
         return;
@@ -401,11 +435,11 @@ export class CashRegisterClosingComponent implements OnInit{
       if (!date) {
         return null;
       }
-  
+
       if (typeof date === 'string') {
         date = new Date(date);
       }
-  
+
       return date.toISOString();
     }
 
@@ -419,63 +453,63 @@ export class CashRegisterClosingComponent implements OnInit{
     filterProducts(avent:any): void {
       console.log('aqui')
       const [startDate, endDate] = this.rangeDates.map(this.parseDate);
-  
+
       console.log(this.rangeDates)
-  
+
       const filteredProducts = this.originalProducts.filter(product => {
         const productDate = this.parseDate(product.fecha_corte);
         return productDate >= startDate && productDate <= endDate;
       });
 
       console.log(filteredProducts)
-  
-      this.products = filteredProducts; 
+
+      this.products = filteredProducts;
     }
-  
+
     clearProducts(){
       this.getCortes(this.month, this.year);
     }
-  
+
     async todayProducts(){
-  
+
       this.getCortes(this.month, this.year);
-  
+
       setTimeout(
         () => {
           this.filtertoday();
         },
         1000
       );
-  
+
     }
     changeMonth(event:any){
-  
+
       console.log(event)
-  
+
       let month = event.month;
       let year = event.year;
-  
+
       this.getCortes(month, year);
     }
-  
+
     filtertoday(){
       let today = this.rangeDates
       today[1] = this.rangeDates[0];
-  
+
       const [startDate, endDate] = today.map(this.parseDate);
-      
+
       const filteredProducts = this.originalProducts.filter(product => {
         const productDate = this.parseDate(product.fecha_corte);
         return productDate >= startDate && productDate <= endDate;
       });
-  
-      this.products = filteredProducts; 
+
+      this.products = filteredProducts;
     }
-  
+
     parseDate(dateString: string): Date {
       const [day, month, year] = dateString.split('/').map(Number);
       console.log(new Date(year, month - 1, day))
       return new Date(year, month - 1, day);
-    }	
+    }
 
 }

@@ -1,7 +1,7 @@
 <div class="grid">
 	<div class="col-12">
 
-		<div class="card px-6 py-6"> 
+		<div class="card px-6 py-6">
 
 
 			<ul class="list-none p-0 m-0 flex align-items-center font-medium mb-3">
@@ -38,9 +38,9 @@
 					<span class="block ml-3 mt-2 md:mt-0 p-input-icon-left">
 						<i class="pi pi-calendar"></i>
 						<p-calendar clear
-						placeholder="Fecha" 
-						[(ngModel)]="rangeDates" 
-						selectionMode="range" 
+						placeholder="Fecha"
+						[(ngModel)]="rangeDates"
+						selectionMode="range"
 						dataType="string"
 						dateFormat="dd/mm/yy"
 						[showButtonBar]="true"
@@ -49,12 +49,13 @@
 						(onClearClick)="clearProducts()"
 						(onTodayClick)="todayProducts()"/>
 					</span>
-						
+
 				</ng-template>
 
 				<ng-template pTemplate="right">
-					<button pButton pRipple label="Generar reporte" icon="pi pi-file" class="p-button-info mr-2" (click)="visibleReportModal = true"></button>
-					<button pButton pRipple label="Registrar corte" icon="pi pi-plus" class="p-button-success mr-2" (click)="visibleRegisterModal = true"></button>
+					<button pButton pRipple icon="pi pi-file-excel" class="p-button-info mr-2" (click)="generateCsv()" aria-label="Generar reporte"></button>
+					<button pButton pRipple label="Generar reporte" icon="pi pi-file" class="p-button-info mr-2" (click)="generateParkingMeterReport()" aria-label="Generar reporte"></button>
+					<button pButton pRipple label="Registrar corte" icon="pi pi-plus" class="p-button-success mr-2" (click)="visibleRegisterModal = true" aria-label="Registrar corte"></button>
 			</ng-template>
 		</p-toolbar>
 
@@ -62,8 +63,8 @@
 				<p>Total: {{totalAmount | currency}}</p>
 			</div>
 
-            <p-table #dtCorte [value]="products" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['parquimetro.alias','corte','total']" 
-		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" 
+            <p-table #dtCorte [value]="products" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['parquimetro.alias','corte','total']"
+		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true"
         currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" selectionMode="multiple" [rowHover]="true" dataKey="id">
 
 		<ng-template pTemplate="header">
@@ -78,7 +79,7 @@
 		</ng-template>
 
 		<ng-template pTemplate="body" let-product>
-			<tr>	
+			<tr>
 				<td style="width:10%; min-width:10rem; ">
 				{{product.fecha_corte }}
 				</td>
@@ -196,7 +197,7 @@
 						</span>
 					</div>
 				</div>
-		
+
 				<div class="flex align-items-center justify-content-center mt-3">
 						<div class="">
 							<p-button (click)="registerAmount()" label="Agregar" [raised]="false" severity="success" icon="pi pi-plus" iconPos="left"></p-button>
@@ -207,8 +208,8 @@
 
     </form>
 
-	<p-table [value]="amounts" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['nombre','email', 'rfc', 'alias']" 
-		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" 
+	<p-table [value]="amounts" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['nombre','email', 'rfc', 'alias']"
+		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true"
         currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" selectionMode="multiple" [rowHover]="true" dataKey="id">
 
 		<ng-template pTemplate="header">
@@ -221,7 +222,7 @@
 		</ng-template>
 
 		<ng-template pTemplate="body" let-product>
-			<tr>	
+			<tr>
 				<!-- <td style="width:10%; min-width:10rem; ">
 				{{product.fecha * 1000 | date:'dd/MM/yyyy' }}
 				</td> -->
@@ -253,8 +254,8 @@
 
 <p-dialog [header]="cashCutDetailHeader" [(visible)]="visibleAmountDetail" [modal]="true" [style]="{ width: '35rem' }" [draggable]="false" [resizable]="true"
 closable="false">
-	<p-table [value]="amountDetail" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['nombre','email', 'rfc', 'alias']" 
-		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" 
+	<p-table [value]="amountDetail" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['nombre','email', 'rfc', 'alias']"
+		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true"
         currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" selectionMode="multiple" [rowHover]="true" dataKey="id">
 
 		<ng-template pTemplate="header">
@@ -267,7 +268,7 @@ closable="false">
 		</ng-template>
 
 		<ng-template pTemplate="body" let-product>
-			<tr>	
+			<tr>
 				<!-- <td style="width:10%; min-width:10rem; ">
 				{{product.fecha * 1000 | date:'dd/MM/yyyy' }}
 				</td> -->

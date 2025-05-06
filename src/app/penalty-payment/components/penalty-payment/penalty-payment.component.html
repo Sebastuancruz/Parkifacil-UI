@@ -57,6 +57,7 @@
 							@if (rol === 'AGENTE_CORTES') {
 								<button pButton pRipple label="Generar reporte" icon="pi pi-file" class="p-button-info mr-2" (click)="generateReport()"></button>
 							} @else{
+								<button pButton pRipple label="Pago de multas" icon="pi pi-file" class="p-button-info mr-2" (click)="paymentReportModal = true"></button>
 								<button pButton pRipple label="Generar reporte" icon="pi pi-file" class="p-button-info mr-2" (click)="visibleReportModal = true"></button>
 							}
 							<!-- <button pButton pRipple icon="pi pi-file-pdf" class="p-button-success mr-2" (click)="visibleReportModal = true"></button> -->
@@ -206,26 +207,26 @@
 
 
 			<div class="p-fluid grid">
-				<div class="field col-12">
+				<div class="field col-9">
 				  <label htmlFor="amount">Ubicación</label>
 				  <span class="p-input-icon-left">
 						<i class="pi pi-info-circle"></i>
 						<input type="text" [(ngModel)]="ubication" pInputText disabled/>
 				  </span>
-			</div>
+				</div>
+
+				<div class="field col-3">
+					<label htmlFor="amount">Monto</label>
+					<span class="p-input-icon-left">
+						  <i class="pi pi-money-bill"></i>
+						  <input type="number" pInputText [(ngModel)]="monto" disabled/>
+					</span>
+			  </div>
 
 		  </div>
 
 
             <div class="p-fluid grid">
-
-                  <div class="field col-3">
-                        <label htmlFor="amount">Monto</label>
-                        <span class="p-input-icon-left">
-                              <i class="pi pi-money-bill"></i>
-                              <input type="number" pInputText [(ngModel)]="monto" disabled/>
-                        </span>
-                  </div>
 
                   <div class="field col-4">
                         <label htmlFor="amount">Agente</label>
@@ -241,7 +242,21 @@
 						  <i class="pi pi-info-circle"></i>
 						  <input type="text" maxlength="20" [(ngModel)]="folio" pInputText [disabled]="pagada"/>
 					</span>
-			  </div>
+			  	</div>
+
+				  <div class="field col-3">
+					<label htmlFor="paymentDate">Fecha de pago</label>
+					<span class="p-input-icon-left">
+						<p-calendar 
+						[(ngModel)]="paymentDate" 
+						[iconDisplay]="'input'" 
+						[showIcon]="true" 
+						dateFormat="dd/mm/yy"
+						appendTo="body"
+						[disabled]="pagada"
+						inputId="icondisplay" />
+					</span>
+			  	</div>
 
             </div>
 
@@ -302,11 +317,22 @@
     [fullScreen]="true"
     [showItemNavigators]="true"
     [showThumbnails]="false">
-        <ng-template pTemplate="item" let-item>
-            <img class="w-6"
-				[src]="'data:image/png;base64,'+item.image"
-                style="width: 100%; display: block;" />
-        </ng-template>
+	<ng-template pTemplate="item" let-item>
+        <div class="flex flex-column align-items-center">
+            <img [src]="'data:image/png;base64,'+item.image" 
+                 [ngClass]="{'zoom-in': zoomLevel > 1}"
+                 [style.transform]="'scale(' + zoomLevel + ')'"
+                 style="max-width: 100%; transition: transform 0.3s;" 
+                 />
+            <div class="flex mt-2 gap-2">
+                <button pButton icon="pi pi-search-minus" (click)="decreaseZoom()" 
+                        [disabled]="zoomLevel <= 1"></button>
+                <button pButton icon="pi pi-search-plus" (click)="increaseZoom()" 
+                        [disabled]="zoomLevel >= 3"></button>
+                <button pButton icon="pi pi-refresh" (click)="resetZoom()"></button>
+            </div>
+        </div>
+    </ng-template>
 </p-galleria>
 
 <p-dialog header="Reporte de multas" [modal]="true" [(visible)]="visibleReportModal" (onHide)="closeReportModal()" [style]="{ width: '30vw' }" [draggable]="false" [resizable]="false">
@@ -322,6 +348,25 @@
 		<div class="flex pt-5"> 
 			<button pButton pRipple label="Cancelar" class="p-button-danger mr-2" (click)="closeReportModal()"></button>
 			<button pButton pRipple label="Generar reporte" class="p-button-success mr-2" (click)="generateReport()" ></button>
+			<button pButton pRipple label="Generar CSV" class="p-button-success mr-2" (click)="generateCSV()"></button>
+		</div>
+	</div>
+</p-dialog>
+
+<p-dialog header="Reporte de pago de multas" [modal]="true" [(visible)]="paymentReportModal" (onHide)="closePaymentReportModal()" [style]="{ width: '30vw' }" [draggable]="false" [resizable]="false">
+	<div class="flex flex-column items-center justify-content-center">
+		<div class="pt-3">
+				<label for="icondisplay" class="font-bold block mb-2"> Seleccionar fecha </label>
+				<p-calendar 
+					[(ngModel)]="reportDate" 
+					[iconDisplay]="'input'" 
+					[showIcon]="true"
+					dateFormat="dd/mm/yy" 
+					appendTo="body"
+					inputId="icondisplay" />
+		</div>
+		<div class="flex pt-5"> 
+			<button pButton pRipple label="Generar reporte" class="p-button-success mr-2" (click)="generatePaymentReport()" ></button>
 		</div>
 	</div>
 </p-dialog>
