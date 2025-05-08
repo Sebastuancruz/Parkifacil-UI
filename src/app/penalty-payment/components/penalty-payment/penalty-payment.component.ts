@@ -16,6 +16,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import generatePDF from '../../../pdfReport/penalty-report';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { CsvService } from 'src/app/ticket-sales/service/csv.service';
+import { NodeWithI18n } from '@angular/compiler';
 
 @Component({
   selector: 'app-penalty-payment',
@@ -87,7 +88,7 @@ export class PenaltyPaymentComponent implements OnInit{
 
   subsidizeModal: boolean = false;
 
-  paymentDate: Date | undefined;
+  paymentDate: Date;
 
   rol: string
 
@@ -95,6 +96,8 @@ export class PenaltyPaymentComponent implements OnInit{
 
   paymentReportModal: boolean = false;
   reportDate: Date | undefined;
+
+  showConfirmationDialog: boolean = false;
 
   responsiveOptions: any[] = [
     {
@@ -113,14 +116,16 @@ export class PenaltyPaymentComponent implements OnInit{
 
   constructor(private messageService: MessageService,
     private confirmationService: ConfirmationService,
-  ){}
+  ){
+    this.paymentDate = new Date();
+  }
   
   ngOnInit(){
 
     this.rol = sessionStorage.getItem('rol');
 
     const now = new Date();
-		const month = now.getMonth() + 1; // getMonth() returns month index starting from 0
+		const month = now.getMonth() + 1;
 		const year = now.getFullYear();
     this.getAgentes();
 
@@ -209,7 +214,6 @@ export class PenaltyPaymentComponent implements OnInit{
   let today = new Date();
   let date = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
 
-
   if (productos.length === 0) {
     this.closePaymentReportModal();
     this.addWarning("error", "No se encontraron multas pagadas en esta fecha","Error")
@@ -217,6 +221,7 @@ export class PenaltyPaymentComponent implements OnInit{
   }
 
   generatePDF(productos, formattedTotal, productos.length ,date, true);
+  this.closePaymentReportModal();
   }
 
   generateReport(): void {
@@ -352,7 +357,10 @@ export class PenaltyPaymentComponent implements OnInit{
     this.visibleModal = true;
     this.pagada = product.pagada;
     this.folio = product.folio_municipio;
-    this.paymentDate = product.fechaPago ? new Date(product.fechaPago) : undefined;
+    // this.paymentDate = product.fechaPago ? new Date(product.fechaPago) : new Date();
+    if(product.fechaPago){
+      this.paymentDate = new Date(product.fechaPago);
+    }
   }
 
   hideDialog(): void{
@@ -402,6 +410,8 @@ export class PenaltyPaymentComponent implements OnInit{
       this.addWarning("error", "Favor de ingresar una fecha de pago","Error")
       return;
     }
+
+    this.showConfirmationDialog = false; 
 
     this.paymentService.pagarMulta(this.idMulta, folioPago, fechaPago).subscribe({
       next: async (data) =>{

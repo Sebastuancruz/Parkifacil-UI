@@ -263,7 +263,7 @@
             <div class="p-fluid grid">
                   <!-- <div class="field col-9"></div> -->
                   <div class="field col-3">
-                        <p-button (click)="pagarMulta()" label="Pagar" [raised]="false" severity="success" 
+                        <p-button id="paymentButton" (click)="showConfirmationDialog = true" label="Pagar" [raised]="false" severity="success" 
 				 iconPos="left" [disabled]="pagada"></p-button>
                   </div>
 				  <div class="field col-3">
@@ -272,6 +272,31 @@
 			  </div>
             </div>
       </p-dialog>
+
+	  <p-dialog [(visible)]="showConfirmationDialog" [modal]="true" [closable]="false" header="Confirmación de Pago">
+		<p>¿La fecha y el folio de pago son correctos?</p>
+		
+		@if (paymentDate) {
+			<p><strong>Fecha:</strong> {{ paymentDate | date: 'dd/MM/yyyy' }}</p>
+		}
+
+		@if (!paymentDate) {
+			<p><strong>Fecha:</strong> Sin fecha</p>
+		}
+		
+		@if (folio) {
+			<p><strong>Folio:</strong> {{ folio }}</p>
+		}
+
+		@if (!folio) {
+			<p><strong>Folio:</strong> Sin folio</p>
+		}
+
+		<div class="p-d-flex p-jc-end">
+		  <button pButton type="button" label="Cerrar" class="p-button-text" (click)="showConfirmationDialog = false"></button>
+		  <button pButton type="button" label="Aceptar" (click)="pagarMulta()"></button>
+		</div>
+	  </p-dialog>
 
 	<!-- <p-confirmDialog header="Confirmar" [visible]="subsidizeModal" icon="pi pi-exclamation-triangle" message="¿Estas seguro de subsidiar la multa?" 
 			acceptLabel="Aceptar" rejectLabel="Cancelar" [accept]="subsidizeMulta()" [reject]="subsidizeModal = false"></p-confirmDialog> -->
