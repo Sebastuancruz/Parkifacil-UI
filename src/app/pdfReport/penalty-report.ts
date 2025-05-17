@@ -17,6 +17,7 @@ const generatePDF = (
       { text: "No.", style: "tableHeader" },
       { text: paymentReport?"Fecha de pago":"Fecha", style: "tableHeader" },
       ...(paymentReport ? [] : [{ text: "Hora", style: "tableHeader" }]),
+      ...(paymentReport ? [{ text: "Fecha de multa", style: "tableHeader" }] : []),
       { text: "Folio multa", style: "tableHeader" },
       { text: "Vehículo", style: "tableHeader" },
       { text: "Tipo multa", style: "tableHeader" },
@@ -28,6 +29,7 @@ const generatePDF = (
       { text: products.indexOf(product) + 1, style: "tableBody" },
       { text: paymentReport?new Date(product.fechaPago).toLocaleDateString("es-CL"): product.fechaCandado, style: "tableBody" },
       ...(paymentReport ? [] : [{ text: product.horaCandado, style: "tableBody" }]),
+      ...(paymentReport ? [{text: product.fechaCandado, style: "tableBody" }] : []),
       { text: product.folio_multa, style: "tableBody" },
       { text: `${product.marca} ${product.color}`, style: "tableBody" },
       { text: product.multa, style: "tableBody" },
@@ -83,7 +85,7 @@ const generatePDF = (
         table: {
           headerRows: 1,
           widths: paymentReport
-            ? [15, 50, 50, 50, 50, 50, 100, 50]
+            ? [15, 45, 45, 45 ,50, 50, 50, 60, 50]
             : [15, 50, 50, 50, 50, 50, 50, 50, 50], 
           body: tableBody,
         },

@@ -17,6 +17,8 @@ import generatePDF from '../../../pdfReport/penalty-report';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { CsvService } from 'src/app/ticket-sales/service/csv.service';
 import { NodeWithI18n } from '@angular/compiler';
+import { firstValueFrom } from 'rxjs';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-penalty-payment',
@@ -99,6 +101,8 @@ export class PenaltyPaymentComponent implements OnInit{
 
   showConfirmationDialog: boolean = false;
 
+  reportPaymentDates: Date[] = [];
+
   responsiveOptions: any[] = [
     {
         breakpoint: '1024px',
@@ -179,49 +183,48 @@ export class PenaltyPaymentComponent implements OnInit{
     this.reportDate = undefined;
   }
 
-  generatePaymentReport(): void {
-    
-    if(!this.reportDate){
-      this.addWarning("error", "Favor de ingresar una fecha","Error")
+  async generatePaymentReport(){
+
+    if(!this.reportPaymentDates[0] || !this.reportPaymentDates[1]){
+      this.addWarning("error", "Favor de ingresar un rango de fechas","Error")
       return;
     }
 
-    const productosFiltrados = this.originalProducts.filter((product) => {
-    if (!product.fechaPago) {
-      return false;
-    }
-    
-    const fechaPago = new Date(product.fechaPago);
-    
-    const fechaPagoSinHora = new Date(
-      fechaPago.getFullYear(),
-      fechaPago.getMonth(),
-      fechaPago.getDate()
-    );
-    
-    const fechaReporteSinHora = new Date(
-      this.reportDate.getFullYear(),
-      this.reportDate.getMonth(),
-      this.reportDate.getDate()
-    );
-    
-    return fechaPagoSinHora.getTime() === fechaReporteSinHora.getTime();
-  });
+    const data = await this.getPayedFines();
+    let today = new Date();
 
-  const productos = productosFiltrados.filter(product => product !== undefined);
-  let total = productos.reduce((acc, product) => acc + product.monto, 0);
+  let total = data.reduce((acc, product) => acc + product.monto, 0);
   let formattedTotal = this.formatCurrency(total);
-  let today = new Date();
   let date = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
 
-  if (productos.length === 0) {
+  data.map(product => {
+    let fecha = product.fechaCandado
+    fecha = fecha.split('/').join('-');
+
+    product.fechaCandado = fecha;
+    return product
+  })
+  
+  if (data.length === 0) {
     this.closePaymentReportModal();
     this.addWarning("error", "No se encontraron multas pagadas en esta fecha","Error")
     return;
   }
 
-  generatePDF(productos, formattedTotal, productos.length ,date, true);
+ 
+
+  generatePDF(data, formattedTotal, data.length ,date, true);
   this.closePaymentReportModal();
+  }
+
+  async getPayedFines(){
+    const datePipe = new DatePipe('en-US');
+    const startDate = datePipe.transform(this.reportPaymentDates[0], 'dd/MM/yyyy');
+    const endDate = datePipe.transform(this.reportPaymentDates[1], 'dd/MM/yyyy');
+
+    return await firstValueFrom(
+    this.paymentService.getMultasPagadasPorRango(startDate, endDate)
+  );
   }
 
   generateReport(): void {

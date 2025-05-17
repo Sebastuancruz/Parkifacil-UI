@@ -383,9 +383,10 @@
 		<div class="pt-3">
 				<label for="icondisplay" class="font-bold block mb-2"> Seleccionar fecha </label>
 				<p-calendar 
-					[(ngModel)]="reportDate" 
+					[(ngModel)]="reportPaymentDates" 
 					[iconDisplay]="'input'" 
 					[showIcon]="true"
+					selectionMode="range"
 					dateFormat="dd/mm/yy" 
 					appendTo="body"
 					inputId="icondisplay" />

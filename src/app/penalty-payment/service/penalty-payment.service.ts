@@ -52,4 +52,10 @@ export class PaymentService {
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<any>(environment.API_URL + API_URLS.GET_LISTADO_AGENTES_MULTAS, this.httpOptions);
       }
+
+      getMultasPagadasPorRango(fechaInicio: string, fechaFin: string){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_MULTAS_PAGADAS_RANGO +
+                  `?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`, this.httpOptions);
+      }
 }
