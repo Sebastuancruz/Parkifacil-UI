@@ -29,7 +29,7 @@
 
 					<span class="block mt-2 md:mt-0 p-input-icon-left">
 						<i class="pi pi-search"></i>
-						<input pInputText type="text" (input)="dtMultas.filterGlobal($event.target.value, 'contains')" placeholder="Vehiculo, tipo multa"  class="w-full sm:w-auto"/>
+						<input pInputText type="text" (input)="dtMultas.filterGlobal($event.target.value, 'contains')" placeholder="Vehiculo, folio"  class="w-full sm:w-auto"/>
 					</span>
 
 					<span class="block ml-3 mt-2 md:mt-0 p-input-icon-left">
@@ -70,7 +70,7 @@
 		</p-toolbar>
 
 
-		<p-table #dtMultas [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['placa','tipo','marca','modelo','multa']" 
+		<p-table #dtMultas [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['placa','tipo','marca','modelo','multa', 'folio_multa']" 
 		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" 
 		[(selection)]="selectedProducts" selectionMode="multiple" [rowHover]="true" dataKey="id" (onFilter)="onTableFilter($event)">
 
