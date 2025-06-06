@@ -262,7 +262,7 @@ export class CashRegisterClosingComponent implements OnInit{
             element.fecha_inicio = this.formatDate(new Date(element.fecha_inicio * 1000));
             element.fecha_fin = this.formatDate(new Date(element.fecha_fin * 1000));
             return element;
-            }).sort((a, b) => b.id - a.id);
+            });
 
           this.originalProducts = mapProdcts;
           this.products = mapProdcts;
