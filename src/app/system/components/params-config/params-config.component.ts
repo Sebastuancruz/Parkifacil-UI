@@ -14,6 +14,7 @@ interface Parametros{
   valorHacendario: number;
   costoMaximoMulta: number;
   utilidad_maxima: number;
+  comision_cobro_multa: number;
 }
 
 @Component({
@@ -43,6 +44,7 @@ export class ParamsConfigComponent implements OnInit{
   valorHacendario: number;
   costoMaximoMulta: number;
   utilidad_maxima: number;
+  comision_cobro_multa: number;
 
   userName: string;
 
@@ -63,7 +65,8 @@ export class ParamsConfigComponent implements OnInit{
 		return this.parametrosForm = this.formBuilder.group({
       costoMaximoMulta:[0,],
       valorHacendario:[0,],
-      utilidad_maxima:[0,]
+      utilidad_maxima:[0,],
+      comision_cobro_multa:[0,],
 		});
 	}
 
@@ -74,7 +77,7 @@ export class ParamsConfigComponent implements OnInit{
         this.valorHacendario = data.valorHacendario
         this.costoMaximoMulta = data.costoMaximoMulta
         this.utilidad_maxima = data.utilidad_maxima;
-
+        this.comision_cobro_multa = data.comision_cobro_multa;
         this.currentsValues = data;
 
       }, error: (error) =>{
@@ -93,6 +96,7 @@ export class ParamsConfigComponent implements OnInit{
     this.parametrosForm.controls['valorHacendario'].setValue(this.valorHacendario)
     this.parametrosForm.controls['costoMaximoMulta'].setValue(this.costoMaximoMulta)
     this.parametrosForm.controls['utilidad_maxima'].setValue(this.utilidad_maxima)
+    this.parametrosForm.controls['comision_cobro_multa'].setValue(this.comision_cobro_multa)
 
     let saveValue = this.parametrosForm.value;
     let modifiedFields = this.getModifiedFields(this.currentsValues, saveValue);

@@ -92,6 +92,24 @@
                         </span>
                     </div>
 
+                    <div class="field col-6">
+                        <label htmlFor="amount"
+                            >Comisión por cobro de multa para el vendedor</label
+                        >
+                        <span class="col-4" class="p-input-icon-left">
+                            <p-inputNumber
+                            mode="currency"
+                                currency="USD"
+                                locale="en-US"
+                                [min]="0" [max]="100"
+                                [ngModelOptions]="{ standalone: true }"
+                                [(ngModel)]="comision_cobro_multa"
+                                type="number"
+                                placeholder="Ingresar comisión"
+                            />
+                        </span>
+                    </div>
+
                 </div>
 
                 <div class="p-fluid grid">
