@@ -93,7 +93,8 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
 
   selectAmount(value: any){
     let cantidad = value.amount;
-    let total = this.getSaldoAplicado(cantidad,this.porcentajeGanacia)
+    let total =  cantidad;
+    // this.getSaldoAplicado(cantidad,this.porcentajeGanacia)
 
     this.saldoAplicado = total;
   }

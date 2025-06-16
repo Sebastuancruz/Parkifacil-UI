@@ -61,6 +61,7 @@ export class PenaltyPaymentComponent implements OnInit{
   agente: string | undefined
   documento:string | undefined
   ubication: string | undefined
+  motivo: string | undefined
 
   monto: number | undefined
   idMulta: number | undefined
@@ -360,6 +361,7 @@ export class PenaltyPaymentComponent implements OnInit{
     this.visibleModal = true;
     this.pagada = product.pagada;
     this.folio = product.folio_municipio;
+    this.motivo = product.motivo;
     // this.paymentDate = product.fechaPago ? new Date(product.fechaPago) : new Date();
     if(product.fechaPago){
       this.paymentDate = new Date(product.fechaPago);
@@ -378,6 +380,7 @@ export class PenaltyPaymentComponent implements OnInit{
     this.folio = undefined
     this.ubication = undefined
     this.paymentDate = undefined;
+    this.motivo = undefined;
   }
 
   async getMultas(month:number,year:number){

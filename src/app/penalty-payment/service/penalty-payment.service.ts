@@ -29,7 +29,7 @@ export class PaymentService {
 
       pagarMulta(id: number, folio:string = "NA", paymentDate: Date = new Date()){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.put<any>(environment.API_URL+API_URLS.PUT_PAGAR_MULTA+id+"/"+folio+"/"+paymentDate,{},this.httpOptions);
+            return this.http.put<any>(environment.API_URL+API_URLS.PUT_PAGAR_MULTA+id+"/"+folio+"/"+paymentDate+"/"+"MUNICIPIO",{},this.httpOptions);
       }
 
 

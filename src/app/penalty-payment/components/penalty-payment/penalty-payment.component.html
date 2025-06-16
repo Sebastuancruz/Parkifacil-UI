@@ -82,6 +82,7 @@
 					<th>Folio</th>
 					<th>Vehiculo</th>
 					<th>Tipo multa</th>
+					<th>Pagada en</th>
 					@if (rol !== 'AGENTE_CORTES') {
 						<th>
 							<div class="flex justify-content-center align-items-center gap-1">
@@ -119,6 +120,17 @@
 				<td style="width:10%; min-width:10rem;">
 						<span class="p-column-title">tipo</span>
 						{{product.multa}}
+				</td>
+				<td style="width:7%; min-width:7rem;">
+					
+					@if (product.pagada && !product.lugar_pago) {
+						MUNICIPIO
+					}
+
+					@else {
+						{{product.lugar_pago}}
+					}
+
 				</td>
                         @if (rol !== 'AGENTE_CORTES') {
 							<td style="width:10%; min-width:10rem;">
@@ -205,6 +217,15 @@
 			  </div>
 			}
 
+			<div class="p-fluid grid">
+				<div class="field col-12">
+				  <label htmlFor="amount">Motivo</label>
+				  <span class="p-input-icon-left">
+						<i class="pi pi-info-circle"></i>
+						<input type="text" [(ngModel)]="motivo" pInputText disabled/>
+				  </span>
+				</div>
+		  </div>
 
 			<div class="p-fluid grid">
 				<div class="field col-9">
