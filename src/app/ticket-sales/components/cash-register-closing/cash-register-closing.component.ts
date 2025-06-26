@@ -160,7 +160,7 @@ export class CashRegisterClosingComponent implements OnInit{
 
     const total = this.products.reduce((acc, value) => acc + value.total, 0);
 
-    generatePDF(values, this.formatCurrency(total), this.products.length, date);
+    generatePDF(values, this.formatCurrency(total), this.products.length, date, `reporte-corte-parquimetros-${date}.pdf`);
     this.visibleReportModal = false;
 
   }

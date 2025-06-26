@@ -19,6 +19,7 @@ const generatePDF = (
     total: string,
     totalCortes: number,
     date: string,
+    reportName: string = "reporte_parquimetros.pdf"
   ) => {
 
     const tableBody = [
@@ -144,7 +145,7 @@ const generatePDF = (
       },
     };
 
-    pdfMake.createPdf(docDefinition).open();
+    pdfMake.createPdf(docDefinition).download(reportName);
   };
 
 export default generatePDF;

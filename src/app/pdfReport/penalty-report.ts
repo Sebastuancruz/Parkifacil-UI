@@ -10,6 +10,7 @@ const generatePDF = (
   totalMultas: number,
   date: string,
   paymentReport: boolean = false,
+  fileName: string
 ) => {
 
   const tableBody = [
@@ -142,7 +143,7 @@ const generatePDF = (
       },
   };
 
-  pdfMake.createPdf(docDefinition).open();
+  pdfMake.createPdf(docDefinition).download(fileName);
 };
 
 export default generatePDF;

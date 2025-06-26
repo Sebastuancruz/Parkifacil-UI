@@ -19,6 +19,7 @@ import { CsvService } from 'src/app/ticket-sales/service/csv.service';
 import { NodeWithI18n } from '@angular/compiler';
 import { firstValueFrom } from 'rxjs';
 import { DatePipe } from '@angular/common';
+import { dA } from '@fullcalendar/core/internal-common';
 
 @Component({
   selector: 'app-penalty-payment',
@@ -214,7 +215,7 @@ export class PenaltyPaymentComponent implements OnInit{
 
  
 
-  generatePDF(data, formattedTotal, data.length ,date, true);
+  generatePDF(data, formattedTotal, data.length ,date, true, `multas-pagadas-${date}.pdf`);
   this.closePaymentReportModal();
   }
 
@@ -256,7 +257,7 @@ export class PenaltyPaymentComponent implements OnInit{
     let total = fixPrintProducts.reduce((acc, product) => acc + product.monto, 0);
     let formattedTotal = this.formatCurrency(total);
 
-    generatePDF(fixPrintProducts, formattedTotal, this.printProducts.length ,date);
+    generatePDF(fixPrintProducts, formattedTotal, this.printProducts.length ,date, false, `multas-${date}.pdf`);
 
     this.visibleReportModal = false
     this.selectedAgente = undefined;
