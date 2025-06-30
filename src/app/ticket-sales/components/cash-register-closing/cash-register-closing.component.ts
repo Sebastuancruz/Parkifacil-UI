@@ -512,4 +512,12 @@ export class CashRegisterClosingComponent implements OnInit{
       return new Date(year, month - 1, day);
     }
 
+    focusNext(event: KeyboardEvent, nextTabIndex: number): void {
+      event.preventDefault(); 
+      const nextElement = document.querySelector(`[tabindex="${nextTabIndex}"]`) as HTMLElement;
+      if (nextElement) {
+        nextElement.focus(); 
+      }
+    }
+
 }

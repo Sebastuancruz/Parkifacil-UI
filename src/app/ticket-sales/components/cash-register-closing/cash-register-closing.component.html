@@ -128,7 +128,11 @@
             <div class="field col-12">
                 <label for="ubicacion">No. de corte</label>
                 <span class="p-input-icon-left">
-					<p-inputNumber formControlName="corte" placeholder="Ingresa el número de corte" />
+					<p-inputNumber 
+					formControlName="corte" 
+					placeholder="Ingresa el número de corte" 
+					tabindex="1"
+					(keydown.enter)="focusNext($event, 2)"/>
                 </span>
             </div>
     	</div>
@@ -136,8 +140,13 @@
         <div class="p-fluid grid">
                 <div class="field col-12">
                         <label for="alias">Parquimetro</label>
-                        <p-dropdown [options]="parkingMeters" formControlName="parquimetro" optionLabel="alias"
-						placeholder="Selecciona un parquimetro" [showClear]="true" optionValue="id">
+                        <p-dropdown 
+						(keydown.enter)="focusNext($event, 3)"
+						[options]="parkingMeters" 
+						formControlName="parquimetro" optionLabel="alias"
+						placeholder="Selecciona un parquimetro" 
+						tabindex="2"
+						[showClear]="true" optionValue="id">
 						</p-dropdown>
                 </div>
         </div>
@@ -145,7 +154,13 @@
 		<div class="p-fluid grid">
 			<div class="field col-12">
 					<label for="alias">Fecha</label>
-					<p-calendar appendTo="body" formControlName="fecha_inicio" dateFormat="dd/mm/yy" placeholder="Selecciona el primer día del corte"/>
+					<p-calendar
+					 appendTo="body" 
+					 (keydown.enter)="focusNext($event, 4)"
+					 tabindex="3"
+					 formControlName="fecha_inicio" 
+					 dateFormat="dd/mm/yy" 
+					 placeholder="Selecciona el primer día del corte"/>
 			</div>
 		</div>
 
@@ -158,7 +173,9 @@
 
         <div class="p-fluid grid">
                 <div class="field col-12">
-                    <p-button (click)="registerCashClosing()" label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="left"></p-button>
+                    <p-button
+					tabindex="4"
+					(click)="registerCashClosing()" label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="left"></p-button>
                 </div>
         </div>
 
