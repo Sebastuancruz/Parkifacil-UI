@@ -18,6 +18,7 @@ import generatePDF from '../../../pdfReport/parking-meter-report';
 import generateDetailedPDF from '../../../pdfReport/detailed-amounts-report';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { CsvService } from '../../service/csv.service';
+import generateSummaryIncomePDF from '../../../pdfReport/parking-meter-income-report';
 
 interface DetailCashCut{
   alias: string;
@@ -26,6 +27,13 @@ interface DetailCashCut{
   fin: string;
   importes: Importe[];
   total: number;
+}
+
+interface IncomeReport{
+  fecha: string;
+  totalCortes: number;
+  totalTickets: number;
+  totalImportes: number;
 }
 
 @Component({
@@ -148,9 +156,6 @@ export class CashRegisterClosingComponent implements OnInit{
       }
     })
 
-    console.log(JSON.stringify(values))
-
-
     this.visibleReportModal = false;
     let today = new Date();
     let day = today.getDate().toString().padStart(2, '0');
@@ -162,6 +167,50 @@ export class CashRegisterClosingComponent implements OnInit{
 
     generatePDF(values, this.formatCurrency(total), this.products.length, date, `reporte-corte-parquimetros-${date}.pdf`);
     this.visibleReportModal = false;
+  }
+
+  generateIncomeReport(){
+    if(this.products.length == 0){
+      this.addWarning('warn','No hay cortes para generar el reporte','Sin cortes');
+      this.visibleReportModal = false;
+      return;
+    }
+
+    const grouped = this.products.reduce((acc, product) => {
+
+      if(!acc[product.fecha_corte]){
+        acc[product.fecha_corte] = []
+      }
+
+      acc[product.fecha_corte].push(product);
+
+      return acc;
+    }, {} as Record<string, Corte[]>);
+
+    console.log(grouped);
+
+    const report: IncomeReport[] = Object.entries(grouped).map(([fecha, cortes]) => {
+      const totalCortes = cortes.length;
+      const totalTickets = cortes.reduce((sum, corte) => sum + corte.totalTickets, 0);
+      const totalImportes = cortes.reduce((sum, corte) => sum + corte.total, 0);
+
+      return {
+        fecha,
+        totalCortes,
+        totalTickets,
+        totalImportes
+      };
+    });
+
+    let today = new Date();
+    let day = today.getDate().toString().padStart(2, '0');
+    let month = (today.getMonth() + 1).toString().padStart(2, '0');
+    let year = today.getFullYear();
+    let date = `${day}-${month}-${year}`;
+
+    const total = this.products.reduce((acc, value) => acc + value.total, 0);
+
+    generateSummaryIncomePDF(report, date, this.formatCurrency(total), `reporte-concentrado-ingresos-parquimetros-${date}.pdf`);
 
   }
 
