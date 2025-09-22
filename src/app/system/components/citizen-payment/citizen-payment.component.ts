@@ -29,6 +29,7 @@ valorHacendario: number
 saldoMaximo: number
 utilidad_maxima: number
 maximoSistema: number
+adelantoSaldo: number 
 }
 
 @Component({
@@ -69,6 +70,7 @@ export class CitizenPaymentComponent implements OnInit{
   intervalo: number = 0
   saldoMaximo: number = 0
   maximoSistema: number = 0
+  adelantoSaldo: number = 0
 
   costosForm: FormGroup
 
@@ -122,7 +124,8 @@ export class CitizenPaymentComponent implements OnInit{
       ticketMaximoMoto: ['', ],
       valorHacendario: ['',],
       saldoMaximo: ['',],
-      maximoSistema: ['',] 
+      maximoSistema: ['',],
+      adelantoSaldo: ['',]
     });;
 	}
 
@@ -194,6 +197,7 @@ export class CitizenPaymentComponent implements OnInit{
     this.costosForm.controls['valorHacendario'].setValue(this.valorHacendario)
     this.costosForm.controls['saldoMaximo'].setValue(this.saldoMaximo)
     this.costosForm.controls['maximoSistema'].setValue(this.maximoSistema)
+    this.costosForm.controls['adelantoSaldo'].setValue(this.adelantoSaldo)
 
     saveValue = this.costosForm.value 
 
@@ -264,6 +268,7 @@ export class CitizenPaymentComponent implements OnInit{
         this.currentValues.hora_fin = fin.getHours().toString().padStart(2, '0') + ':' + fin.getMinutes().toString().padStart(2, '0')
         this.currentValues.hora_inicio_sabado = inicioSabado.getHours().toString().padStart(2, '0') + ':' + inicioSabado.getMinutes().toString().padStart(2, '0')
         this.currentValues.hora_fin_sabado = finSabado.getHours().toString().padStart(2, '0') + ':' + finSabado.getMinutes().toString().padStart(2, '0')
+        this.adelantoSaldo = data.adelantoSaldo | 0
         // console.log("currentValues",this.currentValues)
       
 

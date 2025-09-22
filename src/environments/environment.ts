@@ -5,8 +5,8 @@
 export const environment = {
   production: false,
   // API_URL:"https://www.parkifacil.com/api/api/v2/"
-  // API_URL:"http://localhost:8080/"
-  API_URL:"https://cuitlahuac.parkifacil.com/api/api/v2/"
+  API_URL:"http://localhost:8080/"
+  // API_URL:"https://cuitlahuac.parkifacil.com/api/api/v2/"
 
 
 };

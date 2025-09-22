@@ -72,6 +72,14 @@
                                            [ngModelOptions]="{standalone: true}"  [(ngModel)]="saldoMaximo" type="Number" placeholder="Saldo máximo"/>
                                     <!-- </span> -->
                               </div>
+                              <div class="field col-3">
+                                    <label htmlFor="amount">Adelanto de saldo</label>
+                                    <!-- <span class="col-12"> -->
+                                          <i class="pi"></i>
+                                          <p-inputNumber mode="currency" currency="USD" locale="en-US" [min]="0"
+                                           [ngModelOptions]="{standalone: true}"  [(ngModel)]="adelantoSaldo" type="Number" placeholder="Adelanto de saldo"/>
+                                    <!-- </span> -->
+                              </div>
                               <!-- <div class="field col-4">
                                     <label htmlFor="amount">Comisión para el vendedor de tickets</label>
 
