@@ -88,6 +88,17 @@
                               </div> -->
 
                         </div>
+
+                        <div class="p-fluid grid">
+                               <div class="field col-3">
+                                    <label htmlFor="amount">Tiempo mínimo para reintegro de saldo</label>
+                                    <!-- <span class="col-12"> -->
+                                          <i class="pi"></i>
+                                          <p-inputNumber mode="decimal" [useGrouping]="false" [min]="0"
+                                           [ngModelOptions]="{standalone: true}"  [(ngModel)]="tiempoReintegro" type="Number" placeholder="Tiempo de reintegro"/>
+                                    <!-- </span> -->
+                              </div>
+                        </div>
                         
 
                         <p-divider></p-divider>

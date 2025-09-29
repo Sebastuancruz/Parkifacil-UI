@@ -29,7 +29,8 @@ valorHacendario: number
 saldoMaximo: number
 utilidad_maxima: number
 maximoSistema: number
-adelantoSaldo: number 
+adelantoSaldo: number
+tiempoReintegro: number
 }
 
 @Component({
@@ -71,6 +72,7 @@ export class CitizenPaymentComponent implements OnInit{
   saldoMaximo: number = 0
   maximoSistema: number = 0
   adelantoSaldo: number = 0
+  tiempoReintegro: number = 0
 
   costosForm: FormGroup
 
@@ -125,7 +127,8 @@ export class CitizenPaymentComponent implements OnInit{
       valorHacendario: ['',],
       saldoMaximo: ['',],
       maximoSistema: ['',],
-      adelantoSaldo: ['',]
+      adelantoSaldo: ['',],
+      tiempoReintegro: ['',],
     });;
 	}
 
@@ -160,6 +163,11 @@ export class CitizenPaymentComponent implements OnInit{
 
     if(this.saldoMaximo > this.maximoSistema){
       this.addWarning('error',`Para aumentar el saldo máximo permitido contacte al proveedor`,'Advertencia')
+      return
+    }
+
+    if(this.tiempoReintegro < 1 || this.tiempoReintegro > 30){
+      this.addWarning('error',`El tiempo de reintegro debe estar entre 1 y 30 minutos`,'Advertencia')
       return
     }
     
@@ -198,6 +206,7 @@ export class CitizenPaymentComponent implements OnInit{
     this.costosForm.controls['saldoMaximo'].setValue(this.saldoMaximo)
     this.costosForm.controls['maximoSistema'].setValue(this.maximoSistema)
     this.costosForm.controls['adelantoSaldo'].setValue(this.adelantoSaldo)
+    this.costosForm.controls['tiempoReintegro'].setValue(this.tiempoReintegro)
 
     saveValue = this.costosForm.value 
 
@@ -269,6 +278,7 @@ export class CitizenPaymentComponent implements OnInit{
         this.currentValues.hora_inicio_sabado = inicioSabado.getHours().toString().padStart(2, '0') + ':' + inicioSabado.getMinutes().toString().padStart(2, '0')
         this.currentValues.hora_fin_sabado = finSabado.getHours().toString().padStart(2, '0') + ':' + finSabado.getMinutes().toString().padStart(2, '0')
         this.adelantoSaldo = data.adelantoSaldo | 0
+        this.tiempoReintegro = data.tiempoReintegro | 0
         // console.log("currentValues",this.currentValues)
       
 
