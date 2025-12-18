@@ -11,7 +11,7 @@ import { TableModule } from 'primeng/table';
 import { ToastModule } from 'primeng/toast';
 import { ToolbarModule } from 'primeng/toolbar';
 import { SystemService } from '../../service/system.service';
-import { DatePipe } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
@@ -27,7 +27,8 @@ import { TooltipModule } from 'primeng/tooltip';
     FormsModule, 
     ReactiveFormsModule,
     ToastModule,
-    TooltipModule
+    TooltipModule,
+    CommonModule
   ],
   templateUrl: './penalty-reason.component.html',
   providers:[MessageService, DatePipe],
@@ -66,6 +67,7 @@ export class PenaltyReasonComponent implements OnInit{
     this.cols = [
 			{ field: 'motivo', header: 'Motivo' },
 			{ field: 'fecha', header: 'Fecha' },
+      { field: 'monto', header: 'Monto' },
 	  ];
   }
 
@@ -106,6 +108,7 @@ export class PenaltyReasonComponent implements OnInit{
   createForm(): FormGroup{
 		return this.motivoForm = this.formBuilder.group({
 			motivo: ['',Validators.required],
+      monto: ['',Validators.required]
 		});
 	}
 

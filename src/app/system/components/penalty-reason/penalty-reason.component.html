@@ -48,6 +48,7 @@
 			<tr>
 					<th pSortableColumn="code">Motivo <p-sortIcon field="nombre"></p-sortIcon></th>
 					<th pSortableColumn="name">Fecha <p-sortIcon field="correo"></p-sortIcon></th>
+					<th pSortableColumn="name">Monto <p-sortIcon field="correo"></p-sortIcon></th>
                               <th></th>
 			</tr>
 	</ng-template>
@@ -61,6 +62,16 @@
                         <td style="width:10%; min-width:20rem;">
                               <span class="p-column-title">Fecha</span>
                               {{product.fecha}}
+                        </td>
+						<td style="width:10%; min-width:20rem;">
+                              <span class="p-column-title">Monto</span>
+                              @if (product.monto) {
+                                {{product.monto | currency:'USD':true}}
+                              } @else if (product.monto === 0) {
+								N/A
+							  } @else {
+								N/A
+                              }
                         </td>
 				<td>
 						<div class="flex justify-content-end">
@@ -83,11 +94,18 @@
 
 		  <div class="p-fluid grid">
 
-				<div class="field col-12">
+				<div class="field col-10">
 					  <label htmlFor="amount">Motivo</label>
 					  <span class="p-input-icon-left">
 							<i class="pi pi-comment"></i>
 							<input formControlName="motivo" type="text" maxlength="100" pInputText placeholder="Ingresar motivo de multa" />
+					  </span>
+				</div>
+				<div class="field col-2">
+					  <label htmlFor="amount">Monto</label>
+					  <span class="p-input-icon-left">
+							<i class="pi pi-money-bill"></i>
+							<input formControlName="monto" type="number" maxlength="100" pInputText placeholder="monto" />
 					  </span>
 				</div>
 
