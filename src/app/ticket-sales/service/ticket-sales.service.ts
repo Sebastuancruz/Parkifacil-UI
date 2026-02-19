@@ -111,4 +111,9 @@ export class TicketSaleService{
             return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/cerrar/" + id, this.httpOptions);
       }
 
+      putCambiarStatusComision(id: number, status: boolean){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.put<any>(environment.API_URL + `ventas/status-comision/${id}/${status}`, this.httpOptions);
+      }
+
 }

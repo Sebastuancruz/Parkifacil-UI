@@ -49,9 +49,10 @@
 					<!-- <th style="width: 3rem">
 							<p-tableHeaderCheckbox></p-tableHeaderCheckbox>
 					</th> -->
-					<th pSortableColumn="code">Nombre <p-sortIcon field="nombre"></p-sortIcon></th>
-					<th pSortableColumn="code">Dirección <p-sortIcon field="dirección"></p-sortIcon></th>
-					<th pSortableColumn="name">Saldo<p-sortIcon field="horas"></p-sortIcon></th>
+					<th>Nombre</th>
+					<th>Dirección</th>
+					<th>Comisión</th>
+					<th>Saldo</th>
 					<th></th>
 			</tr>
 	</ng-template>
@@ -64,6 +65,9 @@
 				<td style="width:15%; min-width:35rem;">
 					<span class="p-column-title">Horas</span>
 					{{product.direccion}}
+				</td>
+				<td style="width:15%; min-width:8rem;">
+						<p-inputSwitch [(ngModel)]="product.comision" (onChange)="onComisionChange(product)" />
 				</td>
 				<td style="width:5%; min-width:8rem;">
 						<span class="p-column-title">Horas</span>

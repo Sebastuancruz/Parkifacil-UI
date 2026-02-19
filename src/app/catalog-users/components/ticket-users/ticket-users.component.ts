@@ -15,6 +15,7 @@ import { JwtUsuarioModelLogin } from 'src/app/auth/models/jwtUsuarioModelLogin';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { JwtResponseModel } from 'src/app/auth/models/jwtResponseModel';
 import { PasswordModule } from 'primeng/password';
+import { InputSwitchModule } from 'primeng/inputswitch';
 
 
 
@@ -31,7 +32,8 @@ imports: [
 	TooltipModule,
 	FormsModule,
 	ReactiveFormsModule,
-	PasswordModule
+	PasswordModule,
+	InputSwitchModule
 ],
 providers:[MessageService],
 templateUrl: './ticket-users.component.html',
@@ -167,5 +169,20 @@ export class TicketUsersComponent implements OnInit {
 	addWarning(severity: string,message: string, resumen: string){
 		this.messageService.add({ severity: severity, summary: resumen, 
 		detail: message });
+	}
+
+	onComisionChange(product: any){
+		this.ticketService.putCambiarStatusComision(product.id, product.comision).subscribe({
+			next: (data) => {
+				if(product.comision){
+					this.addWarning("success",'Comisión activada.', "Mensaje")
+				}else{
+					this.addWarning("success",'Comisión desactivada.', "Mensaje")
+				}
+			},
+			error: (err) => {
+				this.addWarning("error",'Error al actualizar comisión.', "Error")
+			}
+		})
 	}
 }
