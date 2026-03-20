@@ -28,6 +28,7 @@ import { AgentsComponent } from './catalog-users/components/agents/agents.compon
 import { TimezoneComponent } from './timezone/timezone/timezone.component';
 import { ParkingMetersCatalogComponent } from './system/components/parking-meters-catalog/parking-meters-catalog.component';
 import { CashRegisterClosingComponent } from './ticket-sales/components/cash-register-closing/cash-register-closing.component';
+import { TicketSalesClosureComponent } from './ticket-sales/components/ticket-sales-closure/ticket-sales-closure.component';
 
 
 @NgModule({
@@ -63,7 +64,8 @@ import { CashRegisterClosingComponent } from './ticket-sales/components/cash-reg
                     { path: 'agentes-multas', component: AgentsComponent},
                     { path: 'configuracion-tiempo', component: TimezoneComponent},
                     { path: 'parquimetros-catalogo', component: ParkingMetersCatalogComponent},
-                    { path: 'corte-caja', component: CashRegisterClosingComponent}
+                    { path: 'corte-caja', component: CashRegisterClosingComponent},
+                    { path: 'corte-caja-ticket', component: TicketSalesClosureComponent}
                 ]
             },{path: '**', redirectTo: '/notfound'}
             

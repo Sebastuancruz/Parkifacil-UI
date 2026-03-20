@@ -59,6 +59,7 @@ export class AppMenuComponent implements OnInit {
                        
                         { label: 'Registro de venta de saldo', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
                         { label: 'Registro de corte de caja', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/corte-caja'] },
+                        { label: 'Corte de caja vendedores', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/corte-caja-ticket'] },
                         { label: 'Saldo vendedores', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
                         { label: 'Historial de ventas', icon: 'pi pi-fw pi-history', routerLink: ['/home/historial-ventas']},
                         { label: 'Actualización de multas', icon: 'pi pi-fw pi-wallet', routerLink: ['/home/cobro-multas']},

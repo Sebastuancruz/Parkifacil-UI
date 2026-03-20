@@ -30,9 +30,18 @@
             <p-toolbar styleClass="mb-4">
 				<ng-template pTemplate="left">
 
-					<span class="block mt-2 md:mt-0 p-input-icon-left">
-						<i class="pi pi-search"></i>
-						<input pInputText type="text" (input)="dtCorte.filterGlobal($event.target.value, 'contains')" placeholder="Parquimetro"  class="w-full sm:w-auto"/>
+					<span class="block mt-2 md:mt-0">
+                        <p-multiSelect 
+                            id="parking-search"
+                            [options]="parkingMeters" 
+                            [(ngModel)]="selectedParkingMeters" 
+                            optionLabel="alias" 
+                            placeholder="Parquímetros"
+                            (onChange)="onParkingMeterChange($event)"
+                            display="chip"
+                            class="w-full sm:w-auto"
+                            [style]="{'min-width': '20rem'}">
+                        </p-multiSelect>
 					</span>
 
 					<span class="block ml-3 mt-2 md:mt-0 p-input-icon-left">

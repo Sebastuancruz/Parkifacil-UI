@@ -47,6 +47,5 @@ export enum API_URLS{
       PARQUIMETROS_CATALOGO = 'parquimetros/catalogo',
       PARQUIMETROS_CORTE = 'parquimetros/corte',
       GET_MULTAS_PAGADAS_RANGO = 'multas/pagadas',
-
-
+      VENDEDORES_CORTE = 'vendedor-corte/listar',
 }

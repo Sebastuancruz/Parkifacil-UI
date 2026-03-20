@@ -19,6 +19,7 @@ const generatePDF = (
     total: string,
     totalCortes: number,
     date: string,
+    dateRange: string = "",
     reportName: string = "reporte_parquimetros.pdf"
   ) => {
 
@@ -46,13 +47,19 @@ const generatePDF = (
     const content: any[] = [];
 
 
+    const headerStack = [
+      { text: `Reporte de corte de parquímetros`, style: "header" },
+      { text: `Fecha de impresión: ${date}`, style: "subheader" },
+    ];
+
+    if (dateRange) {
+      headerStack.push({ text: `Rango de fechas: ${dateRange}`, style: "subheader" });
+    }
+
     content.push({
       columns: [
         {
-          stack: [
-            { text: `Reporte de corte de parquímetros`, style: "header" },
-            { text: `Fecha de reporte: ${date}`, style: "subheader" },
-          ],
+          stack: headerStack,
           alignment: "",
         },
       ],

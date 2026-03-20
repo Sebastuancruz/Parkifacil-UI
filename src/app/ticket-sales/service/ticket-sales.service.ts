@@ -32,6 +32,22 @@ export interface Importe{
       tickets: number
 }
 
+export interface Vendedor{
+    id: number,
+    nombre: string,
+    email: string
+}
+
+export interface CorteVendedor{
+    id: number,
+    vendedor: Vendedor,
+    fecha_corte: any,
+    hora_corte?: string,
+    corte: number,
+    tickets: number,
+    total: number
+}
+
 @Injectable({
       providedIn: 'root'
 })
@@ -114,6 +130,11 @@ export class TicketSaleService{
       putCambiarStatusComision(id: number, status: boolean){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.put<any>(environment.API_URL + `ventas/status-comision/${id}/${status}`, this.httpOptions);
+      }
+
+      getCorteVendedores(month:number, year:number){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.VENDEDORES_CORTE + `?mes=${month}&anio=${year}`, this.httpOptions);
       }
 
 }

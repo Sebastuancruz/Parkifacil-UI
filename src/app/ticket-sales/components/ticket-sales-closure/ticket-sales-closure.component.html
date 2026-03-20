@@ -1,0 +1,110 @@
+<div class="grid">
+	<div class="col-12">
+
+		<div class="card px-6 py-6">
+
+			<ul class="list-none p-0 m-0 flex align-items-center font-medium mb-3">
+				<li>
+					<a class="text-500 no-underline line-height-3 cursor-pointer">Home</a>
+				</li>
+				<li class="px-2">
+					<i class="pi pi-angle-right text-500 line-height-3"></i>
+				</li>
+				<li>
+					<a class="text-500 no-underline line-height-3 cursor-pointer">Ventas</a>
+				</li>
+				<li class="px-2">
+					<i class="pi pi-angle-right text-500 line-height-3"></i>
+				</li>
+				<li>
+					<span class="text-900 line-height-3">Corte de caja vendedores</span>
+				</li>
+			</ul>
+			<br>
+
+			<p-toast />
+    		<p-confirmDialog />
+
+            <p-toolbar styleClass="mb-4">
+				<ng-template pTemplate="left">
+
+					<span class="block mt-2 md:mt-0 p-input-icon-left">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" [(ngModel)]="vendedorSearch" (input)="filterProducts($event)" placeholder="Vendedor" class="w-full sm:w-auto" style="min-width: 20rem;" />
+					</span>
+
+					<span class="block ml-3 mt-2 md:mt-0 p-input-icon-left">
+						<i class="pi pi-calendar"></i>
+						<p-calendar clear
+						placeholder="Fecha"
+						[(ngModel)]="rangeDates"
+						selectionMode="range"
+						dataType="string"
+						dateFormat="dd/mm/yy"
+						[showButtonBar]="true"
+						(onSelect)="filterProducts($event)"
+						(onMonthChange)="changeMonth($event)"
+						(onClearClick)="clearProducts()"
+						(onTodayClick)="todayProducts()"/>
+					</span>
+
+				</ng-template>
+
+				<ng-template pTemplate="right">
+					<button pButton pRipple icon="pi pi-file-excel" class="p-button-info mr-2" (click)="generateCsv()" aria-label="Generar reporte excel"></button>
+					<button pButton pRipple label="Concentrado ingresos" icon="pi pi-file" class="p-button-info mr-2" (click)="generateIncomeReport()" aria-label="Concentrado ingresos"></button>
+					<button pButton pRipple label="Generar reporte" icon="pi pi-file" class="p-button-info mr-2" (click)="generateVendorReport()" aria-label="Generar reporte"></button>
+			    </ng-template>
+		    </p-toolbar>
+
+			<div class="w-full flex justify-content-end my-3">
+				<p>Total: {{totalAmount | currency}}</p>
+			</div>
+
+            <p-table #dtCorte [value]="products" responsiveLayout="scroll" [rows]="10" [globalFilterFields]="['vendedor.nombre','corte','total']"
+		[paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true"
+        currentPageReportTemplate="Monstrando {first} a {last} de {totalRecords} registros" selectionMode="multiple" [rowHover]="true" dataKey="id">
+
+		<ng-template pTemplate="header">
+		<tr>
+					<th pSortableColumn="fecha">Fecha</th>
+					<th>Vendedor</th>
+                    <th>No. de corte</th>
+                    <th>N° Tickets</th>
+                    <th>Total</th>
+		</tr>
+		</ng-template>
+
+		<ng-template pTemplate="body" let-product>
+			<tr>
+				<td style="width:15%; min-width:10rem;">
+				{{product.fecha_corte }}
+				</td>
+
+				<td style="width:30%; min-width:14rem;">
+					{{product.vendedor.nombre }}
+				</td>
+
+				<td style="width:15%; min-width:10rem;">
+					<div class="flex justify-content-center">
+					{{product.corte}} <!-- Pad start or similar formatting based on image `0000001` -->
+					</div>
+				</td>
+
+                <td style="width:15%; min-width:10rem;">
+					<div class="flex justify-content-center">
+					{{product.tickets }}
+					</div>
+				</td>
+
+				<td style="width:15%; min-width:10rem;">
+					{{product.total | currency:'USD' }}
+				</td>
+		</tr>
+		</ng-template>
+
+		</p-table>
+
+		</div>
+	</div>
+</div>

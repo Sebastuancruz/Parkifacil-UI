@@ -10,6 +10,7 @@ import { TableModule } from 'primeng/table';
 import { ToastModule } from 'primeng/toast';
 import { ToolbarModule } from 'primeng/toolbar';
 import { DropdownModule } from 'primeng/dropdown';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CalendarModule } from 'primeng/calendar';
 import { Corte, Importe, Parquimetro, TicketSaleService } from '../../service/ticket-sales.service';
@@ -40,6 +41,7 @@ interface IncomeReport{
   selector: 'app-cash-register-closing',
   standalone: true,
   imports: [
+    MultiSelectModule,
     DropdownModule,
     ToastModule,
     ToolbarModule,
@@ -74,6 +76,7 @@ export class CashRegisterClosingComponent implements OnInit{
   amountDetail: any[] = [];
   originalProducts: Corte[] = [];
   rangeDates = [];
+  selectedParkingMeters: Parquimetro[] = [];
 
   visibleRegisterModal: boolean = false;
   visibleAmountModal: boolean = false;
@@ -165,7 +168,19 @@ export class CashRegisterClosingComponent implements OnInit{
 
     const total = this.products.reduce((acc, value) => acc + value.total, 0);
 
-    generatePDF(values, this.formatCurrency(total), this.products.length, date, `reporte-corte-parquimetros-${date}.pdf`);
+    let dateRangeStr = "";
+    if (this.rangeDates && this.rangeDates.length > 0 && this.rangeDates[0]) {
+      const startDateStr = this.rangeDates[0] instanceof Date ? this.formatDate(this.rangeDates[0]) : this.rangeDates[0];
+      let endDateStr = startDateStr;
+      
+      if (this.rangeDates[1]) {
+        endDateStr = this.rangeDates[1] instanceof Date ? this.formatDate(this.rangeDates[1]) : this.rangeDates[1];
+      }
+      
+      dateRangeStr = startDateStr === endDateStr ? `El ${startDateStr}` : `Del ${startDateStr} al ${endDateStr}`;
+    }
+
+    generatePDF(values, this.formatCurrency(total), this.products.length, date, dateRangeStr, `reporte-corte-parquimetros-${date}.pdf`);
     this.visibleReportModal = false;
   }
 
@@ -314,12 +329,7 @@ export class CashRegisterClosingComponent implements OnInit{
             });
 
           this.originalProducts = mapProdcts;
-          this.products = mapProdcts;
-          this.totalAmount = 0;
-          console.log(this.products)
-          data.forEach((element:Corte)=>{
-            this.totalAmount += element.total;
-          })
+          this.applyFilters();
         },
         error: (error) => {
           this.addWarning('error', 'Error al obtener los cortes', 'Error');
@@ -438,10 +448,21 @@ export class CashRegisterClosingComponent implements OnInit{
   }
 
   deleteCorte(product:any){
-  this.salesService.putDeleteCorte(product.id).subscribe({
+    this.salesService.putDeleteCorte(product.id).subscribe({
       next: (data) => {
         this.addWarning('success', 'Corte eliminado con exito', 'Exito');
-        this.getCortes(this.month, this.year);
+        let monthToFetch = this.month;
+        let yearToFetch = this.year;
+        
+        // If there is a filtered range, fetch according to the first date in the range 
+        // to preserve the user's view instead of resetting to current month
+        if (this.rangeDates && this.rangeDates.length > 0 && this.rangeDates[0]) {
+            const startDate = this.parseDate(this.rangeDates[0]);
+            monthToFetch = startDate.getMonth() + 1;
+            yearToFetch = startDate.getFullYear();
+        }
+
+        this.getCortes(monthToFetch, yearToFetch);
       },error: (error) => {
         this.addWarning('error', 'Error al eliminar el corte', 'Error');
       }
@@ -470,7 +491,17 @@ export class CashRegisterClosingComponent implements OnInit{
                     this.noCorte = null;
                     this.parkingMeterAlias = null;
                     this.amounts = [];
-                    this.getCortes(this.month, this.year);
+
+                    let monthToFetch = this.month;
+                    let yearToFetch = this.year;
+                    
+                    if (this.rangeDates && this.rangeDates.length > 0 && this.rangeDates[0]) {
+                        const startDate = this.parseDate(this.rangeDates[0]);
+                        monthToFetch = startDate.getMonth() + 1;
+                        yearToFetch = startDate.getFullYear();
+                    }
+
+                    this.getCortes(monthToFetch, yearToFetch);
                 },error: (error) => {
                     this.addWarning('error', 'Error al cerrar el corte', 'Error');
                 }
@@ -499,38 +530,80 @@ export class CashRegisterClosingComponent implements OnInit{
       return { month, year };
     }
 
+    applyFilters(): void {
+      let filtered = [...this.originalProducts];
+
+      if (this.rangeDates && this.rangeDates.length > 0 && this.rangeDates[0]) {
+        let endDateToUse = this.rangeDates[1] || this.rangeDates[0];
+        const startDate = this.parseDate(this.rangeDates[0]);
+        const endDate = this.parseDate(endDateToUse);
+
+        filtered = filtered.filter(product => {
+          const productDate = this.parseDate(product.fecha_corte);
+          return productDate >= startDate && productDate <= endDate;
+        });
+      }
+
+      if (this.selectedParkingMeters && this.selectedParkingMeters.length > 0) {
+        const selectedIds = this.selectedParkingMeters.map(p => p.id);
+        filtered = filtered.filter(product => selectedIds.includes(product.parquimetro.id));
+      }
+
+      this.products = filtered;
+      this.totalAmount = this.products.reduce((acc, value) => acc + value.total, 0);
+    }
+
+    onParkingMeterChange(event: any): void {
+      this.applyFilters();
+    }
+
     filterProducts(avent:any): void {
-      console.log('aqui')
-      const [startDate, endDate] = this.rangeDates.map(this.parseDate);
-
-      console.log(this.rangeDates)
-
-      const filteredProducts = this.originalProducts.filter(product => {
-        const productDate = this.parseDate(product.fecha_corte);
-        return productDate >= startDate && productDate <= endDate;
-      });
-
-      console.log(filteredProducts)
-
-      this.products = filteredProducts;
+      this.applyFilters();
     }
 
     clearProducts(){
-      this.getCortes(this.month, this.year);
+      this.rangeDates = [];
+      this.applyFilters();
     }
 
     async todayProducts(){
-
+      const today = new Date();
+      // To ensure PrimeNG calendar binds correctly to a range selection, 
+      // we must provide an array of Date objects when updating the model programmatically.
+      const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      
+      this.rangeDates = [todayMidnight, todayMidnight] as any;
+      console.log(this.rangeDates)
+      
+      // Ensure we have the current month and year data loaded
+      this.month = today.getMonth() + 1;
+      this.year = today.getFullYear();
       this.getCortes(this.month, this.year);
 
-      setTimeout(
-        () => {
-          this.filtertoday();
-        },
-        1000
-      );
-
+      // We need a small timeout to let getCortes populate originalProducts before applying the filter 
+      // over the newly fetched data
+      setTimeout(() => {
+        // When rangeDates contains Date objects, applyFilters needs to format them
+        // to our internal string format before continuing, or parseDate will fail.
+        
+        // We'll map them back to strings so applyFilters() operates correctly 
+        // with parseDate which expects "dd/mm/yyyy" strings
+        const day = today.getDate().toString().padStart(2, '0');
+        const month = (today.getMonth() + 1).toString().padStart(2, '0');
+        const year = today.getFullYear();
+        const todayStr = `${day}/${month}/${year}`;
+        
+        // Temporarily mutate rangeDates to string for applyFilters
+        const originalRangeDates = [...this.rangeDates];
+        this.rangeDates = [todayStr, todayStr] as any;
+        
+        this.applyFilters();
+        
+        // Restore rangeDates to Date objects so the UI (Calendar) displays it correctly
+        this.rangeDates = originalRangeDates;
+      }, 500);
     }
+
     changeMonth(event:any){
 
       console.log(event)
@@ -538,21 +611,10 @@ export class CashRegisterClosingComponent implements OnInit{
       let month = event.month;
       let year = event.year;
 
+      this.month = month;
+      this.year = year;
+
       this.getCortes(month, year);
-    }
-
-    filtertoday(){
-      let today = this.rangeDates
-      today[1] = this.rangeDates[0];
-
-      const [startDate, endDate] = today.map(this.parseDate);
-
-      const filteredProducts = this.originalProducts.filter(product => {
-        const productDate = this.parseDate(product.fecha_corte);
-        return productDate >= startDate && productDate <= endDate;
-      });
-
-      this.products = filteredProducts;
     }
 
     parseDate(dateString: string): Date {
