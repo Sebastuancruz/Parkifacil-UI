@@ -19,6 +19,7 @@ const generateSummaryIncomePDF = (
     incomes: IncomeReport[],
     fecha_reporte: string,
     total_ingresos: string,
+    dateRange: string = "",
     reportName: string = "reporte_concentrado_ingresos_vendedores.pdf"
   ) => {
 
@@ -33,24 +34,27 @@ const generateSummaryIncomePDF = (
 
         ...incomes.map((product) => [
           { text: product.fecha, style: "tableBody", border: [true, true, true, true] },
-          { text: product.totalCortes, style: "tableBody", border: [true, true, true, true] },
-          { text: product.totalTickets, style: "tableBody", border: [true, true, true, true] },
+          { text: product.totalCortes.toString(), style: "tableBody", border: [true, true, true, true] },
+          { text: product.totalTickets.toString(), style: "tableBody", border: [true, true, true, true] },
           { text: formatCurrency(product.totalImportes), style: "tableBody", border: [true, true, true, true] },
         ]),
-
-
-
       ];
 
     const content: any[] = [];
+    
+    const headerStack = [
+      { text: `Reporte concentrado de ingresos de vendedores`, style: "header" },
+      { text: `Fecha de impresión de reporte: ${fecha_reporte}`, style: "subheader" },
+    ];
+
+    if (dateRange) {
+      headerStack.push({ text: `Rango de fechas: ${dateRange}`, style: "subheader" });
+    }
 
     content.push({
       columns: [
         {
-          stack: [
-            { text: `Reporte de concentrado de ingresos de vendedores`, style: "header" },
-            { text: `Fecha de impresión de reporte: ${fecha_reporte}`, style: "subheader" },
-          ],
+          stack: headerStack,
           alignment: "",
         },
       ],
