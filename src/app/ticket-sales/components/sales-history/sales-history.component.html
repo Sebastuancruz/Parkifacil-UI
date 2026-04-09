@@ -61,8 +61,9 @@
 							<p>Total: ${{totalSaldos}}</p>
 						</div>
 						
-						<div class="px-2">
-							<p-button severity="success" icon="pi pi-file-excel" (click)="excelReportDialog = true"/>
+						<div class="px-2 flex gap-2">
+							<p-button severity="info" icon="pi pi-file-excel" pTooltip="Generar Excel" (click)="reportType = 'excel'; excelReportDialog = true"/>
+							<p-button severity="info" label="Generar reporte" (click)="reportType = 'pdf'; excelReportDialog = true"/>
 						</div>
 						
 
@@ -140,6 +141,7 @@
 
 		<div class="flex justify-content-start gap-2 mt-5">
 			<p-button severity="danger" label="Cancelar" (onClick)="excelReportDialog = false" />
-			<p-button severity="success" label="Generar reporte" (onClick)="generateExcelReport()" />
+			<p-button *ngIf="reportType === 'excel'" severity="success" label="Generar Excel" (onClick)="generateExcelReport()" />
+			<p-button *ngIf="reportType === 'pdf'" severity="success" label="Generar reporte" (onClick)="generatePdfReport()" />
 		</div>
 </p-dialog>
