@@ -77,6 +77,10 @@ export class PenaltyPaymentComponent implements OnInit{
 
   originalProducts = []
 
+  originalMonto: number | undefined;
+  descuentosOptions: any[] = [];
+  selectedDescuento: any;
+
   imageModal:boolean = false;
   imagenesMulta:any[] | undefined;
 
@@ -143,6 +147,8 @@ export class PenaltyPaymentComponent implements OnInit{
 			{ field: 'Correo', header: 'Correo' },
 			{ field: 'rol', header: 'Rol' },
 	];
+
+    this.getParametrosDescuentoSubsidio();
 
   }
   
@@ -359,6 +365,9 @@ export class PenaltyPaymentComponent implements OnInit{
     this.ubication = product.ubicacion ?? "No disponible";
     this.documento = product.documento;
     this.monto = product.monto;
+    this.originalMonto = product.monto;
+    this.selectedDescuento = this.descuentosOptions.length ? this.descuentosOptions[0] : null;
+
     this.agente = product.agente.nombre;
     this.idMulta = product.id
     this.visibleModal = true;
@@ -372,11 +381,23 @@ export class PenaltyPaymentComponent implements OnInit{
     }
   }
 
+  onDescuentoChange(event: any) {
+    const descuentoValue = event.value ? event.value.value : 0;
+    if (this.originalMonto !== undefined) {
+      this.monto = this.originalMonto - descuentoValue;
+      if (this.monto < 0) {
+        this.monto = 0;
+      }
+    }
+  }
+
   hideDialog(): void{
     this.visibleModal = false;
     this.vehiculo = undefined
     this.tipoMulta = undefined
     this.monto = undefined
+    this.originalMonto = undefined
+    this.selectedDescuento = null
     this.documento = undefined
     this.agente = undefined
     this.idMulta = undefined
@@ -424,7 +445,9 @@ export class PenaltyPaymentComponent implements OnInit{
 
     this.showConfirmationDialog = false; 
 
-    this.paymentService.pagarMulta(this.idMulta, folioPago, fechaPago).subscribe({
+    const descuentoAplicado = this.selectedDescuento ? this.selectedDescuento.value : 0;
+
+    this.paymentService.pagarMulta(this.idMulta, folioPago, fechaPago, descuentoAplicado).subscribe({
       next: async (data) =>{
 
         let bitacora = {
@@ -562,5 +585,23 @@ export class PenaltyPaymentComponent implements OnInit{
 		const [day, month, year] = dateString.split('/').map(Number);
 		return new Date(year, month - 1, day);
 	}
+
+  getParametrosDescuentoSubsidio(){
+    this.paymentService.getParametrosDescuentoSubsidio().subscribe({
+      next: (data) => {
+        if (data.descuentos && data.descuentos.length > 0) {
+          this.descuentosOptions = data.descuentos.map((d: number) => {
+              return { label: `$${d.toFixed(2)}`, value: d };
+          });
+          this.descuentosOptions.unshift({ label: 'Sin descuento', value: 0 }); 
+        } else {
+          this.descuentosOptions = [{ label: 'Sin descuento', value: 0 }];
+        }
+      },
+      error: (error) => {
+        console.log(error)
+      }
+    })
+  }
 
 }

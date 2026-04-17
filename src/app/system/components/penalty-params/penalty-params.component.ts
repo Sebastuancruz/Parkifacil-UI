@@ -10,6 +10,7 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
 import { ToastModule } from 'primeng/toast';
 import { SystemService } from '../../service/system.service';
 import { CalendarModule } from 'primeng/calendar';
+import { CheckboxModule } from 'primeng/checkbox';
 
 interface Parametros{
   fundamento: string;
@@ -21,6 +22,10 @@ interface Parametros{
   horarioInicioMulta: any;
   horarioFinMultaSabado: any;
   horarioInicioMultaSabado: any;
+  desde?: number;
+  hasta?: number;
+  intervalo?: number;
+  autorizacion_subsidio?: boolean;
 }
 
 @Component({
@@ -36,7 +41,8 @@ interface Parametros{
     ReactiveFormsModule,
     FormsModule,
     InputNumberModule,
-    CalendarModule
+    CalendarModule,
+    CheckboxModule
   ],
   providers:[MessageService],
   templateUrl: './penalty-params.component.html',
@@ -55,6 +61,11 @@ export class PenaltyParamsComponent implements OnInit{
 
   costoMulta: number = 0;
   costoMaximoMulta: number = 0;
+
+  desde: number = 0;
+  hasta: number = 0;
+  intervalo: number = 0;
+  autorizacion_subsidio: boolean = false;
 
   parametrosForm: FormGroup;
 
@@ -137,6 +148,11 @@ export class PenaltyParamsComponent implements OnInit{
     this.parametrosForm.controls['horarioInicioMultaSabado'].setValue(formatedStartSabado)
     this.parametrosForm.controls['horarioFinMultaSabado'].setValue(formatedEndSabado)
 
+    this.parametrosForm.controls['desde'].setValue(this.desde)
+    this.parametrosForm.controls['hasta'].setValue(this.hasta)
+    this.parametrosForm.controls['intervalo'].setValue(this.intervalo)
+    this.parametrosForm.controls['autorizacion_subsidio'].setValue(this.autorizacion_subsidio)
+
     saveValue = this.parametrosForm.value
 
     let modifiedFields = this.getModifiedFields(this.currentValues, saveValue);
@@ -173,6 +189,10 @@ export class PenaltyParamsComponent implements OnInit{
       horarioFinMulta: [0,],
       horarioInicioMultaSabado: [0,],
       horarioFinMultaSabado: [0,],
+      desde: [0,],
+      hasta: [0,],
+      intervalo: [0,],
+      autorizacion_subsidio: [false,],
 		});
 	}
 
@@ -185,6 +205,11 @@ export class PenaltyParamsComponent implements OnInit{
         this.costoMulta = data.costoMulta
         this.costoMaximoMulta = data.costoMaximoMulta
         this.footerSegundaLinea = data.footerSegundaLinea
+
+        this.desde = data.desde ?? 0;
+        this.hasta = data.hasta ?? 0;
+        this.intervalo = data.intervalo ?? 0;
+        this.autorizacion_subsidio = data.autorizacion_subsidio ?? false;
 
         let inicio = new Date();
         let fin = new Date();
