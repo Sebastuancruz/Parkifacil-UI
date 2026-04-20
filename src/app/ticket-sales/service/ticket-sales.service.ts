@@ -38,6 +38,12 @@ export interface Vendedor{
     email: string
 }
 
+export interface DetalleCorteVendedor {
+    fecha: any,
+    tickets: number,
+    total: number
+}
+
 export interface CorteVendedor{
     id: number,
     vendedor: Vendedor,
@@ -45,7 +51,8 @@ export interface CorteVendedor{
     hora_corte?: string,
     corte: number,
     tickets: number,
-    total: number
+    total: number,
+    detalles?: DetalleCorteVendedor[]
 }
 
 @Injectable({

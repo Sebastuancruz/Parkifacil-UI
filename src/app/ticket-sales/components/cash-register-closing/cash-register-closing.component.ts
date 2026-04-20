@@ -225,7 +225,19 @@ export class CashRegisterClosingComponent implements OnInit{
 
     const total = this.products.reduce((acc, value) => acc + value.total, 0);
 
-    generateSummaryIncomePDF(report, date, this.formatCurrency(total), `reporte-concentrado-ingresos-parquimetros-${date}.pdf`);
+    let dateRangeStr = "";
+    if (this.rangeDates && this.rangeDates.length > 0 && this.rangeDates[0]) {
+      const startDateStr = this.rangeDates[0] instanceof Date ? this.formatDate(this.rangeDates[0]) : this.rangeDates[0];
+      let endDateStr = startDateStr;
+      
+      if (this.rangeDates[1]) {
+        endDateStr = this.rangeDates[1] instanceof Date ? this.formatDate(this.rangeDates[1]) : this.rangeDates[1];
+      }
+      
+      dateRangeStr = startDateStr === endDateStr ? `El ${startDateStr}` : `Del ${startDateStr} al ${endDateStr}`;
+    }
+
+    generateSummaryIncomePDF(report, date, this.formatCurrency(total), dateRangeStr, `reporte-concentrado-ingresos-parquimetros-${date}.pdf`);
 
   }
 

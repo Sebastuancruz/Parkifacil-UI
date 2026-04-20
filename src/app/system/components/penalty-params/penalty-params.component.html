@@ -90,6 +90,48 @@
                       </div>
                 </div>
 
+                <div class="pb-2 pt-2">   
+                    <span class="text-900 line-height-3 font-semibold text-xl">Autorización de subsidio</span>
+                </div>
+                <div class="p-fluid grid">
+                    <div class="field col-12">
+                        <div class="flex align-items-center mb-2">
+                            <p-checkbox [binary]="true" [ngModelOptions]="{standalone: true}" [(ngModel)]="autorizacion_subsidio" inputId="conAutoCheckbox"></p-checkbox>
+                            <label for="conAutoCheckbox" class="ml-2 mb-0 font-bold">Con autorización</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pb-2 pt-2">   
+                    <span class="text-900 line-height-3 font-semibold text-xl">Configuración de descuentos para multas</span>
+                </div>
+                <div class="p-fluid grid">
+                    <div class="field col-4">
+                        <label htmlFor="desde">Desde</label>
+                        <div class="col-12 px-0">
+                            <p-inputNumber mode="currency" currency="USD" locale="en-US" 
+                            [ngModelOptions]="{standalone: true}"  [(ngModel)]="desde" type="number" placeholder="Ingresar costo"
+                            ></p-inputNumber>
+                        </div>
+                    </div>
+                    <div class="field col-4">
+                        <label htmlFor="hasta">Hasta</label>
+                        <div class="col-12 px-0">
+                            <p-inputNumber mode="currency" currency="USD" locale="en-US" 
+                            [ngModelOptions]="{standalone: true}"  [(ngModel)]="hasta" type="number" placeholder="Ingresar costo"
+                            ></p-inputNumber>
+                        </div>
+                    </div>
+                    <div class="field col-4">
+                        <label htmlFor="intervalo">Intervalo</label>
+                        <div class="col-12 px-0">
+                            <p-inputNumber mode="currency" currency="USD" locale="en-US" 
+                            [ngModelOptions]="{standalone: true}"  [(ngModel)]="intervalo" type="number" placeholder="Ingresar costo"
+                            ></p-inputNumber>
+                        </div>
+                    </div>
+                </div>
+
 
                   <div class="p-fluid grid mt-3">
                         <div class="flex">

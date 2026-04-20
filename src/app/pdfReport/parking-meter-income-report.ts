@@ -19,6 +19,7 @@ const generateSummaryIncomePDF = (
     incomes: IncomeReport[],
     fecha_reporte: string,
     total_ingresos: string,
+    dateRange: string = "",
     reportName: string = "reporte_concentrado_ingresos.pdf"
   ) => {
 
@@ -44,13 +45,19 @@ const generateSummaryIncomePDF = (
 
     const content: any[] = [];
 
+    const headerStack = [
+      { text: `Reporte de concentrado de ingresos de parquímetros`, style: "header" },
+      { text: `Fecha de impresión de reporte: ${fecha_reporte}`, style: "subheader" },
+    ];
+
+    if (dateRange) {
+      headerStack.push({ text: `Rango de fechas: ${dateRange}`, style: "subheader" });
+    }
+
     content.push({
       columns: [
         {
-          stack: [
-            { text: `Reporte de concentrado de ingresos de parquímetros`, style: "header" },
-            { text: `Fecha de impresión de reporte: ${fecha_reporte}`, style: "subheader" },
-          ],
+          stack: headerStack,
           alignment: "",
         },
       ],

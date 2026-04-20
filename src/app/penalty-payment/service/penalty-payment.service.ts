@@ -27,9 +27,9 @@ export class PaymentService {
                   `?mes=${month}&anio=${year}`, this.httpOptions);
       }
 
-      pagarMulta(id: number, folio:string = "NA", paymentDate: Date = new Date()){
+      pagarMulta(id: number, folio:string = "NA", paymentDate: Date = new Date(), descuento: number = 0){
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.put<any>(environment.API_URL+API_URLS.PUT_PAGAR_MULTA+id+"/"+folio+"/"+paymentDate+"/"+"MUNICIPIO",{},this.httpOptions);
+            return this.http.put<any>(environment.API_URL+API_URLS.PUT_PAGAR_MULTA+id+"/"+folio+"/"+paymentDate+"/"+"MUNICIPIO"+"/"+descuento,{},this.httpOptions);
       }
 
 
@@ -57,5 +57,10 @@ export class PaymentService {
             this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<any>(environment.API_URL + API_URLS.GET_MULTAS_PAGADAS_RANGO +
                   `?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`, this.httpOptions);
+      }
+
+      getParametrosDescuentoSubsidio(){
+            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_PARAMETROS_DESCUENTO_SUBSIDIO, this.httpOptions);
       }
 }

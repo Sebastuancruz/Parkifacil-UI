@@ -288,6 +288,22 @@
 
             </div>
 
+			@if (!pagada && descuentosOptions && descuentosOptions.length > 0) {
+				<div class="p-fluid grid mt-3 mb-3">
+					<div class="field col-12 mb-0">
+						<label htmlFor="descuento">Seleccionar descuento</label>
+						<p-dropdown 
+							[options]="descuentosOptions" 
+							[(ngModel)]="selectedDescuento" 
+							optionLabel="label" 
+							placeholder="Selecciona un descuento"
+							appendTo="body"
+							(onChange)="onDescuentoChange($event)">
+						</p-dropdown>
+					</div>
+				</div>
+			}
+
             <div class="p-fluid grid">
                   <!-- <div class="field col-9"></div> -->
                   <div class="field col-3">

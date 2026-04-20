@@ -66,6 +66,9 @@ export class TicketSalesClosureComponent implements OnInit{
   totalAmount: number = 0;
 
   visibleReportModal: boolean = false;
+  visibleAmountDetail: boolean = false;
+  cashCutDetailHeader: string = '';
+  amountDetail: any[] = [];
 
   ngOnInit(): void {
     const { month, year } = this.getCurrentMonthAndYear();
@@ -183,6 +186,32 @@ export class TicketSalesClosureComponent implements OnInit{
 
   formatCurrency(total: number): string {
     return total.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+  }
+
+  amountsDetail(product: any) {
+    if (product.detalles && Array.isArray(product.detalles)) {
+      this.amountDetail = product.detalles.map(detalle => {
+        let parsedDate = '';
+        if (Array.isArray(detalle.fecha)) {
+          let day = String(detalle.fecha[2]).padStart(2, '0');
+          let month = String(detalle.fecha[1]).padStart(2, '0');
+          let year = detalle.fecha[0];
+          parsedDate = `${day}/${month}/${year}`;
+        } else {
+          parsedDate = detalle.fecha;
+        }
+
+        return {
+          ...detalle,
+          fecha_string: parsedDate
+        };
+      });
+    } else {
+      this.amountDetail = [];
+    }
+
+    this.cashCutDetailHeader = "Importes del corte " + product.corte;
+    this.visibleAmountDetail = true;
   }
 
   getCurrentMonthAndYear(): { month: number, year: number } {

@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { FilterService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -11,9 +12,11 @@ import { CalendarModule } from 'primeng/calendar';
 import { A, en } from '@fullcalendar/core/internal-common';
 import { DialogModule } from 'primeng/dialog';
 import { TicketSaleService } from '../../service/ticket-sales.service';
+import { CsvService } from '../../service/csv.service';
 import { DropdownModule } from 'primeng/dropdown';
 import { Checkbox, CheckboxModule } from 'primeng/checkbox';
 import { ToastModule } from 'primeng/toast';
+import generatePDF from '../../../pdfReport/balance-sales-report';
 
 interface Agente{
 	id_usuario_plataforma: number,
@@ -28,6 +31,7 @@ interface Agente{
 	selector: 'app-sales-history',
 	standalone: true,
 	imports: [
+	CommonModule,
     ToolbarModule, 
 	TableModule, 
 	InputTextModule, 
@@ -46,7 +50,10 @@ interface Agente{
 })
 export class SalesHistoryComponent implements OnInit{
 	ticketService = inject(TicketSaleService);
-	catalogUsers = inject(CatalogUsersService)
+	catalogUsers = inject(CatalogUsersService);
+	csvService = inject(CsvService);
+
+	reportType: 'excel' | 'pdf' = 'pdf';
 
 	vendedores: Agente[] = [];
 	selectedVendedor:Agente | undefined;
@@ -89,6 +96,93 @@ export class SalesHistoryComponent implements OnInit{
 			this.addWarning('error', 'Seleccione un vendedor o todos los vendedores', 'Error');
 			return;
 		}
+
+		let productsToUse = this.products.filter((product: any) => product.status === true);
+
+		if (!this.allSellers && this.selectedVendedor) {
+			productsToUse = productsToUse.filter((product: any) => product.agente?.nombre === this.selectedVendedor?.nombre);
+		}
+
+		if (productsToUse.length === 0) {
+			this.addWarning('warn', 'No hay ventas para generar el reporte', 'Sin ventas');
+			this.excelReportDialog = false;
+			return;
+		}
+
+		let values = productsToUse.map((product: any) => {
+			return {
+				"folio de venta": product.folio_interno,
+				"fecha de venta": product.fecha,
+				"folio de pago": product.folio_municipio,
+				"vendedor": product.agente.nombre,
+				"monto": product.paquete
+			}
+		});
+
+		let today = new Date();
+		let day = today.getDate().toString().padStart(2, '0');
+		let month = (today.getMonth() + 1).toString().padStart(2, '0');
+		let year = today.getFullYear();
+		let date = `${day}-${month}-${year}`;
+
+		this.csvService.exportToCsv(values, `reporte_ventas_saldo_${date}.csv`);
+		this.excelReportDialog = false;
+	}
+
+	generatePdfReport(){
+		if(this.allSellers == false && this.selectedVendedor == undefined){
+			this.addWarning('error', 'Seleccione un vendedor o todos los vendedores', 'Error');
+			return;
+		}
+
+		let productsToUse = this.products.filter((product: any) => product.status === true);
+
+		if (!this.allSellers && this.selectedVendedor) {
+			productsToUse = productsToUse.filter((product: any) => product.agente?.nombre === this.selectedVendedor?.nombre);
+		}
+
+		if (productsToUse.length === 0) {
+			this.addWarning('warn', 'No hay ventas para generar el reporte', 'Sin ventas');
+			this.excelReportDialog = false;
+			return;
+		}
+
+		let values = productsToUse.map((product: any) => {
+			return {
+				folio_interno: product.folio_interno,
+				fecha: product.fecha,
+				folio_municipio: product.folio_municipio,
+				vendedor: product.agente.nombre,
+				saldo_vendido: product.paquete
+			}
+		});
+
+		let today = new Date();
+		let day = today.getDate().toString().padStart(2, '0');
+		let month = (today.getMonth() + 1).toString().padStart(2, '0');
+		let year = today.getFullYear();
+		let date = `${day}-${month}-${year}`;
+
+		const total = productsToUse.reduce((sum: number, product: any) => sum + product.paquete, 0);
+
+		let dateRangeStr = "";
+		if (this.rangeDates && this.rangeDates.length > 0 && this.rangeDates[0]) {
+			const startDateStr = this.rangeDates[0];
+			let endDateStr = startDateStr;
+			
+			if (this.rangeDates[1]) {
+				endDateStr = this.rangeDates[1];
+			}
+			
+			dateRangeStr = startDateStr === endDateStr ? startDateStr : `${startDateStr}-${endDateStr}`;
+		}
+
+		generatePDF(values, this.formatCurrency(total), date, dateRangeStr, `reporte_ventas_saldo_${date}.pdf`);
+		this.excelReportDialog = false;
+	}
+
+	formatCurrency(total: number): string {
+		return total.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 	}
 
 	getAgentesTicket(){
