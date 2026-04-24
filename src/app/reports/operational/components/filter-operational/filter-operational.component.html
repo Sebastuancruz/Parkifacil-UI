@@ -1,0 +1,222 @@
+<p-card class="report-filters-card">
+  <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="report-filters-form">
+    <div class="header-row">
+      <div class="header-info">
+        <i class="pi pi-filter"></i>
+        <div>
+          <h3>Filtros de reporte</h3>
+          <p>Define los criterios para consultar la información del reporte.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          pButton
+          type="button"
+          label="Limpiar filtros"
+          icon="pi pi-refresh"
+          class="p-button-outlined"
+          (click)="clearFilters()"
+          [disabled]="!hasActiveFilters()">
+        </button>
+        <button
+          pButton
+          type="submit"
+          label="Aplicar filtros"
+          icon="pi pi-search"
+          class="p-button-info">
+        </button>
+      </div>
+    </div>
+
+    <div class="compact-row">
+      <button type="button" class="compact-chip" (click)="toggleFiltersPanel()">
+        <i class="pi pi-calendar"></i>
+        <div>
+          <span>Periodo</span>
+          <strong>{{ getPeriodLabel() }}</strong>
+        </div>
+        <i class="pi pi-chevron-down"></i>
+      </button>
+
+      <button type="button" class="compact-chip" (click)="toggleFiltersPanel()">
+        <i class="pi pi-map-marker"></i>
+        <div>
+          <span>Zona</span>
+          <strong>{{ getZonaLabel() }}</strong>
+        </div>
+        <i class="pi pi-chevron-down"></i>
+      </button>
+
+      <button type="button" class="compact-chip" (click)="toggleFiltersPanel()">
+        <i class="pi pi-ticket"></i>
+        <div>
+          <span>Parquímetros</span>
+          <strong>{{ getParquimetrosLabel() }}</strong>
+        </div>
+        <i class="pi pi-chevron-down"></i>
+      </button>
+
+      <button type="button" class="compact-chip" (click)="toggleFiltersPanel()">
+        <i class="pi pi-shield"></i>
+        <div>
+          <span>Estado</span>
+          <strong>{{ getEstadoLabel() }}</strong>
+        </div>
+        <i class="pi pi-chevron-down"></i>
+      </button>
+
+      <div class="compact-toggle">
+        <p-inputSwitch formControlName="conDiscrepancias"></p-inputSwitch>
+        <span>Solo con discrepancias</span>
+      </div>
+
+      <button type="button" class="more-filters-btn" (click)="toggleFiltersPanel()">
+        Más filtros
+        <i class="pi" [ngClass]="filtersExpanded ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </button>
+    </div>
+
+    <div class="expanded-panel" *ngIf="filtersExpanded">
+      <section class="filter-section">
+        <button type="button" class="section-header" (click)="togglePeriodSection()">
+          <span><i class="pi pi-calendar"></i>Periodo</span>
+          <i class="pi" [ngClass]="periodExpanded ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </button>
+
+        <div class="section-content" *ngIf="periodExpanded">
+          <div class="period-grid">
+            <div class="filter-field">
+              <label>Fecha inicio</label>
+              <p-calendar
+                formControlName="fechaInicio"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                placeholder="Fecha inicio"
+                styleClass="w-full"
+                appendTo="body"
+                [baseZIndex]="1100"
+                [monthNavigator]="true"
+                [yearNavigator]="true"
+                yearRange="2024:2026">
+              </p-calendar>
+            </div>
+
+            <div class="filter-field">
+              <label>Fecha fin</label>
+              <p-calendar
+                formControlName="fechaFin"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                placeholder="Fecha fin"
+                styleClass="w-full"
+                appendTo="body"
+                [baseZIndex]="1100"
+                [monthNavigator]="true"
+                [yearNavigator]="true"
+                yearRange="2024:2026">
+              </p-calendar>
+            </div>
+
+            <div class="quick-ranges">
+              <label>Rangos rápidos</label>
+              <div class="quick-buttons">
+                <button pButton type="button" label="7 días" class="p-button-outlined" (click)="setLastWeek()"></button>
+                <button pButton type="button" label="1 mes" class="p-button-outlined" (click)="setLastMonth()"></button>
+                <button pButton type="button" label="3 meses" class="p-button-outlined" (click)="setLastQuarter()"></button>
+                <button pButton type="button" label="Limpiar periodo" icon="pi pi-trash" class="p-button-text" (click)="clearDateRange()"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="filter-section">
+        <button type="button" class="section-header" (click)="toggleCriteriaSection()">
+          <span><i class="pi pi-th-large"></i>Criterios principales</span>
+          <i class="pi" [ngClass]="criteriaExpanded ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </button>
+
+        <div class="section-content" *ngIf="criteriaExpanded">
+          <div class="criteria-grid">
+            <div class="filter-field">
+              <label>Zona</label>
+              <p-dropdown
+                formControlName="zona"
+                [options]="zonas"
+                [showClear]="true"
+                appendTo="body"
+                placeholder="Seleccionar zona"
+                optionLabel="label"
+                optionValue="value">
+              </p-dropdown>
+            </div>
+
+            <div class="filter-field">
+              <label>Parquímetros
+                <span *ngIf="parquimetrosLoading" class="loading-badge">cargando...</span>
+                <span *ngIf="!parquimetrosLoading && (filterForm.get('parquimetros')?.value?.length > 0)" class="selected-badge">
+                  ({{ filterForm.get('parquimetros')?.value?.length }} seleccionados)
+                </span>
+              </label>
+              <p-multiSelect
+                formControlName="parquimetros"
+                [options]="parquimetros"
+                [filter]="true"
+                [showToggleAll]="true"
+                appendTo="body"
+                optionLabel="label"
+                optionValue="value"
+                defaultLabel="Seleccionar parquímetros"
+                filterPlaceholder="Buscar parquímetro..."
+                emptyMessage="Sin parquímetros disponibles"
+                [maxSelectedLabels]="2"
+                selectedItemsLabel="{0} seleccionados"
+                styleClass="w-full parquimetros-multiselect">
+              </p-multiSelect>
+            </div>
+
+            <div class="filter-field">
+              <label>Estado</label>
+              <p-dropdown
+                formControlName="estado"
+                [options]="estados"
+                [showClear]="true"
+                appendTo="body"
+                placeholder="Seleccionar estado"
+                optionLabel="label"
+                optionValue="value">
+              </p-dropdown>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="filter-section">
+        <button type="button" class="section-header" (click)="toggleAdvancedSection()">
+          <span><i class="pi pi-cog"></i>Opciones avanzadas</span>
+          <i class="pi" [ngClass]="advancedExpanded ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </button>
+
+        <div class="section-content" *ngIf="advancedExpanded">
+          <div class="advanced-option">
+            <p-checkbox formControlName="conDiscrepancias" [binary]="true" inputId="discrepanciasOnly"></p-checkbox>
+            <label for="discrepanciasOnly">
+              <strong>Mostrar solo registros con discrepancias</strong>
+              <small>Se mostrarán únicamente los registros que presentan diferencias o inconsistencias.</small>
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div *ngIf="hasActiveFilters()" class="active-filters">
+      <p-tag *ngIf="filterForm.get('fechaInicio')?.value" [value]="'Desde: ' + (filterForm.get('fechaInicio')?.value | date:'dd/MM/yyyy')" severity="info"></p-tag>
+      <p-tag *ngIf="filterForm.get('fechaFin')?.value" [value]="'Hasta: ' + (filterForm.get('fechaFin')?.value | date:'dd/MM/yyyy')" severity="info"></p-tag>
+      <p-tag *ngIf="filterForm.get('zona')?.value" [value]="'Zona: ' + getZonaLabel()" severity="success"></p-tag>
+      <p-tag *ngIf="filterForm.get('estado')?.value" [value]="'Estado: ' + getEstadoLabel()" severity="warning"></p-tag>
+      <p-tag *ngIf="filterForm.get('parquimetros')?.value?.length > 0" [value]="'Parquímetros: ' + getParquimetrosLabel()" severity="secondary"></p-tag>
+      <p-tag *ngIf="filterForm.get('conDiscrepancias')?.value" value="Con discrepancias" severity="danger"></p-tag>
+    </div>
+  </form>
+</p-card>

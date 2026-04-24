@@ -79,11 +79,21 @@
 
             &.active-route {
                 font-weight: 700;
-                color: #65A7DB;
+                color: #1f6fb2;
+                background-color: rgba(31, 111, 178, 0.12);
+
+                .layout-menuitem-icon {
+                    color: #1f6fb2;
+                }
             }
 
             &:hover {
-                background-color: var(--surface-hover);
+                background-color: #eef3f8;
+                color: #1f6fb2;
+
+                .layout-menuitem-icon {
+                    color: #1f6fb2;
+                }
             }
 
             &:focus {

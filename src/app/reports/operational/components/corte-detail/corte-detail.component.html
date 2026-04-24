@@ -1,0 +1,267 @@
+<p-card header="Detalles de Cortes" class="p-mb-4">
+  
+  <p-table 
+    [value]="cortes" 
+    responsiveLayout="scroll"
+    [paginator]="true" 
+    [rows]="10"
+    [globalFilterFields]="['alias']"
+    styleClass="p-datatable-sm">
+
+    <!-- Header -->
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 3rem"></th>
+        <th pSortableColumn="alias" style="width: 15%">
+          Parquímetro <p-sortIcon field="alias"></p-sortIcon>
+        </th>
+        <th pSortableColumn="fechaCorte" style="width: 15%">
+          Fecha Corte <p-sortIcon field="fechaCorte"></p-sortIcon>
+        </th>
+        <th pSortableColumn="estado" style="width: 12%">
+          Estado <p-sortIcon field="estado"></p-sortIcon>
+        </th>
+        <th pSortableColumn="totalIngresos" style="width: 15%">
+          Ingresos <p-sortIcon field="totalIngresos"></p-sortIcon>
+        </th>
+        <th pSortableColumn="cantidad" style="width: 10%">
+          Tickets <p-sortIcon field="cantidad"></p-sortIcon>
+        </th>
+        <th style="width: 15%; text-align: center">Discrepancia</th>
+        <th pSortableColumn="horasAbierto" style="width: 8%">
+          Horas <p-sortIcon field="horasAbierto"></p-sortIcon>
+        </th>
+      </tr>
+    </ng-template>
+
+    <!-- Body -->
+    <ng-template pTemplate="body" let-corte>
+      <ng-container>
+        <tr>
+          <td>
+            <button 
+              pButton 
+              pRipple 
+              type="button"
+              [icon]="isExpanded(corte) ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              class="p-button-rounded p-button-text p-button-plain"
+              (click)="toggleExpand(corte)">
+            </button>
+          </td>
+          <td style="width: 15%">
+            <strong>{{ corte.alias }}</strong>
+            <br>
+            <small class="text-muted">{{ corte.zona || 'Sin zona' }}</small>
+          </td>
+          <td style="width: 15%">
+            {{ formatDate(corte.fechaCorte) }}
+          </td>
+          <td style="width: 12%">
+            <p-tag 
+              [value]="corte.estado | uppercase"
+              [severity]="getEstadoBadgeSeverity(corte.estado)">
+            </p-tag>
+          </td>
+          <td style="width: 15%; text-align: right">
+            <strong>{{ formatCurrency(corte.totalIngresos) }}</strong>
+          </td>
+          <td style="width: 10%; text-align: center">
+            {{ corte.cantidad }}
+          </td>
+          <td style="width: 15%; text-align: center">
+            <span 
+              *ngIf="corte.discrepancia"
+              class="discrepancia-badge"
+              [style.backgroundColor]="getDiscrepanciaColor(corte) === 'red' ? '#ffebee' : (getDiscrepanciaColor(corte) === 'yellow' ? '#fff3e0' : '#e8f5e9')">
+              <i class="pi"
+                 [ngClass]="getDiscrepanciaColor(corte) === 'red' ? 'pi-exclamation-circle' : 'pi-info-circle'"
+                 [style.color]="getDiscrepanciaColor(corte)"></i>
+              {{ corte.discrepancia.porcentaje.toFixed(2) }}%
+            </span>
+            <span *ngIf="!corte.discrepancia" class="text-success">✓</span>
+          </td>
+          <td style="width: 8%; text-align: center">
+            <small *ngIf="corte.horasAbierto">{{ corte.horasAbierto }}h</small>
+            <small *ngIf="!corte.horasAbierto" class="text-muted">-</small>
+          </td>
+        </tr>
+
+        <tr *ngIf="isExpanded(corte)" class="expanded-row">
+          <td colspan="8">
+            <div class="expanded-detail">
+              <div class="desglose-section" *ngIf="corte.importes && corte.importes.length > 0">
+                <h4>
+                  <i class="pi pi-list"></i>
+                  Desglose de Importes
+                </h4>
+                <table class="importes-table">
+                  <thead>
+                    <tr>
+                      <th>Denominación</th>
+                      <th>Cantidad</th>
+                      <th>Valor Unit.</th>
+                      <th>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let importe of corte.importes">
+                      <td>{{ importe.denominacion }}</td>
+                      <td style="text-align: center">{{ importe.cantidad }}</td>
+                      <td style="text-align: right">{{ formatCurrency(importe.monto) }}</td>
+                      <td style="text-align: right"><strong>{{ formatCurrency(importe.total) }}</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="info-section">
+                <h4>
+                  <i class="pi pi-info-circle"></i>
+                  Información Adicional
+                </h4>
+                <p><strong>Usuario Responsable:</strong> {{ corte.usuarioResponsable || 'No asignado' }}</p>
+                <p *ngIf="corte.fechaCierre"><strong>Fecha Cierre Real:</strong> {{ formatDate(corte.fechaCierre) }}</p>
+              </div>
+
+              <div class="validaciones-section" *ngIf="corte.validacionesLocales && corte.validacionesLocales.length > 0">
+                <h4>
+                  <i class="pi pi-exclamation-circle"></i>
+                  Validaciones Detectadas
+                </h4>
+                <div class="validation-items">
+                  <p-message 
+                    *ngFor="let validacion of corte.validacionesLocales"
+                    [severity]="validacion.severidad === 'critica' ? 'error' : 'warn'"
+                    [text]="validacion.mensaje"
+                    styleClass="p-mb-2"
+                    [style.width]="'100%'">
+                  </p-message>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </ng-container>
+    </ng-template>
+
+    <!-- Empty message -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="8" style="text-align: center; padding: 2rem;">
+          <i class="pi pi-inbox" style="font-size: 2rem; color: #ccc;"></i>
+          <p style="color: #999; margin-top: 1rem;">
+            No hay cortes para los filtros seleccionados
+          </p>
+        </td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+
+</p-card>
+
+<style>
+  :host ::ng-deep {
+    .expanded-detail {
+      padding: 1.5rem;
+      background-color: #fafafa;
+      border-radius: 4px;
+    }
+
+    .desglose-section,
+    .info-section,
+    .validaciones-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .desglose-section:last-child,
+    .info-section:last-child,
+    .validaciones-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .expanded-detail h4 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      color: #0099CC;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .importes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .importes-table thead {
+      background-color: #f0f0f0;
+    }
+
+    .importes-table th,
+    .importes-table td {
+      padding: 0.75rem;
+      border-bottom: 1px solid #e0e0e0;
+      text-align: left;
+    }
+
+    .importes-table th {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .importes-table tbody tr:hover {
+      background-color: #fff9f9;
+    }
+
+    .info-section p {
+      margin: 0.5rem 0;
+      color: #666;
+    }
+
+    .validation-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .discrepancia-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 0.85rem;
+    }
+
+    .text-success {
+      color: #4CAF50;
+      font-weight: bold;
+    }
+
+    .text-muted {
+      color: #999;
+    }
+
+    .p-datatable-sm .p-datatable-thead > tr > th {
+      padding: 0.75rem 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .p-datatable-sm .p-datatable-tbody > tr > td {
+      padding: 0.75rem 0.5rem;
+      font-size: 0.9rem;
+    }
+  }
+
+  .p-mb-4 {
+    margin-bottom: 1.5rem;
+  }
+
+  .p-mb-2 {
+    margin-bottom: 0.5rem;
+  }
+</style>

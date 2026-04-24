@@ -1,0 +1,310 @@
+// Variables
+$danger-color: #F44336;
+$warning-color: #FF9800;
+$info-color: #FFC107;
+$success-color: #4CAF50;
+$primary-color: #2563eb;
+$text-dark: #1f2937;
+$text-muted: #64748b;
+$border-color: #e5e7eb;
+$surface: #ffffff;
+$surface-muted: #f8fafc;
+$surface-soft: #f3f6fb;
+
+// Mixins
+@mixin smooth-transition {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:host {
+  ::ng-deep {
+    .discrepancies-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      animation: fadeIn 0.4s ease-in;
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+
+      @media (max-width: 1024px) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-section {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid $border-color;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      background: $surface;
+
+      .p-card-header {
+        background: $surface;
+        border-bottom: 1px solid #eef2f7;
+      }
+
+      .card-header {
+        padding: 1rem 1.1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .header-title-group h4 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1rem;
+        font-weight: 700;
+        color: $text-dark;
+
+        i {
+          color: #ff4d3a;
+        }
+      }
+
+      .p-card-body {
+        padding: 1.15rem 1.25rem 1.35rem;
+        background-color: $surface;
+      }
+
+      .p-chart {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 0.25rem 0 0;
+        min-height: 315px;
+
+        canvas {
+          max-height: 320px;
+        }
+      }
+    }
+
+    .table-section {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid $border-color;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      background: $surface;
+
+      .p-card-header {
+        background: $surface;
+        border-bottom: 1px solid #eef2f7;
+      }
+
+      .p-card-body {
+        padding: 0;
+      }
+
+      .table-card-header {
+        padding: 0.95rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+
+        h4 {
+          margin: 0;
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          font-size: 1rem;
+          font-weight: 600;
+          color: #ff3b30;
+
+          i {
+            font-size: 1rem;
+          }
+        }
+
+        .header-actions {
+          display: flex;
+          align-items: center;
+          gap: 0.35rem;
+        }
+
+        .export-btn {
+          border: 1px solid #d7dce5;
+          border-radius: 8px;
+          color: #475569;
+          padding: 0.45rem 0.85rem;
+
+          &:hover:not(:disabled) {
+            background: #f8fafc;
+          }
+        }
+
+        .menu-btn {
+          color: #64748b;
+
+          &:hover {
+            background: #f8fafc;
+          }
+        }
+      }
+
+      .p-datatable {
+        margin: 0;
+        border: none;
+
+        .p-datatable-thead > tr > th {
+          background-color: $surface-soft;
+          font-weight: 600;
+          color: $text-dark;
+          padding: 0.95rem 0.8rem;
+          border-bottom: 1px solid $border-color;
+          font-size: 0.9rem;
+        }
+
+        .p-datatable-tbody > tr {
+          @include smooth-transition;
+          border-bottom: 1px solid $border-color;
+
+          &:hover {
+            background-color: #fafafa;
+          }
+
+          > td {
+            padding: 0.9rem 0.8rem;
+            color: $text-dark;
+            vertical-align: middle;
+          }
+        }
+
+        .p-paginator {
+          border: none;
+          border-top: 1px solid #eef2f7;
+          padding: 0.85rem 1rem;
+          background: $surface;
+        }
+      }
+    }
+
+    .text-muted {
+      color: $text-muted;
+    }
+
+    .text-danger {
+      color: $danger-color;
+    }
+
+    .w-full {
+      width: 100%;
+    }
+
+    .p-mt-3 {
+      margin-top: 1rem;
+    }
+
+    .percentage-badge {
+      display: inline-block;
+      padding: 0.28rem 0.72rem;
+      background-color: rgba($danger-color, 0.08);
+      color: $danger-color;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .p-tag {
+      padding: 0.32rem 0.7rem;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .empty-state-cell {
+      padding: 2.4rem 1rem !important;
+      text-align: center;
+
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.9rem;
+        color: $text-muted;
+
+        i {
+          font-size: 2.25rem;
+          color: #94a3b8;
+        }
+
+        p {
+          margin: 0;
+          font-size: 0.95rem;
+        }
+      }
+    }
+
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  :host ::ng-deep {
+    .content-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .chart-section {
+      .card-header {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .p-chart {
+        min-height: 300px;
+      }
+    }
+
+    .table-section {
+      .p-datatable {
+        font-size: 0.85rem;
+
+        .p-datatable-thead > tr > th,
+        .p-datatable-tbody > tr > td {
+          padding: 0.5rem;
+        }
+      }
+
+      .table-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  :host ::ng-deep {
+    .table-section {
+      .p-datatable {
+        font-size: 0.8rem;
+
+        .p-datatable-thead > tr > th,
+        .p-datatable-tbody > tr > td {
+          padding: 0.4rem;
+        }
+      }
+    }
+  }
+}
+

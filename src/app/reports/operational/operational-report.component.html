@@ -1,0 +1,239 @@
+<div class="operational-report-container">
+  
+  <!-- Header -->
+  <div class="report-header">
+    <div class="header-title">
+      <h1>
+        <i class="pi pi-chart-bar"></i>
+        Reporte Operativo
+      </h1>
+      <p class="subtitle">Análisis detallado de cortes operativos y desempeño</p>
+    </div>
+    
+    <div class="header-actions">
+      <button 
+        pButton 
+        type="button" 
+        icon="pi pi-refresh"
+        class="p-button-rounded p-button-text"
+        (click)="refreshData()"
+        [loading]="loading"
+        pTooltip="Refrescar datos"
+        tooltipPosition="bottom">
+      </button>
+      
+      <button 
+        pButton 
+        type="button" 
+        label="Exportar Excel"
+        icon="pi pi-download"
+        class="p-button-text p-button-info"
+        (click)="exportReportData()"
+        [disabled]="!cortes || cortes.length === 0">
+      </button>
+      
+      <button 
+        pButton 
+        type="button" 
+        label="Descargar PDF"
+        icon="pi pi-file-pdf"
+        class="p-button-text p-button-danger"
+        (click)="downloadPDF()"
+        [disabled]="!cortes || cortes.length === 0">
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast para notificaciones -->
+  <p-toast 
+    position="top-right"
+    [baseZIndex]="5000">
+  </p-toast>
+
+  <!-- Loading Skeleton -->
+  <div *ngIf="loading" class="loading-skeleton">
+    <p-skeleton height="150px" [borderRadius]="true" styleClass="p-mb-3"></p-skeleton>
+    <p-skeleton height="300px" [borderRadius]="true" styleClass="p-mb-3"></p-skeleton>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading" class="report-content">
+    
+    <!-- Filtros -->
+    <app-filter-operational 
+      (filtersChanged)="onFiltersChanged($event)"
+      [initialFilters]="filtros">
+    </app-filter-operational>
+
+    <p-divider></p-divider>
+
+    <!-- Tabs -->
+    <p-tabView [(activeIndex)]="activeTab" styleClass="report-tabs">
+      
+      <!-- Tab 1: Resumen -->
+      <p-tabPanel header="Resumen Estadístico" leftIcon="pi pi-chart-pie">
+        <app-summary-stats 
+          [estadisticas]="estadisticas"
+          [cortes]="cortes"
+          (viewDetails)="goToCorteDetails()">
+        </app-summary-stats>
+      </p-tabPanel>
+
+      <!-- Tab 2: Detalles de Cortes -->
+      <p-tabPanel header="Detalles de Cortes" leftIcon="pi pi-list">
+        <app-corte-detail 
+          [cortes]="cortes">
+        </app-corte-detail>
+      </p-tabPanel>
+
+      <!-- Tab 3: Análisis de Discrepancias -->
+      <p-tabPanel header="Discrepancias" leftIcon="pi pi-exclamation-triangle">
+        <app-discrepancies 
+          [cortes]="cortes">
+        </app-discrepancies>
+      </p-tabPanel>
+
+      <!-- Tab 4: Tendencias -->
+      <p-tabPanel header="Tendencias" leftIcon="pi pi-chart-line">
+        <app-trend-chart 
+          [cortes]="cortes"
+          [filtros]="filtros">
+        </app-trend-chart>
+      </p-tabPanel>
+
+    </p-tabView>
+
+  </div>
+
+</div>
+
+<style>
+  :host ::ng-deep {
+    .operational-report-container {
+      padding: 1.5rem;
+      background-color: #ffffff;
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid #e0e0e0;
+
+      .header-title {
+        flex: 1;
+
+        h1 {
+          margin: 0 0 0.5rem 0;
+          color: #0099CC;
+          font-size: 1.8rem;
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          
+          i {
+            font-size: 2rem;
+          }
+        }
+
+        .subtitle {
+          margin: 0;
+          color: #666;
+          font-size: 0.95rem;
+        }
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+    }
+
+    .loading-skeleton {
+      padding: 2rem;
+    }
+
+    .report-content {
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .report-tabs {
+      .p-tabview-nav {
+        border-bottom: 2px solid #e0e0e0;
+      }
+
+      .p-tabview-panels {
+        padding: 1.5rem 0;
+      }
+
+      .p-tabview-nav-link {
+        padding: 1rem;
+        color: #666;
+        font-weight: 500;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s ease;
+
+        &:hover {
+          color: #0099CC;
+        }
+
+        &.p-tabview-nav-link-active {
+          color: #0099CC;
+          border-bottom-color: #0099CC;
+        }
+
+        i {
+          margin-right: 0.5rem;
+        }
+      }
+    }
+
+    .p-divider {
+      margin: 2rem 0;
+    }
+
+    // Responsive
+    @media (max-width: 768px) {
+      .operational-report-container {
+        padding: 1rem;
+      }
+
+      .report-header {
+        flex-direction: column;
+        gap: 1rem;
+
+        .header-title {
+          h1 {
+            font-size: 1.4rem;
+          }
+        }
+
+        .header-actions {
+          width: 100%;
+          flex-wrap: wrap;
+        }
+      }
+
+      .report-tabs {
+        .p-tabview-nav-link {
+          padding: 0.75rem 0.5rem;
+          font-size: 0.9rem;
+        }
+      }
+    }
+  }
+</style>

@@ -1,0 +1,144 @@
+<div class="executive-filters-container">
+  <p-card [header]="'Filtros de Búsqueda'" styleClass="p-mb-4">
+    
+    <form [formGroup]="filterForm" class="filter-form">
+      
+      <!-- Fila 1: Presets de fecha -->
+      <div class="filter-row">
+        <label class="filter-label">Período Rápido:</label>
+        <div class="preset-buttons">
+          <button 
+            *ngFor="let preset of dateRangePresets | keyvalue"
+            pButton 
+            [type]="'button'"
+            [label]="preset.value"
+            [class.p-button-secondary]="selectedPreset !== preset.key"
+            [class.p-button-primary]="selectedPreset === preset.key"
+            (click)="applyPreset(preset.key)"
+            class="p-button-sm p-mr-2">
+          </button>
+        </div>
+      </div>
+
+      <!-- Fila 2: Rango personalizado -->
+      <div class="filter-row p-mt-3">
+        <div class="filter-group">
+          <label for="fechaInicio" class="filter-label">Fecha Inicio:</label>
+          <input 
+            id="fechaInicio"
+            type="date" 
+            formControlName="fechaInicio"
+            class="p-inputtext-sm p-d-block"
+            style="width: 100%;">
+        </div>
+
+        <div class="filter-group p-ml-3">
+          <label for="fechaFin" class="filter-label">Fecha Fin:</label>
+          <input 
+            id="fechaFin"
+            type="date" 
+            formControlName="fechaFin"
+            class="p-inputtext-sm p-d-block"
+            style="width: 100%;">
+        </div>
+      </div>
+
+      <!-- Error de rango de fechas -->
+      <div *ngIf="filterForm.hasError('dateRangeInvalid') || filterForm.hasError('dateRangeTooLarge')" 
+           class="p-text-danger p-mt-2">
+        <i class="pi pi-exclamation-circle p-mr-2"></i>
+        {{ dateRangeError }}
+      </div>
+
+      <!-- Fila 3: Filtros adicionales -->
+      <div class="filter-row p-mt-3">
+        <div class="filter-group">
+          <p-checkbox 
+            [(ngModel)]="filterForm.value.soloConMovimiento"
+            formControlName="soloConMovimiento"
+            label="Solo con movimiento"
+            [binary]="true">
+          </p-checkbox>
+        </div>
+
+        <div class="filter-group p-ml-3">
+          <p-checkbox 
+            [(ngModel)]="filterForm.value.incluirAbiertos"
+            formControlName="incluirAbiertos"
+            label="Incluir cortes abiertos"
+            [binary]="true">
+          </p-checkbox>
+        </div>
+
+        <div class="filter-group p-ml-3">
+          <p-checkbox 
+            [(ngModel)]="filterForm.value.incluirAnulados"
+            formControlName="incluirAnulados"
+            label="Incluir cortes anulados"
+            [binary]="true">
+          </p-checkbox>
+        </div>
+      </div>
+
+    </form>
+
+  </p-card>
+</div>
+
+<style>
+  .filter-form {
+    padding: 0;
+  }
+
+  .filter-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-weight: 500;
+    margin-right: 1rem;
+    min-width: 120px;
+  }
+
+  .filter-group {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .preset-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .p-text-danger {
+    color: #F44336;
+  }
+
+  .p-mr-2 {
+    margin-right: 0.5rem;
+  }
+
+  .p-ml-3 {
+    margin-left: 1rem;
+  }
+
+  .p-mt-2 {
+    margin-top: 0.5rem;
+  }
+
+  .p-mt-3 {
+    margin-top: 1rem;
+  }
+
+  .p-mb-4 {
+    margin-bottom: 1.5rem;
+  }
+
+  .p-d-block {
+    display: block;
+  }
+</style>

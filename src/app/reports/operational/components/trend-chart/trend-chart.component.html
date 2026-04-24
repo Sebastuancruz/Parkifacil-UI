@@ -1,0 +1,293 @@
+<div class="trend-container">
+  
+  <!-- KPIs de Tendencias -->
+  <div class="trend-kpi-grid">
+    <div class="kpi-card success">
+      <div class="kpi-icon"><i class="pi pi-chart-line"></i></div>
+      <div class="kpi-content">
+        <p class="kpi-label">Total Ingresos</p>
+        <p class="kpi-value">{{ formatCurrency(getTotalIngresos()) }}</p>
+        <p class="kpi-detail">En período seleccionado</p>
+      </div>
+    </div>
+
+    <div class="kpi-card info">
+      <div class="kpi-icon"><i class="pi pi-chart-bar"></i></div>
+      <div class="kpi-content">
+        <p class="kpi-label">Promedio Diario</p>
+        <p class="kpi-value">{{ formatCurrency(getPromedioIngresos()) }}</p>
+        <p class="kpi-detail">{{ trendData.length }} días</p>
+      </div>
+    </div>
+
+    <div class="kpi-card" [ngClass]="getTendencia()">
+      <div class="kpi-icon">
+        <i class="pi" [ngClass]="getTendencia() === 'positiva' ? 'pi-arrow-up' : 'pi-arrow-down'"></i>
+      </div>
+      <div class="kpi-content">
+        <p class="kpi-label">Tendencia</p>
+        <p class="kpi-value">{{ getTendencia() | titlecase }}</p>
+        <p class="kpi-detail">Comparación períodos</p>
+      </div>
+    </div>
+
+    <div class="kpi-card warning">
+      <div class="kpi-icon"><i class="pi pi-calendar"></i></div>
+      <div class="kpi-content">
+        <p class="kpi-label">Período</p>
+        <p class="kpi-value">{{ trendData.length }}</p>
+        <p class="kpi-detail">Registros de datos</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles -->
+  <p-card class="controls-card">
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <h4>
+          <i class="pi pi-sliders-h"></i>
+          Opciones de Análisis
+        </h4>
+      </div>
+    </ng-template>
+
+    <div class="controls-grid">
+      <div class="control-group">
+        <label>Período</label>
+        <p-dropdown 
+          [(ngModel)]="selectedPeriod"
+          [options]="periodOptions"
+          placeholder="Seleccionar período"
+          optionLabel="label"
+          optionValue="value"
+          (onChange)="onPeriodChange()">
+        </p-dropdown>
+      </div>
+
+      <div class="control-group">
+        <label>Zona</label>
+        <p-dropdown 
+          [(ngModel)]="selectedZone"
+          [options]="zonas"
+          [showClear]="true"
+          placeholder="Todas las zonas"
+          optionLabel="label"
+          optionValue="value"
+          (onChange)="onZoneChange()">
+        </p-dropdown>
+      </div>
+
+      <div class="control-actions">
+        <button 
+          pButton 
+          type="button"
+          [icon]="comparationMode ? 'pi pi-check' : 'pi pi-plus'"
+          [label]="comparationMode ? 'Comparación Activa' : 'Activar Comparación'"
+          class="p-button-sm"
+          (click)="toggleComparation()">
+        </button>
+
+        <button 
+          pButton 
+          type="button"
+          icon="pi pi-download"
+          label="Exportar"
+          class="p-button-sm p-button-info"
+          (click)="exportTrendData()">
+        </button>
+      </div>
+    </div>
+  </p-card>
+
+  <!-- Gráfico Principal de Línea -->
+  <p-card class="main-chart-card" *ngIf="lineChartData">
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <h4>
+          <i class="pi pi-chart-line"></i>
+          Tendencia de Ingresos
+        </h4>
+      </div>
+    </ng-template>
+
+    <p-chart type="line" [data]="lineChartData" [options]="lineChartOptions"></p-chart>
+  </p-card>
+
+  <!-- Gráficos Secundarios -->
+  <div class="secondary-charts-grid">
+    <!-- Gráfico de Cantidad de Cortes -->
+    <p-card class="chart-card" *ngIf="dailyChartData">
+      <ng-template pTemplate="header">
+        <div class="card-header">
+          <h4>
+            <i class="pi pi-list"></i>
+            Cantidad de Cortes
+          </h4>
+        </div>
+      </ng-template>
+
+      <p-chart type="bar" [data]="dailyChartData" [options]="barChartOptions"></p-chart>
+    </p-card>
+
+    <!-- Gráfico por Zonas -->
+    <p-card class="chart-card" *ngIf="zoneChartData">
+      <ng-template pTemplate="header">
+        <div class="card-header">
+          <h4>
+            <i class="pi pi-map"></i>
+            Ingresos por Zona
+          </h4>
+        </div>
+      </ng-template>
+
+      <p-chart type="bar" [data]="zoneChartData" [options]="barChartOptions"></p-chart>
+    </p-card>
+  </div>
+
+  <!-- Tabla de Datos Detallados -->
+  <p-card class="data-table-card">
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <h4>
+          <i class="pi pi-table"></i>
+          Datos Detallados de Tendencias
+        </h4>
+      </div>
+    </ng-template>
+
+    <p-table 
+      [value]="trendData"
+      responsiveLayout="scroll"
+      [paginator]="true"
+      [rows]="10"
+      styleClass="p-datatable-sm">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 20%; text-align: center">Fecha</th>
+          <th style="width: 30%; text-align: right">Ingresos Totales</th>
+          <th style="width: 20%; text-align: center">Cantidad de Cortes</th>
+          <th style="width: 30%; text-align: right">Promedio por Corte</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-row>
+        <tr>
+          <td style="width: 20%; text-align: center">
+            <strong>{{ row.fecha | date: 'dd/MM/yyyy' }}</strong>
+          </td>
+          <td style="width: 30%; text-align: right">
+            <span class="amount-badge success">{{ formatCurrency(row.ingresos) }}</span>
+          </td>
+          <td style="width: 20%; text-align: center">
+            <p-tag [value]="row.cantidad" severity="info"></p-tag>
+          </td>
+          <td style="width: 30%; text-align: right">
+            {{ formatCurrency(row.promedio) }}
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="4" style="text-align: center; padding: 2rem;">
+            <i class="pi pi-inbox" style="font-size: 2rem; color: #ccc;"></i>
+            <p style="color: #999; margin-top: 1rem;">No hay datos de tendencias disponibles</p>
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+  </p-card>
+
+</div>
+
+<style>
+  :host ::ng-deep {
+    .trend-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card-header {
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, #0099CC 0%, #006699 100%);
+      color: white;
+      border-radius: 8px 8px 0 0;
+
+      h4 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1rem;
+      }
+    }
+
+    .kpi-card {
+      padding: 1.5rem;
+      border-radius: 8px;
+      border-left: 4px solid;
+      display: flex;
+      gap: 1.5rem;
+
+      &.success { border-left-color: #4CAF50; }
+      &.info { border-left-color: #0099CC; }
+      &.positiva { border-left-color: #4CAF50; }
+      &.negativa { border-left-color: #FF9800; }
+      &.warning { border-left-color: #FFC107; }
+    }
+
+    .amount-badge {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      font-weight: 600;
+      color: white;
+
+      &.success {
+        background-color: #4CAF50;
+      }
+    }
+
+    .p-chart {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem 0;
+      min-height: 350px;
+    }
+
+    .secondary-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      label {
+        font-weight: 600;
+        color: #333;
+        font-size: 0.9rem;
+      }
+    }
+
+    .control-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+  }
+</style>

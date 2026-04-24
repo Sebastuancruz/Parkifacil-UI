@@ -1,0 +1,119 @@
+<p-card header="Desglose Diario" class="p-mb-4">
+  
+  <p-table 
+    [value]="dailyData" 
+    responsiveLayout="scroll"
+    [paginator]="true" 
+    [rows]="10"
+    [globalFilterFields]="['fecha']"
+    styleClass="p-datatable-sm">
+    
+    <!-- Header -->
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="fecha" style="width: 20%">
+          Fecha <p-sortIcon field="fecha"></p-sortIcon>
+        </th>
+        <th pSortableColumn="ingresos" style="width: 20%">
+          Ingresos <p-sortIcon field="ingresos"></p-sortIcon>
+        </th>
+        <th pSortableColumn="tickets" style="width: 15%">
+          Tickets <p-sortIcon field="tickets"></p-sortIcon>
+        </th>
+        <th pSortableColumn="metrosUtilizados" style="width: 15%">
+          Metros <p-sortIcon field="metrosUtilizados"></p-sortIcon>
+        </th>
+        <th pSortableColumn="ingresoPromedioPorMetro" style="width: 20%">
+          Promedio/Metro <p-sortIcon field="ingresoPromedioPorMetro"></p-sortIcon>
+        </th>
+        <th pSortableColumn="variacionDiaria" style="width: 10%">
+          Variación % <p-sortIcon field="variacionDiaria"></p-sortIcon>
+        </th>
+      </tr>
+    </ng-template>
+
+    <!-- Body -->
+    <ng-template pTemplate="body" let-day>
+      <tr>
+        <td style="width: 20%">
+          <strong>{{ formatDate(day.fecha) }}</strong>
+        </td>
+        <td style="width: 20%">
+          {{ formatCurrency(day.ingresos) }}
+        </td>
+        <td style="width: 15%; text-align: center;">
+          {{ day.tickets }}
+        </td>
+        <td style="width: 15%; text-align: center;">
+          {{ day.metrosUtilizados }}
+        </td>
+        <td style="width: 20%">
+          {{ formatCurrency(day.ingresoPromedioPorMetro) }}
+        </td>
+        <td style="width: 10%">
+          <span [ngClass]="getVariationClass(day.variacionDiaria)" class="variation-badge">
+            <i [class]="'pi ' + getVariationIcon(day.variacionDiaria)"></i>
+            {{ day.variacionDiaria }}%
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty message -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6" style="text-align: center; padding: 2rem;">
+          <i class="pi pi-inbox" style="font-size: 2rem; color: #ccc;"></i>
+          <p style="color: #999; margin-top: 1rem;">
+            No hay datos disponibles para el rango de fechas seleccionado
+          </p>
+        </td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+
+</p-card>
+
+<style>
+  :host ::ng-deep {
+    .variation-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .variation-badge.positive {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .variation-badge.negative {
+      background-color: #ffebee;
+      color: #c62828;
+    }
+
+    .variation-badge.neutral {
+      background-color: #f5f5f5;
+      color: #616161;
+    }
+
+    .p-datatable-sm .p-datatable-thead > tr > th {
+      padding: 0.75rem 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .p-datatable-sm .p-datatable-tbody > tr > td {
+      padding: 0.75rem 0.5rem;
+      font-size: 0.9rem;
+    }
+  }
+
+  .p-mb-4 {
+    margin-bottom: 1.5rem;
+  }
+</style>

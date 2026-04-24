@@ -1,0 +1,120 @@
+<div class="discrepancies-container">
+  <div class="content-grid">
+    <p-card class="chart-section" *ngIf="discrepanciasChartData">
+      <ng-template pTemplate="header">
+        <div class="card-header">
+          <div class="header-title-group">
+            <h4>
+              <i class="pi pi-chart-bar"></i>
+              Distribución por Severidad
+            </h4>
+          </div>
+        </div>
+      </ng-template>
+      
+      <p-chart type="bar" [data]="discrepanciasChartData" [options]="chartOptions"></p-chart>
+    </p-card>
+  </div>
+
+  <p-card class="table-section">
+    <ng-template pTemplate="header">
+      <div class="table-card-header">
+        <h4>
+          <i class="pi pi-table"></i>
+          Discrepancias Detectadas ({{ filteredDiscrepancias.length }})
+        </h4>
+        <div class="header-actions">
+          <button 
+            pButton 
+            type="button"
+            label="Exportar"
+            icon="pi pi-download"
+            class="p-button-text p-button-sm export-btn"
+            (click)="generateReport()"
+            [disabled]="filteredDiscrepancias.length === 0">
+          </button>
+          <button pButton type="button" icon="pi pi-ellipsis-v" class="p-button-text p-button-rounded menu-btn"></button>
+        </div>
+      </div>
+    </ng-template>
+
+    <p-table 
+      [value]="filteredDiscrepancias"
+      responsiveLayout="scroll"
+      [paginator]="true"
+      [rows]="10"
+      styleClass="p-datatable-sm">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 15%">Parquímetro</th>
+          <th style="width: 12%">Zona</th>
+          <th style="width: 10%; text-align: center">Diferencia</th>
+          <th style="width: 10%; text-align: center">%</th>
+          <th style="width: 12%; text-align: center">Severidad</th>
+          <th style="width: 20%">Causa Probable</th>
+          <th style="width: 12%; text-align: center">Estado</th>
+          <th style="width: 9%; text-align: center">Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-discrepancia>
+        <tr>
+          <td style="width: 15%">
+            <strong>{{ discrepancia.alias }}</strong>
+            <br>
+            <small class="text-muted">{{ formatDate(discrepancia.fechaCorte) }}</small>
+          </td>
+          <td style="width: 12%">{{ discrepancia.zona || '-' }}</td>
+          <td style="width: 10%; text-align: center">
+            <strong class="text-danger">{{ formatCurrency(discrepancia.diferencia) }}</strong>
+          </td>
+          <td style="width: 10%; text-align: center">
+            <span class="percentage-badge">{{ discrepancia.porcentaje.toFixed(2) }}%</span>
+          </td>
+          <td style="width: 12%; text-align: center">
+            <p-tag 
+              [value]="discrepancia.severidad | uppercase"
+              [severity]="discrepancia.severidad"
+              [icon]="'pi ' + getSeverityIcon(discrepancia.severidad)">
+            </p-tag>
+          </td>
+          <td style="width: 20%">
+            <small>{{ discrepancia.causa }}</small>
+          </td>
+          <td style="width: 12%; text-align: center">
+            <p-tag 
+              [value]="discrepancia.estado | titlecase"
+              [severity]="discrepancia.resuelta ? 'success' : 'info'">
+            </p-tag>
+          </td>
+          <td style="width: 9%; text-align: center">
+            <button 
+              pButton 
+              type="button"
+              [icon]="'pi ' + getStateIcon(discrepancia.estado)"
+              class="p-button-sm p-button-rounded p-button-text"
+              (click)="resolveDiscrepancy(discrepancia)"
+              [disabled]="discrepancia.resuelta"
+              pTooltip="Marcar como resuelta"
+              tooltipPosition="top">
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8" class="empty-state-cell">
+            <div class="empty-state">
+              <i class="pi pi-inbox"></i>
+              <p>No hay discrepancias disponibles.</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+  </p-card>
+
+</div>

@@ -1,0 +1,377 @@
+$primary-color: #2563eb;
+$primary-soft: #eff6ff;
+$border-color: #e5e7eb;
+$text-strong: #1f2937;
+$text-soft: #6b7280;
+$surface: #ffffff;
+$surface-muted: #f8fafc;
+
+:host {
+  display: block;
+
+  .loading-badge {
+    font-size: 0.72rem;
+    color: $text-soft;
+    margin-left: 0.35rem;
+    font-style: italic;
+  }
+
+  .selected-badge {
+    font-size: 0.72rem;
+    color: $primary-color;
+    margin-left: 0.35rem;
+    font-weight: 600;
+  }
+
+  ::ng-deep {
+    .report-filters-card {
+      border-radius: 10px;
+      border: 1px solid $border-color;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      margin-bottom: 1.5rem;
+
+      .p-card-body {
+        padding: 1.1rem 1.25rem;
+      }
+    }
+
+    .report-filters-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      border-bottom: 1px solid $border-color;
+      padding-bottom: 0.9rem;
+    }
+
+    .header-info {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+
+      .pi-filter {
+        color: $primary-color;
+        font-size: 1.2rem;
+        margin-top: 0.2rem;
+      }
+
+      h3 {
+        margin: 0;
+        color: $text-strong;
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+
+      p {
+        margin: 0.2rem 0 0;
+        color: $text-soft;
+        font-size: 0.9rem;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+
+      .p-button {
+        min-width: 130px;
+      }
+    }
+
+    .compact-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr)) auto auto;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .compact-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      width: 100%;
+      border: 1px solid $border-color;
+      background: $surface;
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      cursor: pointer;
+      text-align: left;
+
+      > .pi:first-child {
+        color: #64748b;
+      }
+
+      > div {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+
+        span {
+          color: $text-soft;
+          font-size: 0.78rem;
+          font-weight: 600;
+          line-height: 1.1;
+        }
+
+        strong {
+          color: $text-strong;
+          font-size: 0.88rem;
+          font-weight: 600;
+          line-height: 1.3;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+
+      > .pi:last-child {
+        color: #64748b;
+        margin-left: auto;
+        font-size: 0.75rem;
+      }
+
+      &:hover {
+        border-color: #cbd5e1;
+        background: $surface-muted;
+      }
+    }
+
+    .compact-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0 0.4rem;
+
+      span {
+        color: $text-soft;
+        font-size: 0.88rem;
+        white-space: nowrap;
+      }
+    }
+
+    .more-filters-btn {
+      border: none;
+      background: transparent;
+      color: $primary-color;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.2rem;
+      white-space: nowrap;
+    }
+
+    .expanded-panel {
+      border-top: 1px solid $border-color;
+      padding-top: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .filter-section {
+      border: 1px solid $border-color;
+      border-radius: 8px;
+      background: $surface;
+      overflow: visible;
+    }
+
+    .section-header {
+      width: 100%;
+      border: none;
+      background: $surface;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      color: $primary-color;
+      font-weight: 700;
+
+      span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .pi:last-child {
+        color: #64748b;
+      }
+    }
+
+    .section-content {
+      padding: 0.9rem;
+      border-top: 1px solid $border-color;
+    }
+
+    .period-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.8fr;
+      gap: 0.9rem;
+      align-items: end;
+    }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.9rem;
+      align-items: end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+
+      label {
+        margin: 0;
+        color: $text-strong;
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+    }
+
+    .quick-ranges {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+
+      label {
+        color: $text-strong;
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+    }
+
+    .quick-buttons {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .advanced-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        color: $text-strong;
+        cursor: pointer;
+
+        small {
+          color: $text-soft;
+          font-size: 0.82rem;
+        }
+      }
+    }
+
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding-top: 0.3rem;
+
+      .p-tag {
+        margin: 0;
+      }
+    }
+
+    .p-calendar,
+    .p-dropdown,
+    .p-multiselect {
+      width: 100%;
+    }
+
+    .parquimetros-multiselect {
+      width: 100%;
+    }
+
+    .p-multiselect-panel {
+      .p-multiselect-items .p-multiselect-item {
+        font-size: 0.9rem;
+      }
+
+      .p-checkbox {
+        margin-right: 0.5rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 1200px) {
+  :host ::ng-deep {
+    .compact-row {
+      grid-template-columns: repeat(3, minmax(160px, 1fr));
+    }
+
+    .period-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .quick-ranges {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  :host ::ng-deep {
+    .header-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .header-actions {
+      justify-content: flex-end;
+    }
+
+    .compact-row {
+      grid-template-columns: repeat(2, minmax(160px, 1fr));
+    }
+
+    .criteria-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  :host ::ng-deep {
+    .report-filters-card .p-card-body {
+      padding: 0.85rem;
+    }
+
+    .header-actions {
+      width: 100%;
+
+      .p-button {
+        flex: 1;
+      }
+    }
+
+    .compact-row {
+      grid-template-columns: 1fr;
+    }
+
+    .period-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .quick-buttons {
+      button {
+        flex: 1;
+      }
+    }
+  }
+}

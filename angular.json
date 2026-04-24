@@ -32,6 +32,10 @@
                         "styles": [
                             "src/styles.scss"
                         ],
+                        "allowedCommonJsDependencies": [
+                            "pdfmake/build/pdfmake",
+                            "pdfmake/build/vfs_fonts"
+                        ],
                         "scripts": []
                     },
                     "configurations": {

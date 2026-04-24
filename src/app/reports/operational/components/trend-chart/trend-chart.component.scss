@@ -1,0 +1,556 @@
+// Variables
+$primary-color: #0099CC;
+$success-color: #4CAF50;
+$warning-color: #FF9800;
+$info-color: #FFC107;
+$text-dark: #333;
+$text-muted: #666;
+$border-color: #e0e0e0;
+$background-light: #f5f5f5;
+
+// Mixins
+@mixin smooth-transition {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin gradient-bg($color) {
+  background: linear-gradient(135deg, rgba($color, 0.05) 0%, rgba($color, 0) 100%);
+}
+
+:host {
+  ::ng-deep {
+    .trend-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      animation: fadeIn 0.4s ease-in;
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    }
+
+    // Grid de KPIs
+    .trend-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    // Tarjeta KPI
+    .kpi-card {
+      padding: 1.5rem;
+      border-radius: 8px;
+      border-left: 4px solid;
+      display: flex;
+      gap: 1.5rem;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      @include smooth-transition;
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+      }
+
+      &.success {
+        border-left-color: $success-color;
+        @include gradient-bg($success-color);
+      }
+
+      &.info {
+        border-left-color: $primary-color;
+        @include gradient-bg($primary-color);
+      }
+
+      &.positiva {
+        border-left-color: $success-color;
+        @include gradient-bg($success-color);
+      }
+
+      &.negativa {
+        border-left-color: $warning-color;
+        @include gradient-bg($warning-color);
+      }
+
+      &.neutral {
+        border-left-color: #999;
+        @include gradient-bg(#999);
+      }
+
+      &.warning {
+        border-left-color: $warning-color;
+        @include gradient-bg($warning-color);
+      }
+
+      .kpi-icon {
+        @include flex-center;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background-color: rgba(0, 0, 0, 0.05);
+        font-size: 1.5rem;
+        flex-shrink: 0;
+
+        i {
+          @include smooth-transition;
+          color: $primary-color;
+
+          &.pi-arrow-up {
+            color: $success-color;
+          }
+
+          &.pi-arrow-down {
+            color: $warning-color;
+          }
+        }
+      }
+
+      &:hover .kpi-icon i {
+        transform: scale(1.1);
+      }
+
+      .kpi-content {
+        flex: 1;
+
+        .kpi-label {
+          margin: 0 0 0.5rem;
+          color: $text-muted;
+          font-size: 0.85rem;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          font-weight: 600;
+        }
+
+        .kpi-value {
+          margin: 0 0 0.25rem;
+          font-size: 1.8rem;
+          font-weight: 700;
+          color: $text-dark;
+          line-height: 1.2;
+        }
+
+        .kpi-detail {
+          margin: 0;
+          color: $text-muted;
+          font-size: 0.85rem;
+        }
+      }
+    }
+
+    // Tarjeta de Controles
+    .controls-card {
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+      .card-header {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, $primary-color 0%, darken($primary-color, 10%) 100%);
+        color: white;
+        border-radius: 8px 8px 0 0;
+
+        h4 {
+          margin: 0;
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          font-size: 1rem;
+          font-weight: 600;
+
+          i {
+            font-size: 1.2rem;
+          }
+        }
+      }
+
+      .p-card-body {
+        padding: 1.5rem;
+      }
+    }
+
+    // Grid de Controles
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    // Grupo de Control
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      label {
+        font-weight: 600;
+        color: $text-dark;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .p-dropdown {
+        width: 100%;
+      }
+    }
+
+    // Acciones de Control
+    .control-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+
+      button {
+        @include smooth-transition;
+
+        &:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba($primary-color, 0.2);
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+    }
+
+    // Tarjeta de Gráfico Principal
+    .main-chart-card {
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      @include smooth-transition;
+
+      &:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      }
+
+      .card-header {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, $primary-color 0%, darken($primary-color, 10%) 100%);
+        color: white;
+        border-radius: 8px 8px 0 0;
+
+        h4 {
+          margin: 0;
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          font-size: 1rem;
+          font-weight: 600;
+
+          i {
+            font-size: 1.2rem;
+          }
+        }
+      }
+
+      .p-card-body {
+        padding: 1.5rem;
+        background-color: white;
+      }
+
+      .p-chart {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 1.5rem 0;
+        min-height: 400px;
+
+        canvas {
+          max-height: 450px;
+        }
+      }
+    }
+
+    // Grid de Gráficos Secundarios
+    .secondary-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+
+    // Tarjeta de Gráfico
+    .chart-card {
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      @include smooth-transition;
+
+      &:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      }
+
+      .card-header {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, $primary-color 0%, darken($primary-color, 10%) 100%);
+        color: white;
+        border-radius: 8px 8px 0 0;
+
+        h4 {
+          margin: 0;
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          font-size: 1rem;
+          font-weight: 600;
+
+          i {
+            font-size: 1.2rem;
+          }
+        }
+      }
+
+      .p-card-body {
+        padding: 1.5rem;
+        background-color: white;
+      }
+
+      .p-chart {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem 0;
+        min-height: 350px;
+
+        canvas {
+          max-height: 400px;
+        }
+      }
+    }
+
+    // Tarjeta de Tabla de Datos
+    .data-table-card {
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+      .card-header {
+        padding: 1rem 1.5rem;
+        background: linear-gradient(135deg, $primary-color 0%, darken($primary-color, 10%) 100%);
+        color: white;
+        border-radius: 8px 8px 0 0;
+
+        h4 {
+          margin: 0;
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          font-size: 1rem;
+          font-weight: 600;
+
+          i {
+            font-size: 1.2rem;
+          }
+        }
+      }
+
+      .p-card-body {
+        padding: 0;
+      }
+
+      .p-datatable {
+        margin: 0;
+        border: none;
+
+        .p-datatable-thead > tr > th {
+          background-color: $background-light;
+          font-weight: 600;
+          color: $text-dark;
+          padding: 1rem 0.75rem;
+          border-bottom: 2px solid $border-color;
+        }
+
+        .p-datatable-tbody > tr {
+          @include smooth-transition;
+          border-bottom: 1px solid $border-color;
+
+          &:hover {
+            background-color: #fafafa;
+          }
+
+          > td {
+            padding: 0.75rem;
+            color: $text-dark;
+            vertical-align: middle;
+          }
+        }
+
+        .p-datatable-footer {
+          padding: 1rem;
+          background-color: $background-light;
+          border-top: 2px solid $border-color;
+        }
+      }
+    }
+
+    // Badge de Cantidad
+    .amount-badge {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      font-weight: 600;
+      color: white;
+      @include smooth-transition;
+
+      &.success {
+        background-color: $success-color;
+
+        &:hover {
+          background-color: darken($success-color, 10%);
+        }
+      }
+    }
+
+    // PrimeNG Overrides
+    .p-card {
+      border: none;
+
+      &:not(:has(.card-header)) {
+        .p-card-body {
+          padding: 1.5rem;
+        }
+      }
+    }
+
+    .p-tag {
+      padding: 0.4rem 0.75rem;
+      font-weight: 500;
+      font-size: 0.85rem;
+    }
+
+    .p-dropdown {
+      width: 100%;
+    }
+
+    // Botones
+    .p-button {
+      @include smooth-transition;
+
+      &.p-button-info {
+        background-color: $primary-color;
+
+        &:hover:not(:disabled) {
+          background-color: darken($primary-color, 10%);
+        }
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 1024px) {
+  :host ::ng-deep {
+    .secondary-charts-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .controls-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  :host ::ng-deep {
+    .trend-container {
+      gap: 1rem;
+    }
+
+    .trend-kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .kpi-card {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 1rem;
+      gap: 1rem;
+    }
+
+    .kpi-icon {
+      width: 50px !important;
+      height: 50px !important;
+      font-size: 1.2rem !important;
+    }
+
+    .kpi-content {
+      .kpi-value {
+        font-size: 1.4rem;
+      }
+    }
+
+    .controls-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .main-chart-card,
+    .chart-card {
+      .p-chart {
+        min-height: 300px;
+      }
+    }
+
+    .data-table-card {
+      .p-datatable {
+        font-size: 0.85rem;
+
+        .p-datatable-thead > tr > th,
+        .p-datatable-tbody > tr > td {
+          padding: 0.5rem;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  :host ::ng-deep {
+    .trend-kpi-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .controls-grid {
+      grid-template-columns: 1fr;
+
+      .control-actions {
+        justify-content: space-between;
+      }
+    }
+
+    .data-table-card {
+      .p-datatable {
+        font-size: 0.8rem;
+
+        .p-datatable-thead > tr > th,
+        .p-datatable-tbody > tr > td {
+          padding: 0.4rem;
+        }
+      }
+    }
+  }
+}
+

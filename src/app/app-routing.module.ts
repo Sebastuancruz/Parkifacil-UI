@@ -65,7 +65,8 @@ import { TicketSalesClosureComponent } from './ticket-sales/components/ticket-sa
                     { path: 'configuracion-tiempo', component: TimezoneComponent},
                     { path: 'parquimetros-catalogo', component: ParkingMetersCatalogComponent},
                     { path: 'corte-caja', component: CashRegisterClosingComponent},
-                    { path: 'corte-caja-ticket', component: TicketSalesClosureComponent}
+                    { path: 'corte-caja-ticket', component: TicketSalesClosureComponent},
+                    { path: 'reports', loadChildren: () => import('./reports/reports.module').then(m => m.ReportsModule) }
                 ]
             },{path: '**', redirectTo: '/notfound'}
             
