@@ -57,301 +57,61 @@ Situacion actual:
 
 ---
 
-## 2) Problemas detectados (reales)
-
-## 2.1 Arquitectura
-
-### A1. Servicio operativo monolitico
-Archivo:
-- src/app/core/services/operational-report.service.ts
-
-Problema:
-- El servicio mezcla: consumo HTTP, mapeo de respuesta, filtros, calculo estadistico, generacion PDF/CSV, comparaciones y formateo.
-
-Impacto:
-- Dificulta pruebas unitarias.
-- Incrementa riesgo de regresion.
-- Complica evolucion de reportes ejecutivo/operativo por separado.
-
-### A2. Doble estrategia de autenticacion en requests
-Archivos:
-- src/app/auth/service/jwt-interceptor.service.ts
-- src/app/system/service/system.service.ts
-- src/app/ticket-sales/service/ticket-sales.service.ts
-- src/app/penalty-payment/service/penalty-payment.service.ts
-- src/app/catalog-users/service/catalogUsers.service.ts
-- src/app/timezone/timezone.service.ts
-
-Problema:
-- Existe interceptor JWT, pero varios servicios vuelven a construir Authorization manualmente en cada metodo.
-
-Estado actual:
-- Resuelto en servicios criticos de negocio mediante refactor para usar solo `JwtInterceptorService`.
-- Archivos corregidos:
-	- src/app/penalty-payment/service/penalty-payment.service.ts
-	- src/app/system/service/system.service.ts
-	- src/app/ticket-sales/service/ticket-sales.service.ts
-	- src/app/catalog-users/service/catalogUsers.service.ts
-	- src/app/timezone/timezone.service.ts
-
-Impacto:
-- Duplicacion de logica.
-- Mayor acoplamiento.
-- Mayor probabilidad de inconsistencias.
-
-### A3. Estado de sesion no centralizado
-Archivos representativos:
-- src/app/guards/login.guard.ts
-- src/app/layout/app.topbar.component.ts
-- src/app/layout/app.menu.component.ts
-- src/app/penalty-payment/components/penalty-payment/penalty-payment.component.ts
-- src/app/ticket-sales/components/ticket-sales/ticket-sales.component.ts
-
-Problema:
-- Lecturas directas de token, rol, id y nombre desde sessionStorage en multiples capas.
-
-Impacto:
-- Rompe separacion de responsabilidades.
-- Cambios de formato de sesion implican modificaciones en muchos archivos.
-
-### A4. Carga eager en casi todo el routing
-Archivo:
-- src/app/app-routing.module.ts
-
-Problema:
-- Solo reports usa lazy loading; la mayor parte de rutas se importa en arranque.
-
-Impacto:
-- Bundle inicial mas grande.
-- Tiempo de carga peor en entornos municipales con conectividad limitada.
-
-### A5. Codigo demo activo en modulo raiz
-Archivo:
-- src/app/app.module.ts
-
-Problema:
-- Services de demo de plantilla permanecen registrados en providers.
-
-Impacto:
-- Ruido de arquitectura.
-- Posible incremento de peso y complejidad innecesaria.
-
----
-
-## 2.2 Codigo y tipado
-
-### C1. Uso excesivo de any
-Archivos:
-- src/app/system/service/system.service.ts
-- src/app/penalty-payment/components/penalty-payment/penalty-payment.component.ts
-- src/app/pdfReport/*.ts
-- src/app/reports/* (parcial)
-
-Problema:
-- Multiples metodos y estructuras sin interfaces fuertes.
-
-Impacto:
-- Menor seguridad de tipos.
-- Errores detectados tarde.
-- Refactors mas riesgosos.
-
-### C2. Imports no usados
-Archivo:
-- src/app/penalty-payment/components/penalty-payment/penalty-payment.component.ts
-
-Problema:
-- Imports sin uso real permanecen en codigo.
-
-Impacto:
-- Deuda tecnica y ruido de mantenimiento.
-
-### C3. Suscripciones sin estrategia uniforme de limpieza
-Archivos:
-- penalty-payment y modulos legacy con subscribe directo.
-- reports/executive si aplica takeUntil.
-
-Problema:
-- No existe estandar unico de manejo de subscripciones.
-
-Impacto:
-- Riesgo de fugas de memoria y efectos tardios.
-
-### C4. Logs de consola en codigo de produccion
-Archivos representativos:
-- src/app/interceptors/api.interceptor.ts
-- src/app/layout/service/app.layout.service.ts
-- src/app/ticket-sales/components/ticket-sales/ticket-sales.component.ts
-- src/app/reports/executive/pages/executive-report-page/executive-report-page.component.ts
-
-Problema:
-- console.log y console.error para trazas operativas y datos funcionales.
-
-Impacto:
-- Ruido operativo.
-- Riesgo de exposicion de informacion en cliente.
-
----
-
-## 2.3 UX/UI (sistema administrativo)
-
-### U1. Tabla de multas con estilos inline repetidos
-Archivo:
-- src/app/penalty-payment/components/penalty-payment/penalty-payment.component.html
-
-Problema:
-- Width/min-width repetidos en multiples celdas dentro del template.
-
-Impacto:
-- Baja mantenibilidad visual.
-- Ajustes responsive costosos.
-
-### U2. Jerarquia visual y estados de tabla mejorables
-Archivo:
-- src/app/penalty-payment/components/penalty-payment/penalty-payment.component.html
-
-Problema:
-- Falta estandar de estados visuales para pagada/pendiente/condonada.
-- Filtros y acciones compiten en la misma banda visual.
-
-Impacto:
-- Lectura lenta para operacion diaria.
-- Mas clics y mayor carga cognitiva para caja/multas.
-
-### U3. Breadcrumbs hardcodeados
-Archivo:
-- penalty-payment.component.html (y patron similar en otros templates)
-
-Problema:
-- Breadcrumb manual en HTML, no basado en modelo reutilizable.
-
-Impacto:
-- Inconsistencia entre pantallas.
-- Mayor costo cuando cambian rutas.
-
-### U4. Falta de mensajes de estado vacio consistentes
-Problema:
-- En tablas legacy no siempre hay emptymessage claro.
-
-Impacto:
-- Usuario no distingue entre "sin datos" vs "error".
-
----
-
-## 2.4 Reportes (ejecutivo vs operativo)
-
-### R1. Mezcla de responsabilidades en operativo
-Archivo:
-- src/app/core/services/operational-report.service.ts
-
-Problema:
-- El servicio operativo cubre demasiadas funciones de dominio y presentacion.
-
-Impacto:
-- Cuesta separar vistas ejecutivas de operativas.
-
-### R2. Posible redundancia de filtrado
-Archivo:
-- src/app/core/services/operational-report.service.ts
-
-Problema:
-- Se envian filtros al backend y ademas se filtra en cliente.
-
-Impacto:
-- Inconsistencias potenciales entre cifras mostradas y fuente oficial.
-
-### R3. Carga de detalle no optimizada
-Archivo:
-- src/app/core/services/operational-report.service.ts
-
-Problema:
-- getCorteDetalle deriva del reporte completo para buscar un registro.
-
-Impacto:
-- Ineficiencia en escenarios con alto volumen.
-
----
-
-## 2.6 Actualizacion de avance (criticos ejecutados)
-
-Cambios aplicados en codigo:
-
-1. Refactor de autenticacion HTTP en 5 servicios:
-- Se elimino la mutacion manual de headers Authorization.
-- Se elimino `getToken()` en servicios donde solo se usaba para construir headers.
-- Se dejo al interceptor JWT como unica fuente para autenticacion de requests.
-
-2. Correccion de serializacion de fecha en pago de multas:
-- En `pagarMulta(...)` se sustituyo `paymentDate` directo por formato ISO (`yyyy-MM-dd`) para evitar URLs invalidas dependientes de locale.
-- Archivo: `src/app/penalty-payment/service/penalty-payment.service.ts`.
-
-3. Mitigacion de endpoint faltante de subsidio/descuento:
-- `getParametrosDescuentoSubsidio()` ahora usa fallback controlado con `catchError(() => of([]))`.
-- Evita ruptura de flujo si backend responde 404.
-
-4. Correcciones adicionales detectadas durante refactor:
-- Se corrigieron firmas `put/post` donde `httpOptions` se estaba enviando como body.
-- Ajustado en:
-	- `src/app/ticket-sales/service/ticket-sales.service.ts`
-	- `src/app/catalog-users/service/catalogUsers.service.ts`
-	- `src/app/timezone/timezone.service.ts`
-
-Validacion tecnica:
-- Compilacion frontend ejecutada con exito (`npm run build`).
-- Hash de build validado: `b03c67be0c7d9a81`.
-
-Estado de los criticos priorizados:
-
-- Critico JWT duplicado en servicios: RESUELTO.
-- Critico fecha en URL de pago de multa: RESUELTO.
-- Critico endpoint subsidio faltante: MITIGADO en frontend (pendiente implementacion backend para cierre definitivo).
-- Critico API_URL en environment.prod: VALIDADO (ya configurado en este proyecto).
-
----
-
-## 2.5 Configuracion e infraestructura frontend
-
-### I1. Configuracion de environments mejorable
-Archivos:
-- src/environments/environment.ts
-- src/environments/environment.prod.ts
-
-Problema:
-- Riesgo de divergencia de API_URL entre dev/prod por manejo manual de valores comentados.
-
-Estado actual:
-- `environment.prod.ts` actualmente SI contiene `API_URL` configurada.
-- Hallazgo se reclasifica como mejora de higiene de configuracion, no bloqueo critico inmediato.
-
-Impacto:
-- Errores de despliegue o builds inconsistentes.
-
-### I2. Sistema de diseno no formalizado
-Archivo:
-- src/styles.scss
-
-Problema:
-- Predominan imports de librerias y tema base, sin capa robusta de tokens propios (espaciado, tipografia, radios, escalas).
-
-Impacto:
-- Inconsistencias visuales y baja velocidad para evolucion UI empresarial.
-
----
-
-## 3) Resumen ejecutivo de hallazgos v3
-
-Conteo consolidado en este analisis:
-
-- Criticos: 3 pendientes + 2 resueltos + 1 mitigado
-- Urgentes: 13
-- Mejoras: 9
-- Total historico de hallazgos: 28
-
-Hallazgos mas determinantes para continuidad del sistema:
-1. Monolito de reportes operativos en un solo servicio.
-2. sessionStorage disperso y estado de sesion no centralizado.
-3. Bajo tipado en modulos operativos legacy.
-4. UX de tabla/filtros sin patron consistente para operacion administrativa.
-5. Carga y routing no optimizados para escalabilidad.
+## 2) Reporte tabular de hallazgos y estado
+
+### 2.1 Leyenda de semaforos
+
+| Semaforo | Significado |
+|---|---|
+| VERDE | Corregido, validado o ya cubierto en el codigo actual |
+| AMARILLO | Mitigado parcialmente o pendiente de cierre completo |
+| ROJO | Pendiente, con impacto real en arquitectura, UX o escalabilidad |
+
+### 2.2 Tabla maestra del reporte V3
+
+| ID | Categoria | Hallazgo | Archivo(s) principal(es) | Impacto principal | Semaforo | Estado actual | Accion recomendada |
+|---|---|---|---|---|---|---|---|
+| A1 | Arquitectura | Servicio operativo monolitico con multiples responsabilidades | `src/app/core/services/operational-report.service.ts` | Baja testabilidad y alto riesgo de regresion | ROJO | Pendiente | Separar en servicios de datos, mapeo, estadisticas y exportacion |
+| A2 | Arquitectura | Doble estrategia de autenticacion en requests | `src/app/auth/service/jwt-interceptor.service.ts`, `src/app/system/service/system.service.ts`, `src/app/ticket-sales/service/ticket-sales.service.ts`, `src/app/penalty-payment/service/penalty-payment.service.ts`, `src/app/catalog-users/service/catalogUsers.service.ts`, `src/app/timezone/timezone.service.ts` | Duplicacion y acoplamiento | VERDE | Corregido en 5 servicios criticos | Mantener `JwtInterceptorService` como unica fuente de Authorization |
+| A3 | Arquitectura | Estado de sesion no centralizado, con `sessionStorage` disperso | `src/app/guards/login.guard.ts`, `src/app/layout/app.topbar.component.ts`, `src/app/layout/app.menu.component.ts`, `src/app/penalty-payment/components/penalty-payment/penalty-payment.component.ts`, `src/app/ticket-sales/components/ticket-sales/ticket-sales.component.ts` | Alta dependencia transversal | ROJO | Pendiente | Crear facade/session state y eliminar accesos directos |
+| A4 | Arquitectura | Routing mayoritariamente eager | `src/app/app-routing.module.ts` | Bundle inicial grande | AMARILLO | Pendiente | Migrar features a `loadComponent` y `loadChildren` |
+| A5 | Arquitectura | Codigo demo activo en modulo raiz | `src/app/app.module.ts` | Ruido tecnico y peso innecesario | AMARILLO | Pendiente | Retirar providers y dependencias demo no usadas |
+| C1 | Codigo/Tipado | Uso excesivo de `any` | `src/app/system/service/system.service.ts`, `src/app/penalty-payment/components/penalty-payment/penalty-payment.component.ts`, `src/app/pdfReport/*.ts`, `src/app/reports/*` | Refactors fragiles y errores tardios | AMARILLO | Pendiente | Introducir interfaces DTO y modelos de dominio |
+| C2 | Codigo/Tipado | Imports no usados | `src/app/penalty-payment/components/penalty-payment/penalty-payment.component.ts` | Ruido de mantenimiento | AMARILLO | Pendiente | Eliminar imports muertos y endurecer lint |
+| C3 | Codigo/Tipado | Suscripciones sin estrategia uniforme de limpieza | Modulos legacy, especialmente `penalty-payment` | Riesgo de fugas de memoria | AMARILLO | Pendiente | Estandarizar con `takeUntilDestroyed` o patron equivalente |
+| C4 | Codigo/Tipado | Logs de consola en produccion | `src/app/interceptors/api.interceptor.ts`, `src/app/layout/service/app.layout.service.ts`, `src/app/ticket-sales/components/ticket-sales/ticket-sales.component.ts`, `src/app/reports/executive/pages/executive-report-page/executive-report-page.component.ts` | Exposicion de informacion y ruido operativo | AMARILLO | Pendiente | Limpiar logs o encapsularlos por entorno |
+| U1 | UX/UI | Tabla de multas con estilos inline repetidos | `src/app/penalty-payment/components/penalty-payment/penalty-payment.component.html` | Baja mantenibilidad visual | AMARILLO | Pendiente | Mover layout a SCSS y estandarizar columnas |
+| U2 | UX/UI | Jerarquia visual y estados de tabla mejorables | `src/app/penalty-payment/components/penalty-payment/penalty-payment.component.html` | Mayor carga cognitiva operativa | AMARILLO | Pendiente | Definir badges, estados y layout de filtros |
+| U3 | UX/UI | Breadcrumbs hardcodeados | Templates legacy, incluyendo `penalty-payment.component.html` | Inconsistencia entre pantallas | AMARILLO | Pendiente | Crear componente/modelo reutilizable de breadcrumb |
+| U4 | UX/UI | Falta de mensajes de estado vacio consistentes | Tablas legacy | Ambiguedad para el usuario | AMARILLO | Pendiente | Implementar empty states y errores visuales uniformes |
+| R1 | Reportes | Mezcla de responsabilidades en reporte operativo | `src/app/core/services/operational-report.service.ts` | Dificulta separar ejecutivo vs operativo | ROJO | Pendiente | Dividir por capa funcional |
+| R2 | Reportes | Filtrado redundante backend + cliente | `src/app/core/services/operational-report.service.ts` | Riesgo de inconsistencias en cifras | AMARILLO | Pendiente | Definir una sola fuente de verdad para filtros |
+| R3 | Reportes | Carga de detalle no optimizada | `src/app/core/services/operational-report.service.ts` | Ineficiencia con volumen alto | ROJO | Pendiente | Crear endpoint o consulta especifica para detalle |
+| R4 | Reportes | Default del filtro operativo debe iniciar en mes actual | `src/app/reports/operational/components/filter-operational/filter-operational.component.ts` | Mejor experiencia operativa y menos clics | VERDE | Corregido y compilado | Mantener default inicio de mes a hoy |
+| I1 | Infraestructura | Configuracion de environments con riesgo de divergencia | `src/environments/environment.ts`, `src/environments/environment.prod.ts` | Posibles errores de despliegue | VERDE | Validado: `environment.prod.ts` ya tiene `API_URL` | Mantener limpieza de configuracion y eliminar comentarios obsoletos |
+| I2 | Infraestructura | Sistema de diseno no formalizado | `src/styles.scss` | Inconsistencia visual y lentitud de evolucion | AMARILLO | Pendiente | Definir tokens base de color, espaciado y tipografia |
+| F1 | Front critico | Fecha en URL de pago de multa | `src/app/penalty-payment/service/penalty-payment.service.ts` | URLs invalidas por locale y formato | VERDE | Corregido a formato ISO `yyyy-MM-dd` | Mantener serializacion controlada |
+| F2 | Front critico | Endpoint subsidio faltante | `src/app/penalty-payment/service/penalty-payment.service.ts` | Error funcional silencioso | AMARILLO | Mitigado en frontend con fallback | Implementar endpoint backend y retirar fallback |
+
+### 2.3 Resumen ejecutivo por semaforo
+
+| Semaforo | Conteo | Situacion |
+|---|---|---|
+| VERDE | 5 | Corregido o validado en codigo y build |
+| AMARILLO | 11 | Riesgo parcialmente mitigado o pendiente de refactor |
+| ROJO | 4 | Pendiente con impacto estructural alto |
+
+### 2.4 Priorizacion recomendada
+
+| Prioridad | Tema | Semaforo | Motivo de prioridad | Siguiente paso |
+|---|---|---|---|---|
+| P1 | Estado de sesion centralizado | ROJO | Afecta multiples features y seguridad funcional | Crear facade/session service |
+| P1 | Servicio operativo monolitico | ROJO | Bloquea evolucion sana de reportes | Separar responsabilidades |
+| P1 | Carga de detalle no optimizada | ROJO | Riesgo de rendimiento con crecimiento de datos | Endpoint o consulta dedicada |
+| P2 | Endpoint subsidio-multa | AMARILLO | Flujo incompleto de descuentos/subsidios | Cierre backend |
+| P2 | Tipado estricto en modulos legacy | AMARILLO | Reduce defectos y acelera refactors | Reemplazar `any` |
+| P2 | Lazy loading de rutas legacy | AMARILLO | Mejora percepcion y tiempo de carga | Migrar rutas de features |
+| P3 | Consistencia UX tablas/filtros | AMARILLO | Impacta productividad diaria | Estandar visual reusable |
 
 ---
 
