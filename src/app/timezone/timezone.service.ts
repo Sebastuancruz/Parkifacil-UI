@@ -19,12 +19,7 @@ export class TimezoneService {
         })
   };
 
-  public getToken(){
-        return sessionStorage.getItem("token");
-  }
-
 getTimeZone(){
-    this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
     return this.http.get<any>(environment.API_URL + API_URLS.GET_TIMEZONE, this.httpOptions);
 }
 
@@ -32,8 +27,7 @@ setTimeZone(timezone){
       let params = new HttpParams()
       .set('timeZoneId', timezone);
 
-      this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-      return this.http.post<any>(environment.API_URL + API_URLS.SET_TIMEZONE + "?"+params,this.httpOptions);
+      return this.http.post<any>(environment.API_URL + API_URLS.SET_TIMEZONE + "?"+params, {}, this.httpOptions);
 }
 
 }

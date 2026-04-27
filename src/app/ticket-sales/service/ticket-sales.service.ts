@@ -70,77 +70,59 @@ export class TicketSaleService{
             })
       };
 
-      public getToken(){
-            return sessionStorage.getItem("token");
-      }
-
       getAgentesTicket(){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<any>(environment.API_URL + API_URLS.GET_AGENTES_TICKET, this.httpOptions);
       }
 
       postVentaPaquete(venta){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.post<any>(environment.API_URL + API_URLS.POST_VENTA_PAQUETE, venta, this.httpOptions);
       }
 
       getPaquetesSaldo(){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<any>(environment.API_URL + API_URLS.GET_PAQUETES_SALDO, this.httpOptions);
       }
 
       getCostos(){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<any>(environment.API_URL + API_URLS.GET_COSTOS, this.httpOptions);
       }
 
       postBitacoraVentas(bitacora:any){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.post<any>(environment.API_URL + API_URLS.POST_BITACORA_VENTAS, bitacora, this.httpOptions);
       }
 
       getCortes(month:number, year:number){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/listar" + `?mes=${month}&anio=${year}`, this.httpOptions);
       }
 
       postCorte(corte:any){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.post<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/registrar", corte, this.httpOptions);
       }
 
       getImportesByCorte(id:number){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<Importe[]>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/importe/" + id, this.httpOptions);
       }
 
       postImporte(importe:any){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.post<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/importe", importe, this.httpOptions);
       }
 
       putDeleteImporte(id:number){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/importe/eliminar/" + id, this.httpOptions);
+            return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/importe/eliminar/" + id, {}, this.httpOptions);
       }
 
       putDeleteCorte(id:number){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/eliminar/" + id, this.httpOptions);
+            return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/eliminar/" + id, {}, this.httpOptions);
       }
 
       putCerrarCorte(id:number){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/cerrar/" + id, this.httpOptions);
+            return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CORTE + "/cerrar/" + id, {}, this.httpOptions);
       }
 
       putCambiarStatusComision(id: number, status: boolean){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
-            return this.http.put<any>(environment.API_URL + `ventas/status-comision/${id}/${status}`, this.httpOptions);
+            return this.http.put<any>(environment.API_URL + `ventas/status-comision/${id}/${status}`, {}, this.httpOptions);
       }
 
       getCorteVendedores(month:number, year:number){
-            this.httpOptions.headers = this.httpOptions.headers.set('Authorization',`Bearer ${this.getToken()}`);
             return this.http.get<any>(environment.API_URL + API_URLS.VENDEDORES_CORTE + `?mes=${month}&anio=${year}`, this.httpOptions);
       }
 
