@@ -96,9 +96,11 @@ export class FilterOperationalComponent implements OnInit {
    * Inicializa el formulario reactivo
    */
   private initializeForm(): void {
+    const defaultDateRange = this.getCurrentMonthDateRange();
+
     this.filterForm = this.fb.group({
-      fechaInicio: [null],
-      fechaFin: [null],
+      fechaInicio: [defaultDateRange.fechaInicio],
+      fechaFin: [defaultDateRange.fechaFin],
       zona: [null],
       estado: [null],
       parquimetros: [[]],
@@ -110,9 +112,11 @@ export class FilterOperationalComponent implements OnInit {
    * Carga los filtros iniciales
    */
   private loadInitialFilters(): void {
+    const defaultDateRange = this.getCurrentMonthDateRange();
+
     this.filterForm.patchValue({
-      fechaInicio: this.initialFilters.fechaInicio || null,
-      fechaFin: this.initialFilters.fechaFin || null,
+      fechaInicio: this.initialFilters.fechaInicio || defaultDateRange.fechaInicio,
+      fechaFin: this.initialFilters.fechaFin || defaultDateRange.fechaFin,
       zona: this.initialFilters.zona || null,
       estado: this.initialFilters.estado || null,
       parquimetros: this.initialFilters.parquimetros || [],
@@ -150,9 +154,11 @@ export class FilterOperationalComponent implements OnInit {
    * Limpia todos los filtros
    */
   clearFilters(): void {
+    const defaultDateRange = this.getCurrentMonthDateRange();
+
     this.filterForm.reset({
-      fechaInicio: null,
-      fechaFin: null,
+      fechaInicio: defaultDateRange.fechaInicio,
+      fechaFin: defaultDateRange.fechaFin,
       zona: null,
       estado: null,
       parquimetros: [],
@@ -187,10 +193,21 @@ export class FilterOperationalComponent implements OnInit {
    * Restablece filtro de fecha
    */
   clearDateRange(): void {
+    const defaultDateRange = this.getCurrentMonthDateRange();
+
     this.filterForm.patchValue({
-      fechaInicio: null,
-      fechaFin: null
+      fechaInicio: defaultDateRange.fechaInicio,
+      fechaFin: defaultDateRange.fechaFin
     });
+  }
+
+  private getCurrentMonthDateRange(): { fechaInicio: Date; fechaFin: Date } {
+    const today = new Date();
+
+    return {
+      fechaInicio: new Date(today.getFullYear(), today.getMonth(), 1),
+      fechaFin: today
+    };
   }
 
   /**
