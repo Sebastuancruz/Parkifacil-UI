@@ -1,6 +1,6 @@
 import { TicketSalesComponent } from './ticket-sales/components/ticket-sales/ticket-sales.component';
 import { RouterModule } from '@angular/router';
-import { NgModule, Component } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { LoginComponent } from './auth/components/login/login.component';
 import { SignInComponent } from './auth/components/sign-in/sign-in.component';
 import { AppLayoutComponent } from './layout/app.layout.component';

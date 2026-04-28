@@ -1,5 +1,4 @@
-import { OnInit, inject } from '@angular/core';
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { LayoutService } from './service/app.layout.service';
 import { MenuItem, MessageService } from 'primeng/api';
 import { Router } from '@angular/router';

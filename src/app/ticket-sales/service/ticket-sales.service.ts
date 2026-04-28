@@ -60,7 +60,7 @@ export interface CorteVendedor{
 })
 export class TicketSaleService{
 
-      constructor(private http: HttpClient) {
+      constructor(private readonly http: HttpClient) {
 
       }
 
