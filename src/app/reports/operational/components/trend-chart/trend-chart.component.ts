@@ -100,7 +100,7 @@ export class TrendChartComponent implements OnInit {
       const cantidad = cortesList.length;
       
       return {
-        fecha: new Date(date),
+        fecha: new Date(date + 'T00:00:00'), // T00:00:00 sin Z → hora local, evita desfase UTC
         ingresos: totalIngresos,
         cantidad: cantidad,
         promedio: totalIngresos / cantidad

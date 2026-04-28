@@ -1,6 +1,6 @@
 <div class="discrepancies-container">
   <div class="content-grid">
-    <p-card class="chart-section" *ngIf="discrepanciasChartData">
+    <p-card class="chart-section" *ngIf="discrepanciasChartData && filteredDiscrepancias.length > 0; else compactEmptyChart">
       <ng-template pTemplate="header">
         <div class="card-header">
           <div class="header-title-group">
@@ -14,6 +14,26 @@
       
       <p-chart type="bar" [data]="discrepanciasChartData" [options]="chartOptions"></p-chart>
     </p-card>
+
+          <ng-template #compactEmptyChart>
+            <p-card class="chart-section compact-empty">
+              <ng-template pTemplate="header">
+                <div class="card-header">
+                  <div class="header-title-group">
+                    <h4>
+                      <i class="pi pi-chart-bar"></i>
+                      Distribución por Severidad
+                    </h4>
+                  </div>
+                </div>
+              </ng-template>
+
+              <div class="compact-empty-content">
+                <i class="pi pi-chart-bar"></i>
+                <p>No hay discrepancias para graficar en este período.</p>
+              </div>
+            </p-card>
+          </ng-template>
   </div>
 
   <p-card class="table-section">

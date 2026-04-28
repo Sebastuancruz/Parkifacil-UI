@@ -86,19 +86,19 @@
         </app-corte-detail>
       </p-tabPanel>
 
-      <!-- Tab 3: Análisis de Discrepancias -->
-      <p-tabPanel header="Discrepancias" leftIcon="pi pi-exclamation-triangle">
-        <app-discrepancies 
-          [cortes]="cortes">
-        </app-discrepancies>
-      </p-tabPanel>
-
-      <!-- Tab 4: Tendencias -->
+      <!-- Tab 3: Tendencias -->
       <p-tabPanel header="Tendencias" leftIcon="pi pi-chart-line">
         <app-trend-chart 
           [cortes]="cortes"
           [filtros]="filtros">
         </app-trend-chart>
+      </p-tabPanel>
+
+      <!-- Tab 4: Análisis de Discrepancias -->
+      <p-tabPanel header="Discrepancias" leftIcon="pi pi-exclamation-triangle">
+        <app-discrepancies 
+          [cortes]="cortes">
+        </app-discrepancies>
       </p-tabPanel>
 
     </p-tabView>

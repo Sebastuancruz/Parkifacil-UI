@@ -6,7 +6,7 @@
       <div class="kpi-icon"><i class="pi pi-chart-line"></i></div>
       <div class="kpi-content">
         <p class="kpi-label">Total Ingresos</p>
-        <p class="kpi-value">{{ formatCurrency(getTotalIngresos()) }}</p>
+        <p class="kpi-value long-value">{{ formatCurrency(getTotalIngresos()) }}</p>
         <p class="kpi-detail">En período seleccionado</p>
       </div>
     </div>
@@ -15,7 +15,7 @@
       <div class="kpi-icon"><i class="pi pi-chart-bar"></i></div>
       <div class="kpi-content">
         <p class="kpi-label">Promedio Diario</p>
-        <p class="kpi-value">{{ formatCurrency(getPromedioIngresos()) }}</p>
+        <p class="kpi-value long-value">{{ formatCurrency(getPromedioIngresos()) }}</p>
         <p class="kpi-detail">{{ trendData.length }} días</p>
       </div>
     </div>
@@ -40,65 +40,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Controles -->
-  <p-card class="controls-card">
-    <ng-template pTemplate="header">
-      <div class="card-header">
-        <h4>
-          <i class="pi pi-sliders-h"></i>
-          Opciones de Análisis
-        </h4>
-      </div>
-    </ng-template>
-
-    <div class="controls-grid">
-      <div class="control-group">
-        <label>Período</label>
-        <p-dropdown 
-          [(ngModel)]="selectedPeriod"
-          [options]="periodOptions"
-          placeholder="Seleccionar período"
-          optionLabel="label"
-          optionValue="value"
-          (onChange)="onPeriodChange()">
-        </p-dropdown>
-      </div>
-
-      <div class="control-group">
-        <label>Zona</label>
-        <p-dropdown 
-          [(ngModel)]="selectedZone"
-          [options]="zonas"
-          [showClear]="true"
-          placeholder="Todas las zonas"
-          optionLabel="label"
-          optionValue="value"
-          (onChange)="onZoneChange()">
-        </p-dropdown>
-      </div>
-
-      <div class="control-actions">
-        <button 
-          pButton 
-          type="button"
-          [icon]="comparationMode ? 'pi pi-check' : 'pi pi-plus'"
-          [label]="comparationMode ? 'Comparación Activa' : 'Activar Comparación'"
-          class="p-button-sm"
-          (click)="toggleComparation()">
-        </button>
-
-        <button 
-          pButton 
-          type="button"
-          icon="pi pi-download"
-          label="Exportar"
-          class="p-button-sm p-button-info"
-          (click)="exportTrendData()">
-        </button>
-      </div>
-    </div>
-  </p-card>
 
   <!-- Gráfico Principal de Línea -->
   <p-card class="main-chart-card" *ngIf="lineChartData">
@@ -227,17 +168,60 @@
     }
 
     .kpi-card {
-      padding: 1.5rem;
+      padding: 1rem;
       border-radius: 8px;
       border-left: 4px solid;
       display: flex;
-      gap: 1.5rem;
+      gap: 0.85rem;
 
       &.success { border-left-color: #4CAF50; }
       &.info { border-left-color: #0099CC; }
       &.positiva { border-left-color: #4CAF50; }
       &.negativa { border-left-color: #FF9800; }
       &.warning { border-left-color: #FFC107; }
+    }
+
+    .trend-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .kpi-icon {
+      width: 54px;
+      height: 54px;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .kpi-content {
+      min-width: 0;
+    }
+
+    .kpi-label {
+      margin: 0 0 0.35rem;
+      font-size: 0.71rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #666;
+    }
+
+    .kpi-value {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.28rem, 1.45vw, 1.95rem);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .kpi-detail {
+      margin: 0;
+      font-size: 0.78rem;
+      color: #666;
     }
 
     .amount-badge {
@@ -266,28 +250,5 @@
       gap: 1.5rem;
     }
 
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 1rem;
-      align-items: flex-end;
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-
-      label {
-        font-weight: 600;
-        color: #333;
-        font-size: 0.9rem;
-      }
-    }
-
-    .control-actions {
-      display: flex;
-      gap: 0.5rem;
-    }
   }
 </style>

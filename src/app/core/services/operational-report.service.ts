@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, forkJoin, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, EMPTY, forkJoin, of } from 'rxjs';
+import { expand, map, reduce } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import * as pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -52,6 +52,8 @@ interface OperationalV2Cut {
 export class OperationalReportService {
 
   private readonly apiBase = environment.API_URL;
+  private readonly defaultPageSize = 500;
+  private readonly maxPagesToFetch = 50;
 
   constructor(private http: HttpClient) { }
 
@@ -60,28 +62,64 @@ export class OperationalReportService {
    */
   getOperationalReport(filtros?: FiltrosReporte): Observable<OperationalReportResponse> {
     const dateRange = this.resolveDateRange(filtros);
-    const payload: any = {
+    const payloadBase: any = {
       startDate: dateRange.startDate,
       endDate: dateRange.endDate,
       includeOpenCuts: true,
       includeCancelledCuts: true,
-      page: filtros?.pageNumber ?? 0,
-      size: filtros?.pageSize ?? 200,
+      size: filtros?.pageSize ?? this.defaultPageSize,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Mexico_City',
     };
 
     if (filtros?.parquimetros && filtros.parquimetros.length > 0) {
-      payload.meterIds = filtros.parquimetros;
+      payloadBase.meterIds = filtros.parquimetros;
     }
 
-    return this.http.post<OperationalV2Response>(`${this.apiBase}reportes/v2/operativo`, payload).pipe(
-      map(response => (response?.cuts || []).map(c => this.mapV2Cut(c))),
+    const hasExplicitPagination = filtros?.pageNumber !== undefined;
+
+    const cuts$ = hasExplicitPagination
+      ? this.fetchSinglePage({ ...payloadBase, page: filtros?.pageNumber ?? 0 })
+      : this.fetchAllPages(payloadBase);
+
+    return cuts$.pipe(
+      map(cuts => cuts.map(c => this.mapV2Cut(c))),
       map(cortes => this.applyFilters(cortes, filtros)),
       map(cortes => ({
         cortes,
         estadisticas: this.calculateStats(cortes),
         timestamp: new Date(),
       }))
+    );
+  }
+
+  private fetchSinglePage(payload: any): Observable<OperationalV2Cut[]> {
+    return this.http
+      .post<OperationalV2Response>(`${this.apiBase}reportes/v2/operativo`, payload)
+      .pipe(map(response => response?.cuts || []));
+  }
+
+  private fetchAllPages(payloadBase: any): Observable<OperationalV2Cut[]> {
+    const size = Math.max(1, Math.min(this.defaultPageSize, Number(payloadBase.size || this.defaultPageSize)));
+    const firstPayload = { ...payloadBase, page: 0, size };
+
+    return this.http.post<OperationalV2Response>(`${this.apiBase}reportes/v2/operativo`, firstPayload).pipe(
+      expand((response, index) => {
+        const currentCuts = response?.cuts || [];
+        const nextPage = index + 1;
+        const shouldContinue = currentCuts.length === size && nextPage < this.maxPagesToFetch;
+
+        if (!shouldContinue) {
+          return EMPTY;
+        }
+
+        return this.http.post<OperationalV2Response>(`${this.apiBase}reportes/v2/operativo`, {
+          ...payloadBase,
+          page: nextPage,
+          size,
+        });
+      }),
+      map(response => response?.cuts || []),
+      reduce((acc, pageCuts) => acc.concat(pageCuts), [] as OperationalV2Cut[])
     );
   }
 
