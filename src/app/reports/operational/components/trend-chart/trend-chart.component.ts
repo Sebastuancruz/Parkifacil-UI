@@ -23,9 +23,9 @@ export class TrendChartComponent implements OnInit {
 
   // Datos de tendencias
   trendData: TrendData[] = [];
-  lineChartData: any;
-  dailyChartData: any;
-  zoneChartData: any;
+  lineChartData: unknown;
+  dailyChartData: unknown;
+  zoneChartData: unknown;
 
   // Opciones de gráficos
   lineChartOptions = {
@@ -41,7 +41,7 @@ export class TrendChartComponent implements OnInit {
       y: {
         beginAtZero: true,
         ticks: {
-          callback: function(value: any) {
+          callback: function(value: number | string) {
             return '$' + value.toLocaleString();
           }
         }
@@ -65,7 +65,7 @@ export class TrendChartComponent implements OnInit {
   selectedPeriod: string = 'daily';
   comparationMode = false;
 
-  zonas: any[] = [];
+  zonas: Array<{ label: string; value: string }> = [];
   periodOptions = [
     { label: 'Diario', value: 'daily' },
     { label: 'Semanal', value: 'weekly' },
@@ -218,9 +218,7 @@ export class TrendChartComponent implements OnInit {
    */
   onZoneChange(): void {
     if (this.selectedZone) {
-      const filteredCortes = this.cortes.filter(c => c.zona === this.selectedZone);
-      // Actualizar gráficos con datos filtrados
-      console.log('Zona seleccionada:', this.selectedZone, 'Cortes:', filteredCortes.length);
+      this.updateZoneChart();
     } else {
       this.updateZoneChart();
     }
@@ -237,14 +235,6 @@ export class TrendChartComponent implements OnInit {
    * Exporta datos de tendencias
    */
   exportTrendData(): void {
-    const data = this.trendData.map(d => ({
-      fecha: this.formatDateKey(d.fecha),
-      ingresos: this.formatCurrency(d.ingresos),
-      cortes: d.cantidad,
-      promedio: this.formatCurrency(d.promedio)
-    }));
-
-    console.log('Datos de tendencias:', data);
     // Aquí iría la lógica de descarga
   }
 

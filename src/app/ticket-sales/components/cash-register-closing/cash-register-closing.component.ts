@@ -24,8 +24,8 @@ import generateSummaryIncomePDF from '../../../pdfReport/parking-meter-income-re
 interface DetailCashCut{
   alias: string;
   fecha_corte: string;
-  inicio: string;
-  fin: string;
+  inicio: string | number | null;
+  fin: string | number | null;
   importes: Importe[];
   total: number;
 }
@@ -148,12 +148,12 @@ export class CashRegisterClosingComponent implements OnInit{
       return;
     }
 
-    let values = this.products.map((product)=>{
+    const values = this.products.map((product)=>{
       return {
-        fecha_corte: product.fecha_corte,
+        fecha_corte: String(product.fecha_corte ?? ''),
         hora_corte: product.hora_corte,
         alias: product.parquimetro.alias,
-        corte: product.corte,
+        corte: Number(product.corte),
         total: product.total,
         totalTickets: product.totalTickets
       }
@@ -193,11 +193,12 @@ export class CashRegisterClosingComponent implements OnInit{
 
     const grouped = this.products.reduce((acc, product) => {
 
-      if(!acc[product.fecha_corte]){
-        acc[product.fecha_corte] = []
+      const fechaCorte = String(product.fecha_corte ?? '');
+      if(!acc[fechaCorte]){
+        acc[fechaCorte] = []
       }
 
-      acc[product.fecha_corte].push(product);
+      acc[fechaCorte].push(product);
 
       return acc;
     }, {} as Record<string, Corte[]>);
@@ -284,7 +285,7 @@ export class CashRegisterClosingComponent implements OnInit{
             fin: value.fin,
             importes: value.importes.map((importe)=>{
               return {
-                fecha: this.formatDate(new Date(importe.fecha * 1000)),
+                fecha: this.formatDate(new Date(Number(importe.fecha ?? 0) * 1000)),
                 tickets: importe.tickets,
                 importe: importe.importe
               }
@@ -332,11 +333,11 @@ export class CashRegisterClosingComponent implements OnInit{
         next: (data) => {
             let mapProdcts: Corte[] = [];
             mapProdcts = data.map((element: Corte) => {
-            let formatDate = new Date(element.fecha_corte * 1000);
+            const formatDate = new Date(Number(element.fecha_corte ?? 0) * 1000);
             element.fecha_corte = this.formatDate(formatDate);
             element.hora_corte = this.formatTime(formatDate);
-            element.fecha_inicio = this.formatDate(new Date(element.fecha_inicio * 1000));
-            element.fecha_fin = this.formatDate(new Date(element.fecha_fin * 1000));
+            element.fecha_inicio = this.formatDate(new Date(Number(element.fecha_inicio ?? 0) * 1000));
+            element.fecha_fin = this.formatDate(new Date(Number(element.fecha_fin ?? 0) * 1000));
             return element;
             });
 
@@ -411,7 +412,7 @@ export class CashRegisterClosingComponent implements OnInit{
       this.salesService.postCorte(formattedData).subscribe({
         next: (data) => {
           this.idCorte = data.id;
-          this.noCorte = data.corte;
+          this.noCorte = Number(data.corte);
           this.parkingMeterAlias = data.parquimetro.alias;
           this.addWarning('success', 'Corte registrado con exito', 'Exito');
           this.closingForm.reset();
@@ -629,9 +630,14 @@ export class CashRegisterClosingComponent implements OnInit{
       this.getCortes(month, year);
     }
 
-    parseDate(dateString: string): Date {
+    parseDate(dateString: string | number | null): Date {
+      if (!dateString) {
+        return new Date(NaN);
+      }
+      if (typeof dateString === 'number') {
+        return new Date(dateString * 1000);
+      }
       const [day, month, year] = dateString.split('/').map(Number);
-      console.log(new Date(year, month - 1, day))
       return new Date(year, month - 1, day);
     }
 

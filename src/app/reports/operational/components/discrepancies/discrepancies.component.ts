@@ -32,7 +32,7 @@ export class DiscrepanciesComponent implements OnInit, OnChanges {
     baja: 0
   };
 
-  discrepanciasChartData: any;
+  discrepanciasChartData: unknown;
   chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
@@ -275,8 +275,7 @@ export class DiscrepanciesComponent implements OnInit, OnChanges {
       causa: d.causa,
       estado: d.estado
     }));
-
-    console.log('Reporte de discrepancias:', reportData);
+    void reportData;
     // Aquí iría la lógica de descarga
   }
 

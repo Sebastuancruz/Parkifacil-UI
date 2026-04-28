@@ -1,17 +1,22 @@
-import { tap } from 'rxjs';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { API_URLS } from '../auth/shared/models/apiURL';
+
+interface TimezoneResponse {
+      timeZone: string;
+}
+
+interface TimezoneUpdateResponse {
+      message?: string;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class TimezoneService {
-
-  constructor(private http: HttpClient) { 
-
-  }
+      private readonly http = inject(HttpClient);
 
   httpOptions = {
         headers: new HttpHeaders({
@@ -20,14 +25,14 @@ export class TimezoneService {
   };
 
 getTimeZone(){
-    return this.http.get<any>(environment.API_URL + API_URLS.GET_TIMEZONE, this.httpOptions);
+      return this.http.get<TimezoneResponse>(environment.API_URL + API_URLS.GET_TIMEZONE, this.httpOptions);
 }
 
-setTimeZone(timezone){
-      let params = new HttpParams()
+setTimeZone(timezone: string): Observable<TimezoneUpdateResponse>{
+        const params = new HttpParams()
       .set('timeZoneId', timezone);
 
-      return this.http.post<any>(environment.API_URL + API_URLS.SET_TIMEZONE + "?"+params, {}, this.httpOptions);
+        return this.http.post<TimezoneUpdateResponse>(environment.API_URL + API_URLS.SET_TIMEZONE + "?"+params, {}, this.httpOptions);
 }
 
 }

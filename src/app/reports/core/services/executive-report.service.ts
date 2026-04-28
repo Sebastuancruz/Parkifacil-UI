@@ -1,14 +1,36 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, forkJoin, throwError } from 'rxjs';
-import { map, catchError, tap, timeout } from 'rxjs/operators';
+import { Observable, forkJoin, throwError, switchMap, of } from 'rxjs';
+import { map, catchError, timeout } from 'rxjs/operators';
 import { ReportFilters } from '../models/report-filters.model';
 import { ExecutiveReportData } from '../models/executive-report.model';
 import { Corte } from '../models/corte.model';
 import { Importe } from '../models/importe.model';
 import { ReportDataAdapterService } from './report-data-adapter.service';
 import { environment } from '../../../../environments/environment';
-import { switchMap, of } from 'rxjs';
+
+interface ApiParquimetroRaw {
+  id?: number | string;
+  alias?: string;
+  ubicacion?: string;
+}
+
+interface ApiCorteRaw {
+  id?: number | string;
+  fecha_corte?: string;
+  fecha_inicio?: string;
+  fecha_fin?: string | null;
+  status?: boolean;
+  total?: number | string;
+  totalTickets?: number | string;
+  parquimetro?: ApiParquimetroRaw;
+}
+
+interface ApiImporteRaw {
+  id?: number | string;
+  tickets?: number | string;
+  importe?: number | string;
+}
 
 /**
  * ExecutiveReportService
@@ -27,11 +49,8 @@ import { switchMap, of } from 'rxjs';
 export class ExecutiveReportService {
 
   private readonly API_BASE = environment.API_URL;
-
-  constructor(
-    private http: HttpClient,
-    private adapter: ReportDataAdapterService
-  ) { }
+  private readonly http = inject(HttpClient);
+  private readonly adapter = inject(ReportDataAdapterService);
 
   /**
    * Genera reporte ejecutivo para el período y filtros especificados
@@ -50,7 +69,7 @@ export class ExecutiveReportService {
     const mes = filters.fechaInicio.getMonth() + 1;
     const anio = filters.fechaInicio.getFullYear();
 
-    return this.http.get<any[]>(
+    return this.http.get<ApiCorteRaw[]>(
       `${this.API_BASE}parquimetros/corte/listar?mes=${mes}&anio=${anio}`
     ).pipe(
       timeout(timeout_ms),
@@ -69,7 +88,7 @@ export class ExecutiveReportService {
           this.http.get<Importe[]>(
             `${this.API_BASE}parquimetros/corte/importe/${corte.id}`
           ).pipe(
-            map((importesRaw: any[]) => importesRaw.map((i, idx) => this.mapImporteFromApi(i, idx, corte.id))),
+            map((importesRaw: ApiImporteRaw[]) => importesRaw.map((i, idx) => this.mapImporteFromApi(i, idx, corte.id))),
             catchError(() => of([])) // Si falla, retornar array vacío
           )
         );
@@ -160,7 +179,7 @@ export class ExecutiveReportService {
     return 60000; // máximo 60 segundos
   }
 
-  private mapCorteFromApi(raw: any): Corte {
+  private mapCorteFromApi(raw: ApiCorteRaw): Corte {
     const idParquimetro = raw?.parquimetro?.id ?? 0;
     const alias = raw?.parquimetro?.alias ?? `PM-${idParquimetro}`;
     const fechaCorte = raw?.fecha_corte ?? raw?.fecha_inicio ?? new Date().toISOString();
@@ -187,7 +206,7 @@ export class ExecutiveReportService {
     };
   }
 
-  private mapImporteFromApi(raw: any, idx: number, idCorte: number): Importe {
+  private mapImporteFromApi(raw: ApiImporteRaw, idx: number, idCorte: number): Importe {
     const tickets = Number(raw?.tickets ?? 0);
     const importe = Number(raw?.importe ?? 0);
     return {
