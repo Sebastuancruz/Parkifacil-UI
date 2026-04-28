@@ -9,11 +9,12 @@
         <i class="pi pi-list"></i>
       </div>
       <div class="kpi-content">
-        <p class="kpi-label">Total de Cortes</p>
-        <p class="kpi-value">{{ estadisticas.totalCortes || 0 }}</p>
+        <p class="kpi-label">Cortes Cerrados</p>
+        <p class="kpi-value">{{ cortesCerrados }}</p>
+        <p class="kpi-subdetail">de un total de {{ totalCortes }}</p>
         <p class="kpi-detail">
-          <span class="badge-info">{{ estadisticas.cortesCerrados || 0 }} cerrados</span>
-          <span class="badge-warning">{{ estadisticas.cortesAbiertos || 0 }} abiertos</span>
+          <span class="badge-info">{{ cortesAbiertos }} abiertos</span>
+          <span class="badge-danger" *ngIf="cortesEliminados > 0">{{ cortesEliminados }} eliminados</span>
         </p>
       </div>
     </div>
@@ -24,10 +25,11 @@
         <i class="pi pi-money-bill"></i>
       </div>
       <div class="kpi-content">
-        <p class="kpi-label">Total de Ingresos</p>
-        <p class="kpi-value">{{ formatCurrency(estadisticas.totalIngresos || 0) }}</p>
+        <p class="kpi-label">Ingresos por Cortes Cerrados</p>
+        <p class="kpi-value">{{ formatCurrency(totalIngresosCerrados) }}</p>
+        <p class="kpi-subdetail">de un total acumulado de {{ formatCurrency(totalIngresosGeneral) }}</p>
         <p class="kpi-detail">
-          <span class="badge-info">{{ estadisticas.totalCortes ? formatCurrency((estadisticas.totalIngresos || 0) / estadisticas.totalCortes) : '$0.00' }} promedio</span>
+          <span class="badge-info">{{ formatCurrency(promedioIngresosCerrados) }} promedio</span>
         </p>
       </div>
     </div>
@@ -38,24 +40,24 @@
         <i class="pi pi-chart-bar"></i>
       </div>
       <div class="kpi-content">
-        <p class="kpi-label">Promedio por Corte</p>
-        <p class="kpi-value">{{ formatCurrency(estadisticas.promedioPorCorte || 0) }}</p>
+        <p class="kpi-label">Promedio por Corte Cerrado</p>
+        <p class="kpi-value">{{ formatCurrency(promedioIngresosCerrados) }}</p>
         <p class="kpi-detail">
-          <span class="badge-info">{{ estadisticas.totalCortes || 0 }} cortes</span>
+          <span class="badge-info">{{ cortesCerrados }} cerrados</span>
         </p>
       </div>
     </div>
 
     <!-- Discrepancias -->
-    <div class="kpi-card" [ngClass]="getDiscrepanciaSeverity(estadisticas.porcentajeDiscrepancia)">
+    <div class="kpi-card" [ngClass]="getDiscrepanciaSeverity(porcentajeDiscrepanciaCerrados)">
       <div class="kpi-icon">
         <i class="pi pi-exclamation-triangle"></i>
       </div>
       <div class="kpi-content">
-        <p class="kpi-label">Con Discrepancias</p>
-        <p class="kpi-value">{{ estadisticas.cortesConDiscrepancia || 0 }}</p>
+        <p class="kpi-label">Cortes Cerrados con Discrepancias</p>
+        <p class="kpi-value">{{ cortesCerradosConDiscrepancia }}</p>
         <p class="kpi-detail">
-          <span class="badge-warning">{{ estadisticas.porcentajeDiscrepancia?.toFixed(2) || 0 }}%</span>
+          <span class="badge-warning">{{ porcentajeDiscrepanciaCerrados.toFixed(2) }}%</span>
         </p>
       </div>
     </div>

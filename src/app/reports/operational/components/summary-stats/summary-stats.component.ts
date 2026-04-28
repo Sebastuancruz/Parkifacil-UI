@@ -186,6 +186,52 @@ export class SummaryStatsComponent implements OnInit, OnChanges {
     this.viewDetails.emit();
   }
 
+  get totalCortes(): number {
+    return this.estadisticas.totalCortes || 0;
+  }
+
+  get cortesCerrados(): number {
+    return this.estadisticas.cortesCerrados || 0;
+  }
+
+  get cortesAbiertos(): number {
+    return this.estadisticas.cortesAbiertos || 0;
+  }
+
+  get cortesEliminados(): number {
+    return this.estadisticas.cortesAnulados || 0;
+  }
+
+  get totalIngresosGeneral(): number {
+    return this.estadisticas.totalIngresos || 0;
+  }
+
+  get totalIngresosCerrados(): number {
+    return this.cortes
+      .filter(corte => corte.estado === 'cerrado')
+      .reduce((acc, corte) => acc + (corte.totalIngresos || 0), 0);
+  }
+
+  get promedioIngresosCerrados(): number {
+    if (!this.cortesCerrados) {
+      return 0;
+    }
+
+    return this.totalIngresosCerrados / this.cortesCerrados;
+  }
+
+  get cortesCerradosConDiscrepancia(): number {
+    return this.cortes.filter(corte => corte.estado === 'cerrado' && !!corte.discrepancia).length;
+  }
+
+  get porcentajeDiscrepanciaCerrados(): number {
+    if (!this.cortesCerrados) {
+      return 0;
+    }
+
+    return (this.cortesCerradosConDiscrepancia / this.cortesCerrados) * 100;
+  }
+
   private getPorcentaje(cantidad: number): number {
     const total = this.estadisticas.totalCortes || 0;
     if (!total) {

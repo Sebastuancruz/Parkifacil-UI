@@ -42,7 +42,6 @@ export class FilterOperationalComponent implements OnInit {
   filtersExpanded = false;
   periodExpanded = false;
   criteriaExpanded = false;
-  advancedExpanded = false;
 
   constructor(private fb: FormBuilder, private operationalReportService: OperationalReportService) { }
 
@@ -252,8 +251,25 @@ export class FilterOperationalComponent implements OnInit {
     this.applyFilters();
   }
 
+  openPeriodFilters(): void {
+    this.filtersExpanded = true;
+    this.periodExpanded = true;
+    this.criteriaExpanded = false;
+  }
+
+  openCriteriaFilters(): void {
+    this.filtersExpanded = true;
+    this.periodExpanded = false;
+    this.criteriaExpanded = true;
+  }
+
   toggleFiltersPanel(): void {
     this.filtersExpanded = !this.filtersExpanded;
+
+    if (this.filtersExpanded) {
+      this.periodExpanded = true;
+      this.criteriaExpanded = true;
+    }
   }
 
   togglePeriodSection(): void {
@@ -262,10 +278,6 @@ export class FilterOperationalComponent implements OnInit {
 
   toggleCriteriaSection(): void {
     this.criteriaExpanded = !this.criteriaExpanded;
-  }
-
-  toggleAdvancedSection(): void {
-    this.advancedExpanded = !this.advancedExpanded;
   }
 
   getPeriodLabel(): string {

@@ -30,7 +30,7 @@
     </div>
 
     <div class="compact-row">
-      <button type="button" class="compact-chip" (click)="toggleFiltersPanel()">
+      <button type="button" class="compact-chip" (click)="openPeriodFilters()">
         <i class="pi pi-calendar"></i>
         <div>
           <span>Periodo</span>
@@ -39,7 +39,7 @@
         <i class="pi pi-chevron-down"></i>
       </button>
 
-      <button type="button" class="compact-chip" (click)="toggleFiltersPanel()">
+      <button type="button" class="compact-chip" (click)="openCriteriaFilters()">
         <i class="pi pi-map-marker"></i>
         <div>
           <span>Zona</span>
@@ -48,7 +48,7 @@
         <i class="pi pi-chevron-down"></i>
       </button>
 
-      <button type="button" class="compact-chip" (click)="toggleFiltersPanel()">
+      <button type="button" class="compact-chip" (click)="openCriteriaFilters()">
         <i class="pi pi-ticket"></i>
         <div>
           <span>Parquímetros</span>
@@ -57,7 +57,7 @@
         <i class="pi pi-chevron-down"></i>
       </button>
 
-      <button type="button" class="compact-chip" (click)="toggleFiltersPanel()">
+      <button type="button" class="compact-chip" (click)="openCriteriaFilters()">
         <i class="pi pi-shield"></i>
         <div>
           <span>Estado</span>
@@ -192,22 +192,6 @@
         </div>
       </section>
 
-      <section class="filter-section">
-        <button type="button" class="section-header" (click)="toggleAdvancedSection()">
-          <span><i class="pi pi-cog"></i>Opciones avanzadas</span>
-          <i class="pi" [ngClass]="advancedExpanded ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-        </button>
-
-        <div class="section-content" *ngIf="advancedExpanded">
-          <div class="advanced-option">
-            <p-checkbox formControlName="conDiscrepancias" [binary]="true" inputId="discrepanciasOnly"></p-checkbox>
-            <label for="discrepanciasOnly">
-              <strong>Mostrar solo registros con discrepancias</strong>
-              <small>Se mostrarán únicamente los registros que presentan diferencias o inconsistencias.</small>
-            </label>
-          </div>
-        </div>
-      </section>
     </div>
 
     <div *ngIf="hasActiveFilters()" class="active-filters">
