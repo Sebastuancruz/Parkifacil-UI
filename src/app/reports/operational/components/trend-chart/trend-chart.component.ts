@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { CorteOperativo, FiltrosReporte, TrendData } from '../../models/operational-report.models';
 
 /**
@@ -16,7 +16,7 @@ import { CorteOperativo, FiltrosReporte, TrendData } from '../../models/operatio
   templateUrl: './trend-chart.component.html',
   styleUrls: ['./trend-chart.component.scss']
 })
-export class TrendChartComponent implements OnInit {
+export class TrendChartComponent implements OnInit, OnChanges {
 
   @Input() cortes: CorteOperativo[] = [];
   @Input() filtros: FiltrosReporte = {};
@@ -75,18 +75,25 @@ export class TrendChartComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    this.processTrendData();
-    this.initializeCharts();
+    this.rebuildTrendView();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['cortes']) {
+      this.rebuildTrendView();
+    }
   }
 
   /**
    * Procesa los datos de tendencias
    */
   private processTrendData(): void {
+    const closedCuts = this.getClosedCuts();
+
     // Agrupar cortes por fecha
     const groupedByDate: { [key: string]: CorteOperativo[] } = {};
 
-    this.cortes.forEach(corte => {
+    closedCuts.forEach(corte => {
       const dateKey = this.formatDateKey(corte.fechaCorte);
       if (!groupedByDate[dateKey]) {
         groupedByDate[dateKey] = [];
@@ -111,7 +118,7 @@ export class TrendChartComponent implements OnInit {
     this.trendData.sort((a, b) => a.fecha.getTime() - b.fecha.getTime());
 
     // Extraer zonas únicas
-    const zonasSet = new Set(this.cortes.map(c => c.zona).filter(Boolean));
+    const zonasSet = new Set(closedCuts.map(c => c.zona).filter(Boolean));
     this.zonas = Array.from(zonasSet).map(z => ({ label: z, value: z }));
   }
 
@@ -155,9 +162,10 @@ export class TrendChartComponent implements OnInit {
    * Actualiza el gráfico por zonas
    */
   private updateZoneChart(): void {
+    const closedCuts = this.getClosedCuts();
     const groupedByZone: { [key: string]: number } = {};
 
-    this.cortes.forEach(corte => {
+    closedCuts.forEach(corte => {
       const zone = corte.zona || 'Sin zona';
       if (!groupedByZone[zone]) {
         groupedByZone[zone] = 0;
@@ -236,6 +244,15 @@ export class TrendChartComponent implements OnInit {
    */
   exportTrendData(): void {
     // Aquí iría la lógica de descarga
+  }
+
+  private rebuildTrendView(): void {
+    this.processTrendData();
+    this.initializeCharts();
+  }
+
+  private getClosedCuts(): CorteOperativo[] {
+    return (this.cortes || []).filter(c => c.estado === 'cerrado');
   }
 
   /**
