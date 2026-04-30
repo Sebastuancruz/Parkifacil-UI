@@ -16,6 +16,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { JwtResponseModel } from 'src/app/auth/models/jwtResponseModel';
 import { PasswordModule } from 'primeng/password';
 import { InputSwitchModule } from 'primeng/inputswitch';
+import { SessionFacade } from 'src/app/auth/service/session.facade';
 
 
 
@@ -58,6 +59,7 @@ export class TicketUsersComponent implements OnInit {
 	password:string = undefined;
 	
 	constructor(private messageService: MessageService){}
+	private readonly session = inject(SessionFacade);
 	ngOnInit(): void {
 
 	this.getSaldos();
@@ -138,7 +140,7 @@ export class TicketUsersComponent implements OnInit {
 			this.catalogUsers.deleteVenta(product.id).subscribe((data)=>{
 
 				let bitacora = {
-					usuario: sessionStorage.getItem('nombre'),
+					usuario: this.session.nombre,
 					vendedor: product.agente.nombre,
 					movimiento: 'REVOCACIÓN DE SALDO',
 					saldo: product.paquete,

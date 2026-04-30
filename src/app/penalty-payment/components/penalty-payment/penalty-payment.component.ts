@@ -20,6 +20,7 @@ import { NodeWithI18n } from '@angular/compiler';
 import { firstValueFrom } from 'rxjs';
 import { DatePipe } from '@angular/common';
 import { dA } from '@fullcalendar/core/internal-common';
+import { SessionFacade } from 'src/app/auth/service/session.facade';
 
 @Component({
   selector: 'app-penalty-payment',
@@ -34,6 +35,7 @@ import { dA } from '@fullcalendar/core/internal-common';
 export class PenaltyPaymentComponent implements OnInit{
   paymentService = inject(PaymentService);
   csvService = inject(CsvService);
+  private readonly session = inject(SessionFacade);
 
   visibleModal: boolean = false;
 
@@ -134,7 +136,7 @@ export class PenaltyPaymentComponent implements OnInit{
   
   ngOnInit(){
 
-    this.rol = sessionStorage.getItem('rol');
+    this.rol = this.session.rol;
 
     const now = new Date();
 		const month = now.getMonth() + 1;
@@ -451,7 +453,7 @@ export class PenaltyPaymentComponent implements OnInit{
       next: async (data) =>{
 
         let bitacora = {
-          usuario:  sessionStorage.getItem('nombre'),
+          usuario:  this.session.nombre,
           movimiento: "ACTUALIZACIÓN",
           multa: this.idMulta
         }
@@ -477,7 +479,7 @@ export class PenaltyPaymentComponent implements OnInit{
       next: async (data) =>{
 
         let bitacora = {
-          usuario:  sessionStorage.getItem('nombre'),
+          usuario:  this.session.nombre,
           movimiento: "ACTUALIZACIÓN",
           multa: this.idMulta
         }

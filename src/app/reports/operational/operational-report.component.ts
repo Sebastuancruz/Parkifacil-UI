@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { CorteOperativo, FiltrosReporte, ResumenEstadistico } from './models/operational-report.models';
-import { OperationalReportService } from '../../core/services/operational-report.service';
+import { OperationalReportService } from '../core/services/operational-report.service';
 
 /**
  * OperationalReportComponent
@@ -48,8 +48,18 @@ export class OperationalReportComponent implements OnInit {
     
     this.reportService.getOperationalReport(this.filtros).subscribe({
       next: (data) => {
+        console.log('🎯 Datos completos del servicio:', data);
+        console.log('🎯 data.cortes:', data.cortes);
+        console.log('🎯 data.estadisticas:', data.estadisticas);
+        console.log('🎯 data.cortes length:', data.cortes?.length);
+        
         this.cortes = data.cortes || [];
         this.estadisticas = data.estadisticas || {};
+        
+        console.log('✅ Asignados:');
+        console.log('   this.cortes.length:', this.cortes.length);
+        console.log('   this.estadisticas:', this.estadisticas);
+        
         this.loading = false;
       },
       error: (error) => {

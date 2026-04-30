@@ -6,6 +6,7 @@ import { FieldsetModule } from 'primeng/fieldset';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { SystemService } from '../../service/system.service';
+import { SessionFacade } from 'src/app/auth/service/session.facade';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -42,7 +43,8 @@ interface Parametros{
   styleUrl: './ticket-params.component.scss'
 })
 export class TicketParamsComponent implements OnInit{
-  systemService = inject(SystemService)
+  systemService = inject(SystemService);
+  private readonly session = inject(SessionFacade);
 
   municipio: string = '';
   municipioSegundaLinea: string = '';
@@ -179,8 +181,7 @@ export class TicketParamsComponent implements OnInit{
 }
 
 getUserData(){
-  let id = sessionStorage.getItem('id');
-  this.systemService.getUsuario(Number(id)).subscribe({
+  this.systemService.getUsuario(Number(this.session.id)).subscribe({
     next: (data) => {
       this.userName = data.nombre
     }

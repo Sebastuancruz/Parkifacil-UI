@@ -11,6 +11,7 @@ import { ToastModule } from 'primeng/toast';
 import { SystemService } from '../../service/system.service';
 import { CalendarModule } from 'primeng/calendar';
 import { CheckboxModule } from 'primeng/checkbox';
+import { SessionFacade } from 'src/app/auth/service/session.facade';
 
 interface Parametros{
   fundamento: string;
@@ -49,7 +50,8 @@ interface Parametros{
   styleUrl: './penalty-params.component.scss'
 })
 export class PenaltyParamsComponent implements OnInit{
-  systemService = inject(SystemService)
+  systemService = inject(SystemService);
+  private readonly session = inject(SessionFacade);
 
   municipio: string = '';
   eslogan: string = '';
@@ -267,8 +269,7 @@ export class PenaltyParamsComponent implements OnInit{
 }
 
 getUserData(){
-  let id = sessionStorage.getItem('id');
-  this.systemService.getUsuario(Number(id)).subscribe({
+  this.systemService.getUsuario(Number(this.session.id)).subscribe({
     next: (data) => {
       this.userName = data.nombre
     }

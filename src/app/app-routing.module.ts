@@ -11,12 +11,10 @@ import { SystemUsersComponent } from './system/components/system-users/system-us
 import { CitizenPaymentComponent } from './system/components/citizen-payment/citizen-payment.component';
 import { PenaltyPaymentComponent } from './penalty-payment/components/penalty-payment/penalty-payment.component';
 import { loginGuard } from './guards/login.guard';
-import { SalesHistoryComponent } from './ticket-sales/components/sales-history/sales-history.component';
 import { TicketParamsComponent } from './system/components/ticket-params/ticket-params.component';
 import { PenaltyReasonComponent } from './system/components/penalty-reason/penalty-reason.component';
 import { AuditReportComponent } from './audit/components/audit-report/audit-report.component';
 import { BitacoraComponent } from './audit/components/bitacora/bitacora.component';
-import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
 import { PenaltyParamsComponent } from './system/components/penalty-params/penalty-params.component';
 import { ParamsConfigComponent } from './system/components/params-config/params-config.component';
 import { BitacoraTicketParamsComponent } from './audit/components/bitacora-ticket-params/bitacora-ticket-params.component';
@@ -25,10 +23,6 @@ import { BitacoraVentasComponent } from './audit/components/bitacora-ventas/bita
 import { BitacoraMultasComponent } from './audit/components/bitacora-multas/bitacora-multas.component';
 import { BitacoraVendedoresComponent } from './audit/components/bitacora-vendedores/bitacora-vendedores.component';
 import { AgentsComponent } from './catalog-users/components/agents/agents.component';
-import { TimezoneComponent } from './timezone/timezone/timezone.component';
-import { ParkingMetersCatalogComponent } from './system/components/parking-meters-catalog/parking-meters-catalog.component';
-import { CashRegisterClosingComponent } from './ticket-sales/components/cash-register-closing/cash-register-closing.component';
-import { TicketSalesClosureComponent } from './ticket-sales/components/ticket-sales-closure/ticket-sales-closure.component';
 
 
 @NgModule({
@@ -49,11 +43,11 @@ import { TicketSalesClosureComponent } from './ticket-sales/components/ticket-sa
                     { path:'parametros', component:CitizenPaymentComponent},
                     { path:'auditorias', component: AuditReportComponent},
                     { path:'cobro-multas', component:PenaltyPaymentComponent}, 
-                    { path:'historial-ventas', component: SalesHistoryComponent},
+                    { path:'historial-ventas', loadComponent: () => import('./ticket-sales/components/sales-history/sales-history.component').then(m => m.SalesHistoryComponent)},
                     { path:'parametros-ticket', component:TicketParamsComponent},
                     { path: 'motivos-multa', component:PenaltyReasonComponent},
                     { path: 'bitacora-parametros', component: BitacoraComponent},
-                    { path: 'cambiar-contrasena', component: ResetPasswordComponent},
+                    { path: 'cambiar-contrasena', loadComponent: () => import('./auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)},
                     { path: 'parametros-multa', component: PenaltyParamsComponent},
                     { path: 'configuracion-parametros', component:ParamsConfigComponent},
                     { path: 'bitacora-ticket-venta', component:BitacoraTicketParamsComponent},
@@ -62,10 +56,10 @@ import { TicketSalesClosureComponent } from './ticket-sales/components/ticket-sa
                     { path: 'bitacora-multas', component:BitacoraMultasComponent},
                     { path: 'bitacora-vendedores', component: BitacoraVendedoresComponent},
                     { path: 'agentes-multas', component: AgentsComponent},
-                    { path: 'configuracion-tiempo', component: TimezoneComponent},
-                    { path: 'parquimetros-catalogo', component: ParkingMetersCatalogComponent},
-                    { path: 'corte-caja', component: CashRegisterClosingComponent},
-                    { path: 'corte-caja-ticket', component: TicketSalesClosureComponent},
+                    { path: 'configuracion-tiempo', loadComponent: () => import('./timezone/timezone/timezone.component').then(m => m.TimezoneComponent)},
+                    { path: 'parquimetros-catalogo', loadComponent: () => import('./system/components/parking-meters-catalog/parking-meters-catalog.component').then(m => m.ParkingMetersCatalogComponent)},
+                    { path: 'corte-caja', loadComponent: () => import('./ticket-sales/components/cash-register-closing/cash-register-closing.component').then(m => m.CashRegisterClosingComponent)},
+                    { path: 'corte-caja-ticket', loadComponent: () => import('./ticket-sales/components/ticket-sales-closure/ticket-sales-closure.component').then(m => m.TicketSalesClosureComponent)},
                     { path: 'reports', loadChildren: () => import('./reports/reports.module').then(m => m.ReportsModule) }
                 ]
             },{path: '**', redirectTo: '/notfound'}

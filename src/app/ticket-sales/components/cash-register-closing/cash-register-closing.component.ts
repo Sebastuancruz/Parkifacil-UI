@@ -1,6 +1,7 @@
 import { SystemService } from './../../../system/service/system.service';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -69,6 +70,7 @@ export class CashRegisterClosingComponent implements OnInit{
   salesService = inject(TicketSaleService);
   confirmationService = inject(ConfirmationService);
   csvService = inject(CsvService);
+  private readonly destroyRef = inject(DestroyRef);
 
   products: Corte[] = [];
   parkingMeters: Parquimetro[] = [];
@@ -273,7 +275,7 @@ export class CashRegisterClosingComponent implements OnInit{
       );
     });
 
-    forkJoin(observables).subscribe({
+    forkJoin(observables).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (values: DetailCashCut[]) => {
 
 
@@ -318,7 +320,7 @@ export class CashRegisterClosingComponent implements OnInit{
   }
 
   getParquimetros(){
-    this.systemService.getParquimetrosActivos().subscribe({
+    this.systemService.getParquimetrosActivos().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
           this.parkingMeters = data;
         },
@@ -329,7 +331,7 @@ export class CashRegisterClosingComponent implements OnInit{
   }
 
   getCortes(month, year){
-      this.salesService.getCortes(month,year).subscribe({
+      this.salesService.getCortes(month,year).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (data) => {
             let mapProdcts: Corte[] = [];
             mapProdcts = data.map((element: Corte) => {
@@ -368,7 +370,7 @@ export class CashRegisterClosingComponent implements OnInit{
   }
 
   amountsDetail(product:any){
-    this.salesService.getImportesByCorte(product.id).subscribe({
+    this.salesService.getImportesByCorte(product.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.amountDetail = data;
         this.cashCutDetailHeader = "Importes del corte " + product.corte;
@@ -381,7 +383,7 @@ export class CashRegisterClosingComponent implements OnInit{
   }
 
   getImportesByCorte(id:number){
-    this.salesService.getImportesByCorte(id).subscribe({
+    this.salesService.getImportesByCorte(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.amounts = data;
       },error: (error) => {
@@ -409,7 +411,7 @@ export class CashRegisterClosingComponent implements OnInit{
         fecha_fin: this.formatToISO(formData.fecha_inicio)
       }
 
-      this.salesService.postCorte(formattedData).subscribe({
+      this.salesService.postCorte(formattedData).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (data) => {
           this.idCorte = data.id;
           this.noCorte = Number(data.corte);
@@ -438,7 +440,7 @@ export class CashRegisterClosingComponent implements OnInit{
       corte: this.idCorte
     }
 
-    this.salesService.postImporte(formattedData).subscribe({
+    this.salesService.postImporte(formattedData).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.addWarning('success', 'Importe registrado con exito', 'Exito');
         this.amountForm.reset();
@@ -450,7 +452,7 @@ export class CashRegisterClosingComponent implements OnInit{
   }
 
   deleteImporteByCorte(product:any){
-    this.salesService.putDeleteImporte(product.id).subscribe({
+    this.salesService.putDeleteImporte(product.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.addWarning('success', 'Importe eliminado con exito', 'Exito');
         this.getImportesByCorte(this.idCorte);
@@ -461,7 +463,7 @@ export class CashRegisterClosingComponent implements OnInit{
   }
 
   deleteCorte(product:any){
-    this.salesService.putDeleteCorte(product.id).subscribe({
+    this.salesService.putDeleteCorte(product.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.addWarning('success', 'Corte eliminado con exito', 'Exito');
         let monthToFetch = this.month;
@@ -496,7 +498,7 @@ export class CashRegisterClosingComponent implements OnInit{
         rejectLabel:"Cancelar",
 
         accept: () => {
-            this.salesService.putCerrarCorte(this.idCorte).subscribe({
+            this.salesService.putCerrarCorte(this.idCorte).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
               next: (data) => {
                     this.addWarning('success', 'Corte cerrado con exito', 'Exito');
                     this.visibleAmountModal = false;
@@ -621,8 +623,9 @@ export class CashRegisterClosingComponent implements OnInit{
 
       console.log(event)
 
-      let month = event.month;
-      let year = event.year;
+      // PrimeNG calendar emits month as 0-based (0=January), backend expects 1-based.
+      const month = Number(event.month) + 1;
+      const year = Number(event.year);
 
       this.month = month;
       this.year = year;

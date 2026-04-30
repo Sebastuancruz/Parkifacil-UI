@@ -1,6 +1,19 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { CorteOperativo, ResumenEstadistico } from '../../models/operational-report.models';
 
+interface ChartDataset {
+  data: number[];
+  backgroundColor?: string | string[];
+  borderColor?: string | string[];
+  borderWidth?: number;
+  label?: string;
+}
+
+interface ChartData {
+  labels: string[];
+  datasets: ChartDataset[];
+}
+
 /**
  * SummaryStatsComponent
  * 
@@ -23,9 +36,9 @@ export class SummaryStatsComponent implements OnInit, OnChanges {
   @Output() viewDetails = new EventEmitter<void>();
 
   // Datos para gráficos
-  estadoChartData: any;
-  zonaChartData: any;
-  discrepanciaChartData: any;
+  estadoChartData: ChartData | null = null;
+  zonaChartData: ChartData | null = null;
+  discrepanciaChartData: ChartData | null = null;
   rows: Array<{ estado: string; cantidad: number; clase: string; porcentaje: number }> = [];
 
   // Opciones de gráficos

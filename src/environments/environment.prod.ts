@@ -1,5 +1,6 @@
 export const environment = {
   production: true,
-  API_URL:"https://www.parkifacil.com/api/api/v2/"
+  // URL relativa para que cada dominio despliegue su propio reverse proxy /api
+  API_URL:"/api/"
   // API_URL:"https://cuitlahuac.parkifacil.com/api/api/v2/"
 };

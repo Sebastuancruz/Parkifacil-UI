@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { FiltrosReporte } from '../../models/operational-report.models';
-import { OperationalReportService } from '../../../../core/services/operational-report.service';
+import { OperationalReportService } from '../../../core/services/operational-report.service';
 
 /**
  * FilterOperationalComponent

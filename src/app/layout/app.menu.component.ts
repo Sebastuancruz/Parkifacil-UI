@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { LayoutService } from './service/app.layout.service';
 import { MenuItem, MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
+import { SessionFacade } from '../auth/service/session.facade';
 
 @Component({
     selector: 'app-menu',
@@ -10,6 +11,7 @@ import { Router } from '@angular/router';
 })
 export class AppMenuComponent implements OnInit {
     messageService = inject(MessageService);
+    private readonly session = inject(SessionFacade);
 
     model: any[] = [];
 
@@ -20,7 +22,7 @@ export class AppMenuComponent implements OnInit {
 
     ngOnInit() {
 
-        let rol = sessionStorage.getItem("rol");
+        const rol = this.session.rol;
 
         switch(rol){
             case 'ACCESO_MAESTRO':

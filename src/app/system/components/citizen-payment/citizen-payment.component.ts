@@ -11,14 +11,15 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputMaskModule } from 'primeng/inputmask';
+import { SessionFacade } from 'src/app/auth/service/session.facade';
 
 interface Costos{
 costoAuto: number
 costoMoto : number
-hora_fin: any
-hora_inicio: any
-hora_fin_sabado: any
-hora_inicio_sabado: any
+hora_fin: string
+hora_inicio: string
+hora_fin_sabado: string
+hora_inicio_sabado: string
 paqueteDesde: number
 paqueteHasta: number
 intervalo:number
@@ -54,7 +55,8 @@ tiempoReintegro: number
   styleUrl: './citizen-payment.component.scss'
 })
 export class CitizenPaymentComponent implements OnInit{
-  systemService = inject(SystemService)
+  systemService = inject(SystemService);
+  private readonly session = inject(SessionFacade);
 
   costoAuto: number = 0
   costoMoto : number = 0
@@ -107,7 +109,7 @@ export class CitizenPaymentComponent implements OnInit{
   }
 
   getRol(){
-    this.rol = sessionStorage.getItem('rol')
+    this.rol = this.session.rol;
   }
 
   createForm(): FormGroup {
@@ -250,11 +252,11 @@ export class CitizenPaymentComponent implements OnInit{
         let inicioSabado = new Date();
         let finSabado = new Date();
 
-        inicio.setHours(data.hora_inicio[0], data.hora_inicio[1],0,0)
-        fin.setHours(data.hora_fin[0], data.hora_fin[1],0,0)
+        inicio.setHours(Number(data.hora_inicio[0]), Number(data.hora_inicio[1]),0,0)
+        fin.setHours(Number(data.hora_fin[0]), Number(data.hora_fin[1]),0,0)
 
-        inicioSabado.setHours(data.hora_inicio_sabado[0], data.hora_inicio_sabado[1],0,0)
-        finSabado.setHours(data.hora_fin_sabado[0], data.hora_fin_sabado[1],0,0)
+        inicioSabado.setHours(Number(data.hora_inicio_sabado[0]), Number(data.hora_inicio_sabado[1]),0,0)
+        finSabado.setHours(Number(data.hora_fin_sabado[0]), Number(data.hora_fin_sabado[1]),0,0)
         
         this.costoAuto = data.costoAuto | 0
         this.costoMoto = data.costoMoto | 0
@@ -309,8 +311,7 @@ export class CitizenPaymentComponent implements OnInit{
 }
 
 getUserData(){
-  let id = sessionStorage.getItem('id');
-  this.systemService.getUsuario(Number(id)).subscribe({
+  this.systemService.getUsuario(Number(this.session.id)).subscribe({
     next: (data) => {
       // console.log(data)
       this.userName = data.nombre

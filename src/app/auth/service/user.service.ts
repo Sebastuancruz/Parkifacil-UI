@@ -6,6 +6,7 @@ import { JwtUsuarioModelLogin } from "../models/jwtUsuarioModelLogin";
 import { API_URLS } from "../shared/models/apiURL";
 import { JwtResponseModel } from "../models/jwtResponseModel";
 import { Router } from "@angular/router";
+import { SessionFacade } from "./session.facade";
 
 
 @Injectable({
@@ -13,31 +14,33 @@ import { Router } from "@angular/router";
 })
 export class AuthService{
 
-      router = inject(Router)
+      private readonly http = inject(HttpClient);
+      private readonly router = inject(Router);
+      private readonly session = inject(SessionFacade);
 
-
-      httpOptions = {
+      private readonly httpOptions = {
             headers: new HttpHeaders({
                   'Content-Type': 'application/json'
             })
       };
 
-      currentUserLoginOn: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-      currentUserData: BehaviorSubject<String> =new BehaviorSubject<String>("");
+      currentUserLoginOn = new BehaviorSubject<boolean>(false);
+      currentUserData = new BehaviorSubject<string>('');
 
-      constructor(private http: HttpClient) { 
-            this.currentUserLoginOn=new BehaviorSubject<boolean>(sessionStorage.getItem("token")!=null);
-            this.currentUserData=new BehaviorSubject<String>(sessionStorage.getItem("token") || "");
+      constructor() {
+            this.currentUserLoginOn.next(this.session.isLoggedIn);
+            this.currentUserData.next(this.session.token);
       }
 
       login(credentials:JwtUsuarioModelLogin):Observable<any>{
             return this.http.post<JwtResponseModel>(environment.API_URL+API_URLS.LOGEO,credentials, this.httpOptions).pipe(
             tap( (userData) => {
-
-                  sessionStorage.setItem("token", userData.token);
-                  sessionStorage.setItem("nombre", userData.nombre);
-                  sessionStorage.setItem("rol", userData.rol);
-                  sessionStorage.setItem("id", userData.id);
+                  this.session.setSession({
+                        token:  userData.token,
+                        nombre: userData.nombre,
+                        rol:    userData.rol,
+                        id:     userData.id,
+                  });
                   this.currentUserData.next(userData.token);
                   this.currentUserLoginOn.next(true);
             }),
@@ -47,11 +50,9 @@ export class AuthService{
       }
 
       logout():void{
-            sessionStorage.removeItem("token");
-            sessionStorage.removeItem("nombre");
-            sessionStorage.removeItem("rol");
-            this.router.navigate([''])
+            this.session.clearSession();
             this.currentUserLoginOn.next(false);
+            void this.router.navigate(['']);
       }
 
       cambiarContraseña(id:string,password:any){

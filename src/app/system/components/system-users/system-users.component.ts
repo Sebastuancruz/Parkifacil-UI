@@ -14,6 +14,7 @@ import { CatalogUsersService } from 'src/app/catalog-users/service/catalogUsers.
 import { InputMaskModule } from 'primeng/inputmask';
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { TooltipModule } from 'primeng/tooltip';
+import { SessionFacade } from 'src/app/auth/service/session.facade';
 
 @Component({
   selector: 'app-system-users',
@@ -38,8 +39,9 @@ import { TooltipModule } from 'primeng/tooltip';
 })
 export class SystemUsersComponent implements OnInit{
 
-  systemService = inject(SystemService)
-  userService = inject(CatalogUsersService)
+  systemService = inject(SystemService);
+  userService = inject(CatalogUsersService);
+  private readonly session = inject(SessionFacade);
 
   visibleModal: boolean = false;
   deleteMod: boolean = false;
@@ -82,7 +84,7 @@ export class SystemUsersComponent implements OnInit{
     this.getUsuarios();
     this.createForm();
     this.createEditForm();
-    this.mainId = Number(sessionStorage.getItem("id"))
+    this.mainId = Number(this.session.id)
 
     this.cols = [
 			{ field: 'nombre', header: 'Nombre' },

@@ -1,9 +1,10 @@
 import { HttpClient, HttpHeaders } from "@angular/common/http";
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import { JwtResponseModel } from "src/app/auth/models/jwtResponseModel";
 import { JwtUsuarioModelLogin } from "src/app/auth/models/jwtUsuarioModelLogin";
 import { API_URLS } from "src/app/auth/shared/models/apiURL";
 import { environment } from "src/environments/environment";
+import { SessionFacade } from "src/app/auth/service/session.facade";
 
 interface Agente{
       nombre: string;
@@ -19,9 +20,8 @@ interface Agente{
 })
 export class CatalogUsersService{
 
-      constructor(private http: HttpClient) { 
-
-      }
+      private readonly http = inject(HttpClient);
+      private readonly session = inject(SessionFacade);
 
       httpOptions = {
             headers: new HttpHeaders({
@@ -46,7 +46,7 @@ export class CatalogUsersService{
       }
 
       getHistorial(month: number, year: number){
-            return this.http.get<any>(environment.API_URL + API_URLS.GET_HISTORIAL + sessionStorage.getItem("id") +
+            return this.http.get<any>(environment.API_URL + API_URLS.GET_HISTORIAL + this.session.id +
                   `?mes=${month}&anio=${year}`, this.httpOptions);
       }
 

@@ -9,6 +9,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { ToastModule } from 'primeng/toast';
 import { SystemService } from '../../service/system.service';
+import { SessionFacade } from 'src/app/auth/service/session.facade';
 
 interface Parametros{
   valorHacendario: number;
@@ -37,7 +38,8 @@ interface Parametros{
 })
 export class ParamsConfigComponent implements OnInit{
 
-  systemService = inject(SystemService)
+  systemService = inject(SystemService);
+  private readonly session = inject(SessionFacade);
 
   parametrosForm: FormGroup;
 
@@ -145,8 +147,7 @@ export class ParamsConfigComponent implements OnInit{
 }
 
 getUserData(){
-  let id = sessionStorage.getItem('id');
-  this.systemService.getUsuario(Number(id)).subscribe({
+  this.systemService.getUsuario(Number(this.session.id)).subscribe({
     next: (data) => {
       // console.log(data)
       this.userName = data.nombre
