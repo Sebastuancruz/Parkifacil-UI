@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, forkJoin, of, throwError } from 'rxjs';
-import { map, catchError, switchMap, timeout } from 'rxjs/operators';
+import { map, catchError, switchMap, timeout, tap } from 'rxjs/operators';
 import { ReportFilters, OperationalReportData, Corte, Importe } from '../models';
 import { ReportDataAdapterService } from './report-data-adapter.service';
 import { environment } from '../../../../environments/environment';
@@ -286,5 +286,272 @@ export class OperationalReportService {
       total: importe,
       orden: idx + 1,
     };
+  }
+
+  // ============ MÉTODOS PÚBLICOS LEGACY ============
+
+  getOperationalReport(filtros: any): Observable<any> {
+    const now = new Date();
+    const defaultStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const defaultEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    // Convertir Date a string YYYY-MM-DD para LocalDate del backend
+    const toLocalDateString = (date: Date): string => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+
+    const startDate = filtros?.startDate
+      ? toLocalDateString(filtros.startDate)
+      : filtros?.fechaInicio
+        ? toLocalDateString(filtros.fechaInicio)
+        : toLocalDateString(defaultStart);
+    const endDate = filtros?.endDate
+      ? toLocalDateString(filtros.endDate)
+      : filtros?.fechaFin
+        ? toLocalDateString(filtros.fechaFin)
+        : toLocalDateString(defaultEnd);
+
+    const selectedEstado: string | null = filtros?.estado ?? null;
+    const meterIds: number[] = filtros?.meterIds ?? filtros?.parquimetros ?? [];
+
+    // Backend DTO: startDate, endDate, meterIds, includeOpenCuts, includeCancelledCuts
+    const payload: any = {
+      startDate,
+      endDate,
+      meterIds,
+      includeOpenCuts: filtros?.includeOpenCuts ?? selectedEstado !== 'cerrado',
+      includeCancelledCuts: filtros?.includeCancelledCuts ?? selectedEstado === 'anulado',
+    };
+
+    return this.http.post(
+      `${this.API_BASE}reportes/v2/operativo`,
+      payload
+    ).pipe(
+      timeout(30000),
+      tap((response: any) => {
+        console.log('📡 Respuesta del servidor (type):', typeof response);
+        console.log('📡 Response:', response);
+      }),
+      map((response: any) => {
+        // Convertir respuesta a formato esperado por el componente
+        return this.mapOperationalReportResponse(response, filtros);
+      }),
+      catchError(error => {
+        console.error('❌ Error en getOperationalReport:', error);
+        console.error('Error status:', error?.status);
+        console.error('Error statusText:', error?.statusText);
+        console.error('Error response:', error?.error);
+        return throwError(() => new Error(
+          `Error al generar reporte operativo: ${error.message}`
+        ));
+      })
+    );
+  }
+
+  /**
+   * Convierte respuesta JSON del backend a formato esperado por el componente
+   */
+  private mapOperationalReportResponse(response: any, filtros: any): any {
+    try {
+      console.log('🔄 Mapeando respuesta JSON...');
+
+      const metadata = response?.metadata || {};
+      const controlsSummary = response?.controlsSummary || {};
+      const cutsRaw = response?.cuts || [];
+
+      const mapStatus = (status: string | undefined): 'abierto' | 'cerrado' | 'anulado' => {
+        switch ((status || '').toUpperCase()) {
+          case 'OPEN':
+            return 'abierto';
+          case 'CANCELLED':
+            return 'anulado';
+          default:
+            return 'cerrado';
+        }
+      };
+
+      const parseDate = (value?: string): Date | undefined => {
+        if (!value) {
+          return undefined;
+        }
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? undefined : date;
+      };
+
+      const toNumber = (value: unknown): number => {
+        const n = Number(value ?? 0);
+        return Number.isFinite(n) ? n : 0;
+      };
+
+      let cortes = cutsRaw.map((cut: any) => {
+        const expectedAmount = toNumber(cut?.expectedAmount);
+        const declaredAmount = toNumber(cut?.declaredAmount);
+        const differenceAmount = toNumber(cut?.differenceAmount);
+        const differencePct = toNumber(cut?.differencePct);
+        const estado = mapStatus(cut?.status);
+
+        const mapped: any = {
+          id: toNumber(cut?.cutId),
+          idParquimetro: toNumber(cut?.meterId),
+          alias: cut?.meterCode || `PM-${cut?.meterId ?? ''}`,
+          zona: cut?.zoneName || 'Sin zona',
+          estado,
+          fechaCorte: parseDate(cut?.openedAt) || new Date(),
+          fechaCierre: parseDate(cut?.closedAt),
+          cantidad: toNumber(cut?.ticketsCount),
+          totalIngresos: expectedAmount,
+          usuarioResponsable: cut?.operatorName,
+          statusControl: cut?.controlStatus,
+          montoDeclarado: declaredAmount,
+          diferencia: differenceAmount,
+          diferenciaPct: differencePct,
+        };
+
+        if (differenceAmount !== 0 || differencePct !== 0) {
+          mapped.discrepancia = {
+            esperado: expectedAmount,
+            actual: declaredAmount,
+            cantidad: differenceAmount,
+            diferencia: differenceAmount,
+            porcentaje: differencePct,
+          };
+        }
+
+        return mapped;
+      });
+
+      if (filtros?.zona) {
+        cortes = cortes.filter((c: any) => c.zona === filtros.zona);
+      }
+      if (filtros?.estado) {
+        cortes = cortes.filter((c: any) => c.estado === filtros.estado);
+      }
+      if (filtros?.conDiscrepancias) {
+        cortes = cortes.filter((c: any) => !!c.discrepancia);
+      }
+
+      const totalCortes = cortes.length;
+      const cortesAbiertos = cortes.filter((c: any) => c.estado === 'abierto').length;
+      const cortesCerrados = cortes.filter((c: any) => c.estado === 'cerrado').length;
+      const cortesAnulados = cortes.filter((c: any) => c.estado === 'anulado').length;
+      const totalIngresos = cortes.reduce((sum: number, c: any) => sum + toNumber(c.totalIngresos), 0);
+      const cortesConDiscrepancia = cortes.filter((c: any) => !!c.discrepancia).length;
+
+      const porZona: Record<string, number> = {};
+      cortes.forEach((c: any) => {
+        const zona = c.zona || 'Sin zona';
+        porZona[zona] = (porZona[zona] || 0) + 1;
+      });
+
+      const estadisticas = {
+        totalCortes,
+        cortesAbiertos,
+        cortesCerrados,
+        cortesAnulados,
+        totalIngresos,
+        promedioPorCorte: totalCortes ? totalIngresos / totalCortes : 0,
+        cortesConDiscrepancia,
+        porcentajeDiscrepancia: totalCortes ? (cortesConDiscrepancia / totalCortes) * 100 : 0,
+        porEstado: {
+          abierto: cortesAbiertos,
+          cerrado: cortesCerrados,
+          anulado: cortesAnulados,
+        },
+        porZona,
+        // Compatibilidad con payload backend por si algún widget lo usa directamente
+        controlsSummary: {
+          totalCuts: toNumber(controlsSummary.totalCuts),
+          openCuts: toNumber(controlsSummary.openCuts),
+          closedCuts: toNumber(controlsSummary.closedCuts),
+          cancelledCuts: toNumber(controlsSummary.cancelledCuts),
+          cutsWithDifference: toNumber(controlsSummary.cutsWithDifference),
+          incidentsCount: toNumber(controlsSummary.incidentsCount),
+          compliancePct: toNumber(controlsSummary.compliancePct),
+          avgCloseMinutes: toNumber(controlsSummary.avgCloseMinutes),
+        },
+      };
+
+      console.log('📊 Estadísticas mapeadas:', estadisticas);
+
+      console.log(`✅ ${cortes.length} cortes mapeados`);
+      console.log('📋 Primer corte mapeado:', cortes[0]);
+
+      return {
+        metadata,
+        estadisticas,
+        cortes,
+      };
+    } catch (error) {
+      console.error('❌ Error mapeando respuesta:', error);
+      return {
+        metadata: {},
+        estadisticas: {},
+        cortes: [],
+      };
+    }
+  }
+
+  downloadPDF(cortes: any[], filtros: any): Observable<Blob> {
+    return this.http.post(
+      `${this.API_BASE}reportes/operativo/pdf`,
+      { cortes, filtros },
+      { responseType: 'blob' }
+    );
+  }
+
+  exportReport(cortes: any[], filtros: any): Observable<Blob> {
+    const headers = [
+      'id',
+      'alias',
+      'zona',
+      'estado',
+      'fechaCorte',
+      'fechaCierre',
+      'cantidad',
+      'totalIngresos',
+    ];
+
+    const lines = (cortes ?? []).map((c: any) => [
+      c?.id ?? '',
+      c?.alias ?? '',
+      c?.zona ?? '',
+      c?.estado ?? '',
+      c?.fechaCorte ? new Date(c.fechaCorte).toISOString() : '',
+      c?.fechaCierre ? new Date(c.fechaCierre).toISOString() : '',
+      c?.cantidad ?? 0,
+      c?.totalIngresos ?? 0,
+    ]);
+
+    const csv = [
+      `fechaInicio,${filtros?.fechaInicio ? new Date(filtros.fechaInicio).toISOString() : ''}`,
+      `fechaFin,${filtros?.fechaFin ? new Date(filtros.fechaFin).toISOString() : ''}`,
+      '',
+      headers.join(','),
+      ...lines.map((row: Array<string | number>) => row.map(v => `${v}`.replaceAll(',', ' ')).join(',')),
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    return of(blob);
+  }
+
+  getParquimetros(): Observable<Array<{ id: number; label: string; value: number }>> {
+    return this.http.get<any[]>(`${this.API_BASE}reportes/v2/parquimetros`).pipe(
+      map(items => items.map(p => ({
+        id: Number(p.id ?? p.id_parquimetro ?? 0),
+        label: p.alias ?? p.nombre ?? `PM-${p.id}`,
+        value: Number(p.id ?? p.id_parquimetro ?? 0),
+      }))),
+      catchError(() => of([]))
+    );
+  }
+
+  getZones(): Observable<Array<{ label: string; value: string }>> {
+    return this.http.get<string[]>(`${this.API_BASE}reportes/v2/zonas`).pipe(
+      map(zones => (zones ?? []).map((z: string) => ({ label: z, value: z }))),
+      catchError(() => of([]))
+    );
   }
 }
