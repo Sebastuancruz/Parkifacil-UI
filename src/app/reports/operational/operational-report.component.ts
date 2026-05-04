@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { CorteOperativo, FiltrosReporte, ResumenEstadistico } from './models/operational-report.models';
 import { OperationalReportService } from '../core/services/operational-report.service';
+import generateOperationalPDF from 'src/app/pdfReport/operational-report';
 
 /**
  * OperationalReportComponent
@@ -121,34 +122,20 @@ export class OperationalReportComponent implements OnInit {
    */
   downloadPDF(): void {
     try {
-      this.reportService.downloadPDF(this.cortes, this.filtros).subscribe({
-        next: (blob) => {
-          const url = window.URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `reporte-operativo-${new Date().toISOString().split('T')[0]}.pdf`;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          window.URL.revokeObjectURL(url);
-          
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Éxito',
-            detail: 'Reporte PDF descargado correctamente'
-          });
-        },
-        error: (error) => {
-          console.error('Error al descargar PDF:', error);
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'No se pudo descargar el PDF'
-          });
-        }
+      generateOperationalPDF(this.cortes, this.filtros);
+
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Éxito',
+        detail: 'Reporte PDF descargado correctamente'
       });
     } catch (error) {
       console.error('Error en descarga PDF:', error);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo descargar el PDF'
+      });
     }
   }
 

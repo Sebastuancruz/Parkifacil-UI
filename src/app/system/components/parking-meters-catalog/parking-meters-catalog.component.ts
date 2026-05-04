@@ -10,6 +10,7 @@ import { SystemService } from '../../service/system.service';
 import { FormsModule, ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
+import { DropdownModule } from 'primeng/dropdown';
 
 interface Parquimetro{
   id?: number,
@@ -18,7 +19,15 @@ interface Parquimetro{
   calle1: string,
   calle2: string,
   referencia: string,
+  zona?: Zona | null,
+  zonaId?: number | null,
   status?: boolean;
+}
+
+interface Zona {
+  id: number;
+  nombre: string;
+  descripcion?: string;
 }
 
 @Component({
@@ -34,7 +43,8 @@ interface Parquimetro{
 	  DialogModule,
     FormsModule,
     ReactiveFormsModule,
-    TooltipModule
+    TooltipModule,
+    DropdownModule
   ],
   providers:[MessageService],
   templateUrl: './parking-meters-catalog.component.html',
@@ -46,6 +56,7 @@ export class ParkingMetersCatalogComponent implements OnInit {
   messageService = inject(MessageService);
 
   products: Parquimetro[] = [];
+  zonas: Zona[] = [];
   selectedProduct: Parquimetro;
 
   selectedProductAlias: string;
@@ -59,7 +70,8 @@ export class ParkingMetersCatalogComponent implements OnInit {
 
 
   parquimetroForm = new FormGroup({
-    ubicacion: new FormControl('',[Validators.required]),
+    ubicacion: new FormControl(''),
+    zonaId: new FormControl<number | null>(null,[Validators.required]),
     alias: new FormControl('',[Validators.required]),
     calle1: new FormControl('',[Validators.required]),
     calle2: new FormControl('',[Validators.required]),
@@ -68,11 +80,22 @@ export class ParkingMetersCatalogComponent implements OnInit {
 
   ngOnInit(): void { 
     this.getParquimetros();
+    this.getZonas();
   }
 
   getParquimetros(){
     this.systemService.getParquimetrosActivos().subscribe((data)=>{
-      this.products = data;
+      this.products = (data || []).map((item: any) => ({
+        ...item,
+        zonaId: item?.zona?.id ?? null,
+        ubicacion: item?.zona?.nombre ?? item?.ubicacion,
+      }));
+    })
+  }
+
+  getZonas(){
+    this.systemService.getZonasActivas().subscribe((data) => {
+      this.zonas = data || [];
     })
   }
 
@@ -96,7 +119,11 @@ export class ParkingMetersCatalogComponent implements OnInit {
 
   edit(product: Parquimetro){
     this.idEdit = product.id;
-    this.parquimetroForm.patchValue(product);
+    this.parquimetroForm.patchValue({
+      ...product,
+      zonaId: product.zona?.id ?? product.zonaId ?? null,
+      ubicacion: product.zona?.nombre ?? product.ubicacion ?? ''
+    });
     this.mode = 'edit';
     this.dialogHeader = 'Editar Parquimetro';
     this.visibleModal = true;
@@ -158,5 +185,9 @@ export class ParkingMetersCatalogComponent implements OnInit {
 		this.messageService.add({ severity: severity, summary: resumen, 
 		detail: message });
 	}
+
+  getZoneLabel(product: Parquimetro): string {
+    return product?.zona?.nombre || product?.ubicacion || 'Sin zona';
+  }
 
 }

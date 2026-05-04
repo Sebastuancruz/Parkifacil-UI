@@ -88,7 +88,7 @@ export class TrendChartComponent implements OnInit, OnChanges {
    * Procesa los datos de tendencias
    */
   private processTrendData(): void {
-    const closedCuts = this.getClosedCuts();
+    const closedCuts = this.getClosedCutsInSelectedRange();
 
     // Agrupar cortes por fecha
     const groupedByDate: { [key: string]: CorteOperativo[] } = {};
@@ -253,6 +253,55 @@ export class TrendChartComponent implements OnInit, OnChanges {
 
   private getClosedCuts(): CorteOperativo[] {
     return (this.cortes || []).filter(c => c.estado === 'cerrado');
+  }
+
+  private getClosedCutsInSelectedRange(): CorteOperativo[] {
+    const closedCuts = this.getClosedCuts();
+    const start = this.startOfDay(this.filtros?.fechaInicio);
+    const end = this.endOfDay(this.filtros?.fechaFin);
+
+    if (!start && !end) {
+      return closedCuts;
+    }
+
+    return closedCuts.filter((cut) => {
+      const cutDate = new Date(cut.fechaCorte);
+      if (Number.isNaN(cutDate.getTime())) {
+        return false;
+      }
+
+      if (start && cutDate < start) {
+        return false;
+      }
+      if (end && cutDate > end) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  private startOfDay(value?: Date): Date | null {
+    if (!value) {
+      return null;
+    }
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return null;
+    }
+    date.setHours(0, 0, 0, 0);
+    return date;
+  }
+
+  private endOfDay(value?: Date): Date | null {
+    if (!value) {
+      return null;
+    }
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return null;
+    }
+    date.setHours(23, 59, 59, 999);
+    return date;
   }
 
   /**

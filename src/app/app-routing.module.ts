@@ -58,6 +58,7 @@ import { AgentsComponent } from './catalog-users/components/agents/agents.compon
                     { path: 'agentes-multas', component: AgentsComponent},
                     { path: 'configuracion-tiempo', loadComponent: () => import('./timezone/timezone/timezone.component').then(m => m.TimezoneComponent)},
                     { path: 'parquimetros-catalogo', loadComponent: () => import('./system/components/parking-meters-catalog/parking-meters-catalog.component').then(m => m.ParkingMetersCatalogComponent)},
+                    { path: 'zonas-catalogo', loadComponent: () => import('./system/components/zones-catalog/zones-catalog.component').then(m => m.ZonesCatalogComponent)},
                     { path: 'corte-caja', loadComponent: () => import('./ticket-sales/components/cash-register-closing/cash-register-closing.component').then(m => m.CashRegisterClosingComponent)},
                     { path: 'corte-caja-ticket', loadComponent: () => import('./ticket-sales/components/ticket-sales-closure/ticket-sales-closure.component').then(m => m.TicketSalesClosureComponent)},
                     { path: 'reports', loadChildren: () => import('./reports/reports.module').then(m => m.ReportsModule) }

@@ -45,6 +45,7 @@ export enum API_URLS{
       SET_TIMEZONE = 'timezone/set',
       GET_IMG_MULTA = 'multas/download/',
       PARQUIMETROS_CATALOGO = 'parquimetros/catalogo',
+      ZONAS_CATALOGO = 'zonas/catalogo',
       PARQUIMETROS_CORTE = 'parquimetros/corte',
       GET_MULTAS_PAGADAS_RANGO = 'multas/pagadas',
       VENDEDORES_CORTE = 'parquimetros/corte/listar',

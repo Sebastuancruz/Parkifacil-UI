@@ -44,6 +44,7 @@ export class AppMenuComponent implements OnInit {
                         { label: 'Configuracion de parametros', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion-parametros'] },
                         { label: 'Configuración de zona horaria', icon: 'pi pi-fw pi-clock', routerLink: ['/home/configuracion-tiempo'] },
                         { label: 'Catálogo de parquímetros', icon: 'pi pi-fw pi-database', routerLink: ['/home/parquimetros-catalogo'] },
+                        { label: 'Catálogo de zonas', icon: 'pi pi-fw pi-map', routerLink: ['/home/zonas-catalogo'] },
                     ]
                 },
             ];
@@ -117,6 +118,7 @@ export class AppMenuComponent implements OnInit {
                     items:[
                         { label: 'Usuarios platafroma', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
                         { label: 'Catálogo de parquímetros', icon: 'pi pi-fw pi-database', routerLink: ['/home/parquimetros-catalogo'] },
+                        { label: 'Catálogo de zonas', icon: 'pi pi-fw pi-map', routerLink: ['/home/zonas-catalogo'] },
                         { label: 'Agentes de multas', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes-multas'] },
                         { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
                         { label: 'Configuración de parametros código hacendario', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/configuracion-parametros'] },

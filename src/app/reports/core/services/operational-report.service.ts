@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, forkJoin, of, throwError } from 'rxjs';
+import { Observable, forkJoin, from, of, throwError } from 'rxjs';
 import { map, catchError, switchMap, timeout, tap } from 'rxjs/operators';
 import { ReportFilters, OperationalReportData, Corte, Importe } from '../models';
 import { ReportDataAdapterService } from './report-data-adapter.service';
@@ -27,6 +27,14 @@ interface ApiImporteRaw {
   id?: number | string;
   tickets?: number | string;
   importe?: number | string;
+}
+
+interface ApiZoneRaw {
+  label?: string;
+  value?: string;
+  nombre?: string;
+  zona?: string;
+  zoneName?: string;
 }
 
 /**
@@ -331,10 +339,6 @@ export class OperationalReportService {
       payload
     ).pipe(
       timeout(30000),
-      tap((response: any) => {
-        console.log('📡 Respuesta del servidor (type):', typeof response);
-        console.log('📡 Response:', response);
-      }),
       map((response: any) => {
         // Convertir respuesta a formato esperado por el componente
         return this.mapOperationalReportResponse(response, filtros);
@@ -356,8 +360,6 @@ export class OperationalReportService {
    */
   private mapOperationalReportResponse(response: any, filtros: any): any {
     try {
-      console.log('🔄 Mapeando respuesta JSON...');
-
       const metadata = response?.metadata || {};
       const controlsSummary = response?.controlsSummary || {};
       const cutsRaw = response?.cuts || [];
@@ -373,12 +375,56 @@ export class OperationalReportService {
         }
       };
 
-      const parseDate = (value?: string): Date | undefined => {
+      const parseDate = (value?: string | number | null): Date | undefined => {
+        if (value === undefined || value === null || value === '') {
+          return undefined;
+        }
+
+        // TODO (deuda tecnica): unificar contrato de fechas con backend.
+        // Actualmente reportes v2 entrega epoch seconds, mientras otros modulos
+        // usan ISO/string; centralizar serializacion y parseo en una convencion unica.
+        if (typeof value === 'number') {
+          // Backend v2 serializa OffsetDateTime como epoch seconds.
+          const epochMillis = value < 1_000_000_000_000 ? value * 1000 : value;
+          const date = new Date(epochMillis);
+          return Number.isNaN(date.getTime()) ? undefined : date;
+        }
+
+        if (/^\d+(\.\d+)?$/.test(value)) {
+          const numericValue = Number(value);
+          if (Number.isFinite(numericValue)) {
+            const epochMillis = numericValue < 1_000_000_000_000 ? numericValue * 1000 : numericValue;
+            const date = new Date(epochMillis);
+            return Number.isNaN(date.getTime()) ? undefined : date;
+          }
+        }
+
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? undefined : date;
+      };
+
+      const atStartOfDay = (value?: Date): Date | undefined => {
         if (!value) {
           return undefined;
         }
         const date = new Date(value);
-        return Number.isNaN(date.getTime()) ? undefined : date;
+        if (Number.isNaN(date.getTime())) {
+          return undefined;
+        }
+        date.setHours(0, 0, 0, 0);
+        return date;
+      };
+
+      const atEndOfDay = (value?: Date): Date | undefined => {
+        if (!value) {
+          return undefined;
+        }
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) {
+          return undefined;
+        }
+        date.setHours(23, 59, 59, 999);
+        return date;
       };
 
       const toNumber = (value: unknown): number => {
@@ -386,12 +432,20 @@ export class OperationalReportService {
         return Number.isFinite(n) ? n : 0;
       };
 
+      const rangoInicio = atStartOfDay(filtros?.fechaInicio ?? filtros?.startDate);
+      const rangoFin = atEndOfDay(filtros?.fechaFin ?? filtros?.endDate);
+
       let cortes = cutsRaw.map((cut: any) => {
         const expectedAmount = toNumber(cut?.expectedAmount);
         const declaredAmount = toNumber(cut?.declaredAmount);
         const differenceAmount = toNumber(cut?.differenceAmount);
         const differencePct = toNumber(cut?.differencePct);
         const estado = mapStatus(cut?.status);
+        const openedAt = parseDate(cut?.openedAt);
+        const closedAt = parseDate(cut?.closedAt);
+
+        // Fecha de corte preferente: cierre (si existe) y luego apertura.
+        const fechaCorte = closedAt || openedAt || new Date();
 
         const mapped: any = {
           id: toNumber(cut?.cutId),
@@ -399,8 +453,8 @@ export class OperationalReportService {
           alias: cut?.meterCode || `PM-${cut?.meterId ?? ''}`,
           zona: cut?.zoneName || 'Sin zona',
           estado,
-          fechaCorte: parseDate(cut?.openedAt) || new Date(),
-          fechaCierre: parseDate(cut?.closedAt),
+          fechaCorte,
+          fechaCierre: closedAt,
           cantidad: toNumber(cut?.ticketsCount),
           totalIngresos: expectedAmount,
           usuarioResponsable: cut?.operatorName,
@@ -422,6 +476,23 @@ export class OperationalReportService {
 
         return mapped;
       });
+
+      // Seguridad adicional: mantener el rango de fechas también en frontend.
+      if (rangoInicio || rangoFin) {
+        cortes = cortes.filter((c: any) => {
+          const fecha = c?.fechaCorte ? new Date(c.fechaCorte) : undefined;
+          if (!fecha || Number.isNaN(fecha.getTime())) {
+            return false;
+          }
+          if (rangoInicio && fecha < rangoInicio) {
+            return false;
+          }
+          if (rangoFin && fecha > rangoFin) {
+            return false;
+          }
+          return true;
+        });
+      }
 
       if (filtros?.zona) {
         cortes = cortes.filter((c: any) => c.zona === filtros.zona);
@@ -474,11 +545,6 @@ export class OperationalReportService {
         },
       };
 
-      console.log('📊 Estadísticas mapeadas:', estadisticas);
-
-      console.log(`✅ ${cortes.length} cortes mapeados`);
-      console.log('📋 Primer corte mapeado:', cortes[0]);
-
       return {
         metadata,
         estadisticas,
@@ -503,38 +569,113 @@ export class OperationalReportService {
   }
 
   exportReport(cortes: any[], filtros: any): Observable<Blob> {
-    const headers = [
-      'id',
-      'alias',
-      'zona',
-      'estado',
-      'fechaCorte',
-      'fechaCierre',
-      'cantidad',
-      'totalIngresos',
-    ];
+    const safeCortes = Array.isArray(cortes) ? cortes : [];
 
-    const lines = (cortes ?? []).map((c: any) => [
-      c?.id ?? '',
-      c?.alias ?? '',
-      c?.zona ?? '',
-      c?.estado ?? '',
-      c?.fechaCorte ? new Date(c.fechaCorte).toISOString() : '',
-      c?.fechaCierre ? new Date(c.fechaCierre).toISOString() : '',
-      c?.cantidad ?? 0,
-      c?.totalIngresos ?? 0,
-    ]);
+    const formatDate = (value?: Date | string): string => {
+      if (!value) {
+        return '-';
+      }
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        return '-';
+      }
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      return `${day}/${month}/${year}`;
+    };
 
-    const csv = [
-      `fechaInicio,${filtros?.fechaInicio ? new Date(filtros.fechaInicio).toISOString() : ''}`,
-      `fechaFin,${filtros?.fechaFin ? new Date(filtros.fechaFin).toISOString() : ''}`,
-      '',
-      headers.join(','),
-      ...lines.map((row: Array<string | number>) => row.map(v => `${v}`.replaceAll(',', ' ')).join(',')),
-    ].join('\n');
+    const formatCurrency = (value?: number): string => {
+      const amount = Number(value ?? 0);
+      return new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(Number.isFinite(amount) ? amount : 0);
+    };
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    return of(blob);
+    const totalIngresos = safeCortes.reduce((sum: number, cut: any) => sum + Number(cut?.totalIngresos ?? 0), 0);
+    const generatedAt = formatDate(new Date());
+    const hasRange = !!filtros?.fechaInicio || !!filtros?.fechaFin;
+    const periodLine = hasRange
+      ? `Periodo: ${formatDate(filtros?.fechaInicio)} a ${formatDate(filtros?.fechaFin)}`
+      : '';
+
+    return from(import('exceljs')).pipe(
+      switchMap((ExcelJS: any) => {
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Reporte Operativo');
+
+        worksheet.columns = [
+          { header: 'ID', key: 'id', width: 10 },
+          { header: 'Fecha', key: 'fecha', width: 14 },
+          { header: 'Parquimetro', key: 'parquimetro', width: 30 },
+          { header: 'Ingresos', key: 'ingresos', width: 16 },
+          { header: 'Tickets', key: 'tickets', width: 12 },
+          { header: 'Estado', key: 'estado', width: 14 },
+        ];
+
+        worksheet.mergeCells('A1:F1');
+        worksheet.getCell('A1').value = 'Reporte Operativo';
+        worksheet.getCell('A1').font = { size: 18, bold: true };
+
+        worksheet.mergeCells('A2:F2');
+        worksheet.getCell('A2').value = `Generado: ${generatedAt}`;
+        worksheet.getCell('A2').font = { size: 11 };
+
+        if (periodLine) {
+          worksheet.mergeCells('A3:F3');
+          worksheet.getCell('A3').value = periodLine;
+          worksheet.getCell('A3').font = { size: 11 };
+        }
+
+        const summaryRow = periodLine ? 4 : 3;
+        worksheet.mergeCells(`A${summaryRow}:F${summaryRow}`);
+        worksheet.getCell(`A${summaryRow}`).value = `Cortes: ${safeCortes.length} | Ingresos: ${formatCurrency(totalIngresos)}`;
+        worksheet.getCell(`A${summaryRow}`).font = { size: 12, bold: true };
+
+        const tableHeaderRowIndex = summaryRow + 2;
+        const tableHeaderRow = worksheet.getRow(tableHeaderRowIndex);
+        tableHeaderRow.values = ['ID', 'Fecha', 'Parquimetro', 'Ingresos', 'Tickets', 'Estado'];
+        tableHeaderRow.font = { bold: true, size: 11, color: { argb: 'FF222222' } };
+        tableHeaderRow.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFF8F8F8' },
+        };
+        tableHeaderRow.alignment = { vertical: 'middle', horizontal: 'left' };
+        tableHeaderRow.border = {
+          bottom: { style: 'thin', color: { argb: 'FFCFCFCF' } },
+        };
+
+        safeCortes.forEach((cut: any) => {
+          const row = worksheet.addRow({
+            id: Number(cut?.id ?? 0) || '-',
+            fecha: formatDate(cut?.fechaCorte),
+            parquimetro: cut?.alias ?? '-',
+            ingresos: formatCurrency(Number(cut?.totalIngresos ?? 0)),
+            tickets: Number(cut?.cantidad ?? 0),
+            estado: String(cut?.estado ?? '-').toLowerCase(),
+          });
+
+          row.alignment = { vertical: 'middle', horizontal: 'left' };
+          row.font = { size: 10, color: { argb: 'FF222222' } };
+          row.border = {
+            bottom: { style: 'thin', color: { argb: 'FFE5E5E5' } },
+          };
+        });
+
+        worksheet.views = [{ state: 'frozen', ySplit: tableHeaderRowIndex }];
+
+        return from(workbook.xlsx.writeBuffer());
+      }),
+      map((buffer: ArrayBuffer) => new Blob([
+        buffer,
+      ], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      }))
+    );
   }
 
   getParquimetros(): Observable<Array<{ id: number; label: string; value: number }>> {
@@ -549,8 +690,24 @@ export class OperationalReportService {
   }
 
   getZones(): Observable<Array<{ label: string; value: string }>> {
-    return this.http.get<string[]>(`${this.API_BASE}reportes/v2/zonas`).pipe(
-      map(zones => (zones ?? []).map((z: string) => ({ label: z, value: z }))),
+    return this.http.get<ApiZoneRaw[] | string[]>(`${this.API_BASE}reportes/v2/zonas`).pipe(
+      map((zones) => (zones ?? [])
+        .map((zone) => {
+          if (typeof zone === 'string') {
+            return { label: zone, value: zone };
+          }
+
+          const label = zone?.label ?? zone?.nombre ?? zone?.zona ?? zone?.zoneName ?? zone?.value;
+          const value = zone?.value ?? zone?.label ?? zone?.nombre ?? zone?.zona ?? zone?.zoneName;
+
+          if (!label || !value) {
+            return null;
+          }
+
+          return { label, value };
+        })
+        .filter((zone): zone is { label: string; value: string } => zone !== null)
+      ),
       catchError(() => of([]))
     );
   }

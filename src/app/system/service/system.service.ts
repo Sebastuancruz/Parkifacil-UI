@@ -35,10 +35,20 @@ interface Costos{
     calle1: string,
     calle2: string,
     referencia: string,
+    zona?: Zona,
+    zonaId?: number,
     status: boolean;
   }
 
+  interface Zona {
+    id: number,
+    nombre: string,
+    descripcion?: string,
+    status?: boolean;
+  }
+
   type PartialParquimetro = Partial<Parquimetro>;
+  type PartialZona = Partial<Zona>;
 
 @Injectable({
   providedIn: 'root'
@@ -133,5 +143,21 @@ export class SystemService {
 
   removeParquimetro(id: number){
     return this.http.put<any>(environment.API_URL + API_URLS.PARQUIMETROS_CATALOGO + "/eliminar/" + id,{},this.httpOptions);
+  }
+
+  getZonasActivas(){
+    return this.http.get<Zona[]>(environment.API_URL + API_URLS.ZONAS_CATALOGO, this.httpOptions);
+  }
+
+  registerZona(zona: PartialZona){
+    return this.http.post<any>(environment.API_URL + API_URLS.ZONAS_CATALOGO, zona, this.httpOptions);
+  }
+
+  editZona(zona: PartialZona){
+    return this.http.put<any>(environment.API_URL + API_URLS.ZONAS_CATALOGO + "/actualizar", zona, this.httpOptions);
+  }
+
+  removeZona(id: number){
+    return this.http.put<any>(environment.API_URL + API_URLS.ZONAS_CATALOGO + "/eliminar/" + id, {}, this.httpOptions);
   }
 }
