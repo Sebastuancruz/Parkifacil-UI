@@ -1,8 +1,8 @@
-import { OnInit, inject } from '@angular/core';
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { LayoutService } from './service/app.layout.service';
 import { MenuItem, MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
+import { SessionFacade } from '../auth/service/session.facade';
 
 @Component({
     selector: 'app-menu',
@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 })
 export class AppMenuComponent implements OnInit {
     messageService = inject(MessageService);
+    private readonly session = inject(SessionFacade);
 
     model: any[] = [];
 
@@ -21,7 +22,7 @@ export class AppMenuComponent implements OnInit {
 
     ngOnInit() {
 
-        let rol = sessionStorage.getItem("rol");
+        const rol = this.session.rol;
 
         switch(rol){
             case 'ACCESO_MAESTRO':
@@ -43,6 +44,7 @@ export class AppMenuComponent implements OnInit {
                         { label: 'Configuracion de parametros', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion-parametros'] },
                         { label: 'Configuración de zona horaria', icon: 'pi pi-fw pi-clock', routerLink: ['/home/configuracion-tiempo'] },
                         { label: 'Catálogo de parquímetros', icon: 'pi pi-fw pi-database', routerLink: ['/home/parquimetros-catalogo'] },
+                        { label: 'Catálogo de zonas', icon: 'pi pi-fw pi-map', routerLink: ['/home/zonas-catalogo'] },
                     ]
                 },
             ];
@@ -59,6 +61,7 @@ export class AppMenuComponent implements OnInit {
                        
                         { label: 'Registro de venta de saldo', icon: 'pi pi-fw pi-ticket', routerLink: ['/home/venta-ticket'] },
                         { label: 'Registro de corte de caja', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/corte-caja'] },
+                        { label: 'Analisis de corte de caja', icon: 'pi pi-fw pi-chart-line', routerLink: ['/home/reports/operational'] },
                         { label: 'Corte de caja vendedores', icon: 'pi pi-fw pi-money-bill', routerLink: ['/home/corte-caja-ticket'] },
                         { label: 'Saldo vendedores', icon: 'pi pi-fw pi-user', routerLink: ['/home/usuarios-ticket'] },
                         { label: 'Historial de ventas', icon: 'pi pi-fw pi-history', routerLink: ['/home/historial-ventas']},
@@ -115,6 +118,7 @@ export class AppMenuComponent implements OnInit {
                     items:[
                         { label: 'Usuarios platafroma', icon: 'pi pi-fw pi-users', routerLink: ['/home/usuarios-sistema'] },
                         { label: 'Catálogo de parquímetros', icon: 'pi pi-fw pi-database', routerLink: ['/home/parquimetros-catalogo'] },
+                        { label: 'Catálogo de zonas', icon: 'pi pi-fw pi-map', routerLink: ['/home/zonas-catalogo'] },
                         { label: 'Agentes de multas', icon: 'pi pi-fw pi-id-card', routerLink: ['/home/agentes-multas'] },
                         { label: 'Configuración', icon: 'pi pi-fw pi-cog', routerLink: ['/home/configuracion'] },
                         { label: 'Configuración de parametros código hacendario', icon: 'pi pi-fw pi-info-circle', routerLink: ['/home/configuracion-parametros'] },

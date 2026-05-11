@@ -1,0 +1,194 @@
+<div class="summary-stats-container">
+  
+  <!-- KPIs Principales -->
+  <div class="kpi-grid">
+    
+    <!-- Total de Cortes -->
+    <div class="kpi-card success">
+      <div class="kpi-icon">
+        <i class="pi pi-list"></i>
+      </div>
+      <div class="kpi-content">
+        <p class="kpi-label">Cortes Cerrados</p>
+        <p class="kpi-value">{{ cortesCerrados }}</p>
+        <p class="kpi-subdetail">de un total de {{ totalCortes }}</p>
+        <p class="kpi-detail">
+          <span class="badge-info">{{ cortesAbiertos }} abiertos</span>
+          <span class="badge-danger" *ngIf="cortesEliminados > 0">{{ cortesEliminados }} eliminados</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Total de Ingresos -->
+    <div class="kpi-card info">
+      <div class="kpi-icon">
+        <i class="pi pi-money-bill"></i>
+      </div>
+      <div class="kpi-content">
+        <p class="kpi-label">Ingresos por Cortes Cerrados</p>
+        <p class="kpi-value">{{ formatCurrency(totalIngresosCerrados) }}</p>
+        <p class="kpi-subdetail">de un total acumulado de {{ formatCurrency(totalIngresosGeneral) }}</p>
+        <p class="kpi-detail">
+          <span class="badge-info">{{ formatCurrency(promedioIngresosCerrados) }} promedio</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Promedio por Corte -->
+    <div class="kpi-card secondary">
+      <div class="kpi-icon">
+        <i class="pi pi-chart-bar"></i>
+      </div>
+      <div class="kpi-content">
+        <p class="kpi-label">Promedio por Corte Cerrado</p>
+        <p class="kpi-value">{{ formatCurrency(promedioIngresosCerrados) }}</p>
+        <p class="kpi-detail">
+          <span class="badge-info">{{ cortesCerrados }} cerrados</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Discrepancias -->
+    <div class="kpi-card" [ngClass]="getDiscrepanciaSeverity(porcentajeDiscrepanciaCerrados)">
+      <div class="kpi-icon">
+        <i class="pi pi-exclamation-triangle"></i>
+      </div>
+      <div class="kpi-content">
+        <p class="kpi-label">Cortes Cerrados con Discrepancias</p>
+        <p class="kpi-value">{{ cortesCerradosConDiscrepancia }}</p>
+        <p class="kpi-detail">
+          <span class="badge-warning">{{ porcentajeDiscrepanciaCerrados.toFixed(2) }}%</span>
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Gráficos -->
+  <div class="charts-grid">
+    
+    <!-- Gráfico de Estados -->
+    <p-card class="chart-card status-chart" *ngIf="estadoChartData">
+      <ng-template pTemplate="header">
+        <div class="chart-header">
+          <div class="chart-title">
+            <h4>
+              <i class="pi pi-chart-pie"></i>
+              Distribución por Estado
+            </h4>
+          </div>
+          <button pButton type="button" icon="pi pi-ellipsis-v" class="p-button-text p-button-rounded chart-menu-btn"></button>
+        </div>
+      </ng-template>
+      
+      <p-chart 
+        type="doughnut" 
+        [data]="estadoChartData" 
+        [options]="chartOptions">
+      </p-chart>
+    </p-card>
+
+    <!-- Gráfico de Zonas -->
+    <p-card class="chart-card zone-chart" *ngIf="zonaChartData">
+      <ng-template pTemplate="header">
+        <div class="chart-header">
+          <div class="chart-title">
+            <h4>
+              <i class="pi pi-map"></i>
+              Distribución por Zona
+            </h4>
+          </div>
+          <button pButton type="button" icon="pi pi-ellipsis-v" class="p-button-text p-button-rounded chart-menu-btn"></button>
+        </div>
+      </ng-template>
+      
+      <p-chart 
+        type="doughnut" 
+        [data]="zonaChartData" 
+        [options]="chartOptions">
+      </p-chart>
+    </p-card>
+
+    <!-- Gráfico de Discrepancias -->
+    <p-card class="chart-card integrity-chart" *ngIf="discrepanciaChartData">
+      <ng-template pTemplate="header">
+        <div class="chart-header">
+          <div class="chart-title">
+            <h4>
+              <i class="pi pi-check-circle"></i>
+              Integridad de Cortes
+            </h4>
+          </div>
+          <button pButton type="button" icon="pi pi-ellipsis-v" class="p-button-text p-button-rounded chart-menu-btn"></button>
+        </div>
+      </ng-template>
+      
+      <p-chart 
+        type="doughnut" 
+        [data]="discrepanciaChartData" 
+        [options]="chartOptions">
+      </p-chart>
+    </p-card>
+
+  </div>
+
+  <!-- Tabla de Detalles por Estado -->
+  <p-card class="details-card">
+    <ng-template pTemplate="header">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="pi pi-info-circle"></i>
+          <h4>Resumen de Estados</h4>
+        </div>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-chevron-right"
+          label="Ver detalle"
+          class="p-button-text p-button-sm card-action-btn"
+          (click)="onViewDetails()">
+        </button>
+      </div>
+    </ng-template>
+
+    <p-table 
+      [value]="rows"
+      [paginator]="false"
+      responsiveLayout="scroll">
+      
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 30%">Estado</th>
+          <th style="width: 20%; text-align: left">Cantidad</th>
+          <th style="width: 20%; text-align: left">Porcentaje</th>
+          <th style="width: 30%; text-align: right">Visualización</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-row>
+        <tr>
+          <td>
+            <span class="estado-badge" [ngClass]="row.clase">
+              {{ row.estado }}
+            </span>
+          </td>
+          <td style="text-align: left">
+            <strong>{{ row.cantidad }}</strong>
+          </td>
+          <td style="text-align: left">
+            {{ row.porcentaje }}%
+          </td>
+          <td>
+            <div class="progress-cell">
+              <div class="progress-track">
+                <div class="progress-fill" [style.width.%]="row.porcentaje"></div>
+              </div>
+              <span class="progress-label">{{ row.porcentaje }}%</span>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+
+</div>

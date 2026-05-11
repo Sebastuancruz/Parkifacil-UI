@@ -1,5 +1,6 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
@@ -10,6 +11,7 @@ import { ToolbarModule } from 'primeng/toolbar';
 import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { DividerModule } from 'primeng/divider';
+import { SessionFacade } from '../../../auth/service/session.facade';
 
 
 interface Amount {
@@ -19,6 +21,7 @@ interface Amount {
 
 interface Agente{
 	id_usuario_plataforma: number,
+  idUsuarioPlataforma?: number,
 	nombre: string,
 	email: string,
   direccion: string,
@@ -52,9 +55,14 @@ interface Costos{
 export class TicketSalesComponent implements OnInit{
 
   ticketService = inject(TicketSaleService);
+  private readonly datePipe = inject(DatePipe);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly messageService = inject(MessageService);
+  private readonly session = inject(SessionFacade);
+  private readonly destroyRef = inject(DestroyRef);
 
-  selectedProduct: any | undefined;
-  date: any;
+  selectedProduct: Agente | undefined;
+  date: string | null = null;
 
   selectedAmount: Amount | undefined;
 
@@ -74,9 +82,6 @@ export class TicketSalesComponent implements OnInit{
 
   porcentajeEtiqueta: string;
 
-constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
-  private messageService: MessageService) {}
-
   ngOnInit(){
     this.getAgentesTicket();
     this.getDate();
@@ -87,13 +92,12 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
   }
 
   getId(){
-      this.idMunicipal =  Number(sessionStorage.getItem('id'))
-      console.log(this.idMunicipal)
+      this.idMunicipal = Number(this.session.id);
   }
 
-  selectAmount(value: any){
-    let cantidad = value.amount;
-    let total =  cantidad;
+  selectAmount(value: Amount){
+    const cantidad = value.amount;
+    const total = Number(cantidad);
     // this.getSaldoAplicado(cantidad,this.porcentajeGanacia)
 
     this.saldoAplicado = total;
@@ -110,7 +114,7 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
   }
 
   getCostos(){
-    this.ticketService.getCostos().subscribe((data: Costos)=>{
+    this.ticketService.getCostos().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: Costos)=>{
         this.porcentajeGanacia = data.porcentajeGanancia
         this.porcentajeEtiqueta = `${data.porcentajeGanancia}%`
         this.costoAuto = data.costoAuto;
@@ -128,7 +132,7 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
 	}
 
   getPaquetesSaldo(){
-    this.ticketService.getPaquetesSaldo().subscribe((data)=>{
+    this.ticketService.getPaquetesSaldo().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data)=>{
       if(!data)return;
 
       const listaTransformada = data.map((numero) => {
@@ -140,11 +144,9 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
   }
 
   getAgentesTicket(){
-    this.ticketService.getAgentesTicket().subscribe((data: Agente[])=>{
+    this.ticketService.getAgentesTicket().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: Agente[])=>{
       this.products = data;
       this.products.sort((a, b) => (a.id_usuario_plataforma < b.id_usuario_plataforma ? -1 : 1));
-
-      console.log(this.products)
     })
   }
 
@@ -158,27 +160,26 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
     if(this.ventaTicketsForm.valid && this.saldoAplicado && this.selectedProduct){
 
       this.ventaTicketsForm.controls['paquete'].setValue(this.saldoAplicado)
-      this.ventaTicketsForm.controls['agente'].setValue(this.selectedProduct.idUsuarioPlataforma)
+			this.ventaTicketsForm.controls['agente'].setValue(
+        this.selectedProduct.idUsuarioPlataforma ?? this.selectedProduct.id_usuario_plataforma
+      )
       this.ventaTicketsForm.controls['usuarioMunicipio'].setValue(this.idMunicipal)
 
-			let saveValue = this.ventaTicketsForm.value;
-      JSON.stringify(saveValue)
+			const saveValue = this.ventaTicketsForm.value;
       
-      this.ticketService.postVentaPaquete(saveValue).subscribe({
-        next: (data) =>{
+      this.ticketService.postVentaPaquete(saveValue).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () =>{
           this.addWarning("success","Venta registrada correctamente","Notificación")
 
-          let bitacora = {
-            usuario: sessionStorage.getItem('nombre'),
+          const bitacora = {
+            usuario: this.session.nombre,
             vendedor: this.selectedProduct.nombre,
             movimiento: 'VENTA DE SALDO',
             saldo: this.saldoAplicado,
           }
           
-          this.ticketService.postBitacoraVentas(bitacora).subscribe({
-            next: (data) => {
-              console.log(data)
-            }
+          this.ticketService.postBitacoraVentas(bitacora).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: () => {}
           })
 
           this.ventaTicketsForm.reset();
@@ -189,7 +190,6 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
         }, error: (errorData) => {
 
           this.addWarning("error",errorData.error.message,"Error")
-          console.log(errorData)
           
         },complete: () => {
           
@@ -198,7 +198,6 @@ constructor(private datePipe: DatePipe, private formBuilder: FormBuilder,
 
     }else{
       this.addWarning("warn",'Falta ingresar información', "Advertencia")
-      console.log(this.ventaTicketsForm.value)
     }
   }
 

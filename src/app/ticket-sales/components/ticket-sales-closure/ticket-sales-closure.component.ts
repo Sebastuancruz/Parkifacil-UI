@@ -82,7 +82,7 @@ export class TicketSalesClosureComponent implements OnInit{
       next: (data) => {
         let mapProdcts: CorteVendedor[] = [];
         mapProdcts = data.map((element: CorteVendedor) => {
-          let formatDate = new Date(element.fecha_corte * 1000);
+          const formatDate = new Date(Number(element.fecha_corte ?? 0) * 1000);
           element.fecha_corte = this.formatDate(formatDate);
           element.hora_corte = this.formatTime(formatDate);
           return element;
@@ -166,7 +166,13 @@ export class TicketSalesClosureComponent implements OnInit{
     this.getCorteVendedores();
   }
 
-  parseDate(dateString: string): Date {
+  parseDate(dateString: string | number | null): Date {
+    if (!dateString) {
+      return new Date(NaN);
+    }
+    if (typeof dateString === 'number') {
+      return new Date(dateString * 1000);
+    }
     const [day, month, year] = dateString.split('/').map(Number);
     return new Date(year, month - 1, day);
   }
@@ -259,7 +265,7 @@ export class TicketSalesClosureComponent implements OnInit{
 
     let values = this.products.map((product) => {
       return {
-        fecha_corte: product.fecha_corte,
+        fecha_corte: String(product.fecha_corte ?? ''),
         hora_corte: product.hora_corte,
         vendedor: product.vendedor.nombre,
         corte: product.corte,
@@ -298,10 +304,11 @@ export class TicketSalesClosureComponent implements OnInit{
     }
 
     const grouped = this.products.reduce((acc, product) => {
-      if (!acc[product.fecha_corte]) {
-        acc[product.fecha_corte] = []
+      const fechaCorte = String(product.fecha_corte ?? '');
+      if (!acc[fechaCorte]) {
+        acc[fechaCorte] = []
       }
-      acc[product.fecha_corte].push(product);
+      acc[fechaCorte].push(product);
       return acc;
     }, {} as Record<string, CorteVendedor[]>);
 

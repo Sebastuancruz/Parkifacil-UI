@@ -71,9 +71,10 @@ export class AppConfigComponent {
     }
 
     set colorScheme(val: string) {
+        const enforcedScheme = 'light';
         this.layoutService.config.update((config) => ({
             ...config,
-            colorScheme: val,
+            colorScheme: enforcedScheme,
         }));
     }
     get colorScheme(): string {
@@ -85,8 +86,11 @@ export class AppConfigComponent {
     }
 
     changeTheme(theme: string, colorScheme: string) {
+        if (colorScheme === 'dark') {
+            return;
+        }
         this.theme = theme;
-        this.colorScheme = colorScheme;
+        this.colorScheme = 'light';
     }
 
     decrementScale() {

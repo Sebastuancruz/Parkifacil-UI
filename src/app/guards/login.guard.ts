@@ -1,15 +1,12 @@
 import { inject } from "@angular/core";
 import { Router } from "@angular/router";
+import { SessionFacade } from "../auth/service/session.facade";
 
-export const loginGuard = () =>{
-
-      const router = inject(Router)
-
-      if(sessionStorage.getItem("token")){
-            return true;
-      }else{
-            router.navigate([''])
-            return false;
-      }
-      
+export const loginGuard = () => {
+  const session = inject(SessionFacade);
+  if (session.isLoggedIn) {
+    return true;
+  }
+  void inject(Router).navigate(['']);
+  return false;
 };

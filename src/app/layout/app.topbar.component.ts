@@ -4,16 +4,19 @@ import { LayoutService } from "./service/app.layout.service";
 import { SplitButtonModule } from 'primeng/splitbutton';
 import { AuthService } from '../auth/service/user.service';
 import { Router } from '@angular/router';
+import { SessionFacade } from '../auth/service/session.facade';
 
 @Component({
     selector: 'app-topbar',
     templateUrl: './app.topbar.component.html',
 })
 export class AppTopBarComponent {
-    router = inject(Router)
+    private readonly authService = inject(AuthService);
+    private readonly session = inject(SessionFacade);
+    router = inject(Router);
 
     items: MenuItem[];
-    name:String;
+    name: string;
 
     @ViewChild('menubutton') menuButton!: ElementRef;
 
@@ -21,8 +24,8 @@ export class AppTopBarComponent {
 
     @ViewChild('topbarmenu') menu!: ElementRef;
 
-    constructor(public layoutService: LayoutService,   private authService: AuthService,) { 
-        this.name = sessionStorage.getItem('nombre');
+    constructor(public layoutService: LayoutService) {
+        this.name = this.session.nombre;
 
         this.items = [
             {
@@ -36,7 +39,7 @@ export class AppTopBarComponent {
                 label: 'Cambiar contraseña',
                 icon: 'pi pi-key',
                 command: () => {
-                    this.router.navigate(['home/cambiar-contrasena'])
+                    void this.router.navigate(['home/cambiar-contrasena'])
                 }
             },
         ];

@@ -3,6 +3,7 @@ import { HashLocationStrategy, LocationStrategy, PathLocationStrategy } from '@a
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AppLayoutModule } from './layout/app.layout.module';
+import { ReportsModule } from './reports/reports.module';
 import { NotfoundComponent } from './demo/components/notfound/notfound.component';
 import { ProductService } from './demo/service/product.service';
 import { CountryService } from './demo/service/country.service';
@@ -19,7 +20,7 @@ import { DateFormatPipe } from './dateFormatPipe';
 
 @NgModule({
     declarations: [AppComponent, NotfoundComponent,DateFormatPipe],
-    imports: [AppRoutingModule, AppLayoutModule, NgxUiLoaderModule],
+    imports: [AppRoutingModule, AppLayoutModule, NgxUiLoaderModule, ReportsModule],
     providers: [
         {provide: HTTP_INTERCEPTORS, useClass:JwtInterceptorService, multi:true},
         {provide: HTTP_INTERCEPTORS, useClass:ErrorInterceptorService, multi:true},

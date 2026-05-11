@@ -1,5 +1,6 @@
 
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { JsonRequestError } from '@fullcalendar/core';
 import { MessageService } from 'primeng/api';
@@ -58,6 +59,7 @@ styleUrl: './agent-users.component.scss'
 export class AgentUsersComponent implements OnInit {
 
 	userService = inject(CatalogUsersService);
+	private readonly destroyRef = inject(DestroyRef);
 	
 	cols: any[] = [];
 	selectedProducts: any[] = [];
@@ -152,7 +154,7 @@ export class AgentUsersComponent implements OnInit {
 		this.editMod = true;
 		this.editId = product.idUsuarioPlataforma;
 	
-	  this.userService.getById(product.idUsuarioPlataforma).subscribe({
+	  this.userService.getById(product.idUsuarioPlataforma).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
 		  next: (data) => {
 	
 			this.editForm.patchValue({
@@ -190,7 +192,7 @@ export class AgentUsersComponent implements OnInit {
 
 
 	getVendedores(){
-		this.userService.getVendedores().subscribe({
+		this.userService.getVendedores().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
 			next: (data) => {
 				console.log(data);
 		}, error: (error) => {
@@ -200,7 +202,7 @@ export class AgentUsersComponent implements OnInit {
 	}
 
 	getVendedorById(id:number){
-		this.userService.getVendedor(id).subscribe((data)=>{
+		this.userService.getVendedor(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data)=>{
 			console.log(data);
 			this.datosVendedor = data;
 		})
@@ -222,7 +224,7 @@ export class AgentUsersComponent implements OnInit {
 		this.deleteRol = product.rol.descripcion;
 
 		if(this.deleteRol == "AGENTE_TICKETS"){
-			this.userService.getSaldoAgenteById(this.deleteProd.idUsuarioPlataforma).subscribe({
+			this.userService.getSaldoAgenteById(this.deleteProd.idUsuarioPlataforma).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
 				next: (data) => {
 
 					console.log(data);
@@ -258,7 +260,7 @@ export class AgentUsersComponent implements OnInit {
 	  }
 	
 	  deleteProduct(){
-		this.userService.borradoLogico(this.deleteProd.idUsuarioPlataforma).subscribe({
+		this.userService.borradoLogico(this.deleteProd.idUsuarioPlataforma).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
 		  next: (data) => {
 			this.addWarning('success','Usuario eliminado correctamente.','Notificación')
 		  },
@@ -308,7 +310,7 @@ export class AgentUsersComponent implements OnInit {
 		
 		saveValue.rfc = saveValue.rfc.toUpperCase();
 	
-		this.userService.putUser(saveValue).subscribe({
+		this.userService.putUser(saveValue).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
 		  next: (data) => {
 			this.addWarning('success','Usuario editado correctamente.','Notificación')
 		  },
@@ -333,7 +335,7 @@ export class AgentUsersComponent implements OnInit {
 	
 
 	getAgentes(){
-		this.userService.getVendedores().subscribe({
+		this.userService.getVendedores().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
 			next: (data) =>{
 
 				// let agentes = data.filter((item) => item.rol.descripcion == 'AGENTE_TICKETS');
@@ -377,7 +379,7 @@ export class AgentUsersComponent implements OnInit {
 
 			JSON.stringify(saveValue);
 			// console.log(JSON.stringify(saveValue))
-			this.userService.postNuevoAgente(saveValue).subscribe({
+			this.userService.postNuevoAgente(saveValue).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
 				next: (data) => {
 					this.getAgentes();
 					this.addWarning('success','Agente registrado correctamente.','Notificación')

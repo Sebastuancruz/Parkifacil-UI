@@ -11,6 +11,10 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
 import { ToastModule } from 'primeng/toast';
 import { TimezoneService } from '../timezone.service';
 
+interface TimezoneOption {
+  descripcion: string;
+}
+
 @Component({
   selector: 'app-timezone',
   standalone: true,
@@ -32,8 +36,9 @@ import { TimezoneService } from '../timezone.service';
 })
 export class TimezoneComponent implements OnInit{
   timeService = inject(TimezoneService);
+  private readonly messageService = inject(MessageService);
 
-  timezones: any = [
+  timezones: TimezoneOption[] = [
     {
         "descripcion": "America/Cancun"
     },
@@ -69,18 +74,15 @@ export class TimezoneComponent implements OnInit{
     }
 ]
 
-  selectedZone:any;
+  selectedZone: TimezoneOption | null = null;
 
-  constructor(private messageService: MessageService) { }
   ngOnInit() {
     this.getTimeZone();
   }
 
   getTimeZone(){
     this.timeService.getTimeZone().subscribe((data)=>{
-      console.log(data);
-
-      let zone = {
+      const zone: TimezoneOption = {
         descripcion: data.timeZone
       }
 
@@ -89,8 +91,11 @@ export class TimezoneComponent implements OnInit{
   }
 
   setTimeZone(){
-    this.timeService.setTimeZone(this.selectedZone.descripcion).subscribe((data)=>{
-      console.log(data);
+    if (!this.selectedZone) {
+      return;
+    }
+
+    this.timeService.setTimeZone(this.selectedZone.descripcion).subscribe(()=>{
       this.messageService.add({severity:'success', summary: 'Exito', detail: 'Zona horaria actualizada correctamente'});
 
       this.getTimeZone();

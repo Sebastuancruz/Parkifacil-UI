@@ -48,6 +48,18 @@ Se revisaron practicas de codigo frontend y diseno. Se identificaron 2 hallazgos
 - Ubicacion: src/styles.scss
 - Sugerencia: definir variables base (tipografia, espaciado, radios, colores) antes de importar librerias.
 
+8) Deuda tecnica: contrato de fechas inconsistente Back/Front
+- Ubicacion: src/app/reports/core/services/operational-report.service.ts
+- Problema: algunos endpoints serializan fechas en epoch seconds y otros en ISO/string, lo que obliga parseos especiales por modulo.
+- Riesgo: errores silenciosos de rango y conversion (ejemplo: fechas interpretadas en 1970).
+- Sugerencia: estandarizar serializacion en backend (recomendado ISO-8601) y centralizar parser de fechas en frontend.
+
+9) Deuda tecnica: endpoint PDF operativo sin contrato canonico
+- Ubicacion: src/app/reports/operational/operational-report.component.ts
+- Problema: el frontend llamaba una ruta legacy de PDF no disponible en backend (`/reportes/operativo/pdf`), causando fallos de descarga y mensajes tipo CORS.
+- Riesgo: ruptura funcional de exportacion PDF cuando cambian rutas/versiones del API.
+- Sugerencia: definir endpoint oficial versionado para PDF (por ejemplo `/reportes/v2/operativo/pdf`) o consolidar exportacion PDF 100% frontend con contrato documentado.
+
 ## Prioridades sugeridas
 - Semana 1: retirar logs sensibles y limpiar suscripciones.
 - Semana 2: mejoras de formulario, navegacion y rutas.

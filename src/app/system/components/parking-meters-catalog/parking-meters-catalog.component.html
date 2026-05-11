@@ -49,7 +49,7 @@
 		<ng-template pTemplate="header">
 		<tr>
 					<th pSortableColumn="name">Alias</th>
-					<th pSortableColumn="name">Ubicación</th>
+					<th pSortableColumn="name">Zona</th>
 					<th></th>
 		</tr>
 	</ng-template>
@@ -61,7 +61,7 @@
 		</td>
 
 		<td style="width:14%; min-width:14rem; ">
-				{{product.ubicacion}}
+				{{getZoneLabel(product)}}
 		</td>
 
 		<td style="width:10%; min-width:15rem; "><span class="p-column-title">Nombre</span>
@@ -93,15 +93,20 @@
                         </span>
                 </div>
         </div>
-        <div class="p-fluid grid">
-            <div class="field col-12">
-                <label for="ubicacion">Ubicación</label>
-                <span class="p-input-icon-left">
-                        <i class="pi pi-exclamation-circle"></i>
-                        <input formControlName="ubicacion" maxlength="50" type="text" pInputText pKeyFilter="alpha"  placeholder="Ingresar ubicación" />
-                </span>
-            </div>
-    	</div>
+		<div class="p-fluid grid">
+			<div class="field col-12">
+				<label for="zonaId">Zona</label>
+				<p-dropdown
+					formControlName="zonaId"
+					[options]="zonas"
+					optionLabel="nombre"
+					optionValue="id"
+					placeholder="Selecciona una zona"
+					[showClear]="true"
+					appendTo="body">
+				</p-dropdown>
+			</div>
+		</div>
 	
 		<div class="p-fluid grid">
             <div class="field col-12">

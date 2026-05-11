@@ -10,6 +10,7 @@ import { ToolbarModule } from 'primeng/toolbar';
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { AuthService } from '../service/user.service';
 import { MessageService } from 'primeng/api';
+import { SessionFacade } from '../service/session.facade';
 
 @Component({
   selector: 'app-reset-password',
@@ -32,7 +33,8 @@ import { MessageService } from 'primeng/api';
 })
 export class ResetPasswordComponent implements OnInit{
 
-  authService = inject(AuthService)
+  authService = inject(AuthService);
+  private readonly session = inject(SessionFacade);
 
   blockSpace: RegExp;
   password: string;
@@ -55,7 +57,7 @@ export class ResetPasswordComponent implements OnInit{
       password: this.password
     }
 
-    this.authService.cambiarContraseña(sessionStorage.getItem("id"),newPass).subscribe({
+    this.authService.cambiarContraseña(this.session.id, newPass).subscribe({
       next: (data) => {
         this.addWarning('success','Contraseña actualizada correctamente')
       },

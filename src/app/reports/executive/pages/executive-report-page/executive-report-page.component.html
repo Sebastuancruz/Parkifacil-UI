@@ -1,0 +1,252 @@
+<div class="executive-report-container">
+
+  <!-- Header con título y acciones -->
+  <div class="report-header">
+    <h1>
+      <i class="pi pi-chart-bar"></i>
+      Reporte Ejecutivo de Parquímetros
+    </h1>
+    <p class="subtitle">Análisis de ingresos, desempeño y tendencias para la dirección</p>
+  </div>
+
+  <!-- Filtros -->
+  <app-executive-filters #filtersComponent></app-executive-filters>
+
+  <!-- Botones de acción -->
+  <div class="action-buttons">
+    <button 
+      pButton 
+      pRipple 
+      type="button"
+      label="Generar Reporte"
+      icon="pi pi-refresh"
+      (click)="generateReport()"
+      [disabled]="isLoading"
+      class="p-button-primary"
+      [loading]="isLoading">
+    </button>
+
+    <button 
+      *ngIf="reportData"
+      pButton 
+      pRipple 
+      type="button"
+      label="Visualizar PDF"
+      icon="pi pi-eye"
+      (click)="previewPDF()"
+      class="p-button-info">
+    </button>
+
+    <button 
+      *ngIf="reportData"
+      pButton 
+      pRipple 
+      type="button"
+      label="Descargar PDF"
+      icon="pi pi-download"
+      (click)="exportToPDF()"
+      class="p-button-success">
+    </button>
+
+    <button 
+      *ngIf="reportData"
+      pButton 
+      pRipple 
+      type="button"
+      label="Limpiar"
+      icon="pi pi-trash"
+      (click)="clearReport()"
+      class="p-button-danger p-button-outlined">
+    </button>
+  </div>
+
+  <!-- Mensaje de error -->
+  <p-message 
+    *ngIf="error" 
+    severity="error" 
+    [text]="error"
+    styleClass="p-mb-4">
+  </p-message>
+
+  <!-- Estado: Cargando -->
+  <div *ngIf="isLoading" class="loading-state">
+    <p-progressSpinner></p-progressSpinner>
+    <p>Generando reporte ejecutivo...</p>
+  </div>
+
+  <!-- Estado: Sin reporte -->
+  <div *ngIf="!reportData && !isLoading && !error" class="empty-state">
+    <i class="pi pi-inbox"></i>
+    <p>Completa los filtros y haz clic en "Generar Reporte" para ver los datos</p>
+  </div>
+
+  <!-- Estado: Con datos -->
+  <div *ngIf="reportData && !isLoading" class="report-content">
+
+    <!-- KPI Cards -->
+    <app-kpi-cards [reportData]="reportData"></app-kpi-cards>
+
+    <!-- Desglose Diario -->
+    <app-daily-breakdown-table [dailyData]="reportData.desgloseDiario"></app-daily-breakdown-table>
+
+    <!-- Top Metros -->
+    <app-top-meters [topMeters]="reportData.mejoresMetros"></app-top-meters>
+
+    <!-- Alertas Críticas -->
+    <div *ngIf="reportData.alertasCriticas && reportData.alertasCriticas.length > 0" class="alerts-section">
+      <p-card header="Alertas Críticas para la Dirección">
+        <div class="alerts-list">
+          <p-message 
+            *ngFor="let alerta of reportData.alertasCriticas"
+            severity="warn"
+            [text]="alerta.mensaje"
+            styleClass="p-mb-2"
+            [style.width]="'100%'">
+          </p-message>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Metadatos -->
+    <div class="metadata">
+      <small>
+        <i class="pi pi-info-circle"></i>
+        Generado: {{ reportData._meta.generadoEn | date: 'dd/MM/yyyy HH:mm:ss' }} |
+        Por: {{ reportData._meta.generadoPor }} |
+        Período: {{ reportData._meta.filtrosAplicados.diasIncluidosCount }} días |
+        Procesados: {{ reportData._meta.estadisticas.registrosProcesados }} registros
+      </small>
+    </div>
+
+  </div>
+
+</div>
+
+<style>
+  .executive-report-container {
+    padding: 2rem;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+  }
+
+  .report-header {
+    margin-bottom: 2rem;
+  }
+
+  .report-header h1 {
+    color: #0099CC;
+    font-size: 2rem;
+    margin: 0 0 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .report-header h1 i {
+    font-size: 2.5rem;
+  }
+
+  .subtitle {
+    color: #666;
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  :host ::ng-deep .action-buttons .p-button {
+    min-width: 140px;
+  }
+
+  .p-mb-4 {
+    margin-bottom: 1.5rem;
+  }
+
+  .p-mb-2 {
+    margin-bottom: 0.5rem;
+  }
+
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    background-color: white;
+    border-radius: 8px;
+    margin-top: 2rem;
+  }
+
+  .loading-state p {
+    margin-top: 1.5rem;
+    color: #666;
+    font-size: 1.1rem;
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    background-color: white;
+    border-radius: 8px;
+    margin-top: 2rem;
+    color: #999;
+  }
+
+  .empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: #ddd;
+  }
+
+  .empty-state p {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .report-content {
+    animation: fadeIn 0.3s ease-in;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .alerts-section {
+    margin-bottom: 2rem;
+  }
+
+  .alerts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .metadata {
+    margin-top: 2rem;
+    padding: 1rem;
+    background-color: white;
+    border-radius: 8px;
+    color: #999;
+    font-size: 0.85rem;
+    border-top: 1px solid #eee;
+  }
+
+  .metadata i {
+    margin-right: 0.5rem;
+  }
+</style>

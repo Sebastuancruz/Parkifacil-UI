@@ -1,0 +1,132 @@
+<div class="kpi-cards-container" *ngIf="reportData">
+  
+  <!-- KPI 1: Total de Ingresos -->
+  <p-card class="kpi-card">
+    <div class="kpi-content">
+      <div class="kpi-icon" style="color: #0099CC;">
+        <i class="pi pi-dollar"></i>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-label">Total de Ingresos</div>
+        <div class="kpi-value">{{ formatCurrency(reportData.summary.totalIngresos) }}</div>
+      </div>
+    </div>
+  </p-card>
+
+  <!-- KPI 2: Total de Tickets -->
+  <p-card class="kpi-card">
+    <div class="kpi-content">
+      <div class="kpi-icon" style="color: #4CAF50;">
+        <i class="pi pi-list"></i>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-label">Total de Tickets</div>
+        <div class="kpi-value">{{ reportData.summary.totalTickets }}</div>
+      </div>
+    </div>
+  </p-card>
+
+  <!-- KPI 3: Metros Activos -->
+  <p-card class="kpi-card">
+    <div class="kpi-content">
+      <div class="kpi-icon" style="color: #FF9800;">
+        <i class="pi pi-map-marker"></i>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-label">Metros Activos</div>
+        <div class="kpi-value">{{ reportData.summary.metrosActivos }}</div>
+      </div>
+    </div>
+  </p-card>
+
+  <!-- KPI 4: Ingreso Promedio por Metro -->
+  <p-card class="kpi-card">
+    <div class="kpi-content">
+      <div class="kpi-icon" style="color: #9C27B0;">
+        <i class="pi pi-chart-bar"></i>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-label">Promedio/Metro</div>
+        <div class="kpi-value">{{ formatCurrency(reportData.summary.ingresoPromedioPorMetro) }}</div>
+      </div>
+    </div>
+  </p-card>
+
+  <!-- KPI 5: Variación Porcentual -->
+  <p-card class="kpi-card">
+    <div class="kpi-content">
+      <div class="kpi-icon" [style.color]="getVariationColor(reportData.summary.variacionPorcentaje)">
+        <i [class]="'pi ' + getVariationIcon(reportData.summary.variacionPorcentaje)"></i>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-label">Variación</div>
+        <div class="kpi-value">
+          {{ reportData.summary.variacionPorcentaje }}%
+          <p-tag 
+            [value]="reportData.summary.mejoraComparadoAlMes | uppercase"
+            [severity]="reportData.summary.mejoraComparadoAlMes === 'positiva' ? 'success' : 'danger'"
+            styleClass="p-ml-2">
+          </p-tag>
+        </div>
+      </div>
+    </div>
+  </p-card>
+
+</div>
+
+<style>
+  .kpi-cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  :host ::ng-deep .kpi-card {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border: none;
+    border-top: 4px solid #0099CC;
+  }
+
+  .kpi-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0;
+  }
+
+  .kpi-icon {
+    font-size: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+    opacity: 0.8;
+  }
+
+  .kpi-body {
+    flex: 1;
+  }
+
+  .kpi-label {
+    font-size: 0.85rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .p-ml-2 {
+    margin-left: 0.5rem;
+  }
+</style>
