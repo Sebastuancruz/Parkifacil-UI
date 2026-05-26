@@ -21,6 +21,10 @@ import { firstValueFrom } from 'rxjs';
 import { DatePipe } from '@angular/common';
 import { dA } from '@fullcalendar/core/internal-common';
 import { SessionFacade } from 'src/app/auth/service/session.facade';
+import * as ExcelJS from 'exceljs';
+import { saveAs } from 'file-saver';
+import { reportResource } from '../../../pdfReport/reportResource';
+
 
 @Component({
   selector: 'app-penalty-payment',
@@ -134,6 +138,9 @@ export class PenaltyPaymentComponent implements OnInit{
     this.paymentDate = new Date();
   }
   
+  currentSelectedMonth: number;
+  currentSelectedYear: number;
+
   ngOnInit(){
 
     this.rol = this.session.rol;
@@ -141,6 +148,9 @@ export class PenaltyPaymentComponent implements OnInit{
     const now = new Date();
 		const month = now.getMonth() + 1;
 		const year = now.getFullYear();
+    this.currentSelectedMonth = month;
+    this.currentSelectedYear = year;
+
     this.getAgentes();
 
     this.getMultas(month, year);
@@ -579,8 +589,179 @@ export class PenaltyPaymentComponent implements OnInit{
 
 		let month = event.month;
 		let year = event.year;
+    this.currentSelectedMonth = month;
+    this.currentSelectedYear = year;
 
 		this.getMultas(month, year);
+	}
+  
+	async generateAgentFinesExcel() {
+		if (!this.originalProducts || this.originalProducts.length === 0) {
+			this.addWarning("error", "No hay multas para el mes seleccionado", "Error");
+			return;
+		}
+
+		const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+		const monthName = monthNames[this.currentSelectedMonth - 1] || "Mes";
+		const daysInMonth = new Date(this.currentSelectedYear, this.currentSelectedMonth, 0).getDate();
+		
+		let repData = new Map();
+		for(let ag of this.agentes) {
+			repData.set(ag.nombre, new Array(daysInMonth).fill(0));
+		}
+		
+		for(let p of this.originalProducts) {
+			let agNombre = p.agente.nombre;
+			let parts = p.fechaCandado?.split('/');
+			if(parts && parts.length === 3) {
+				let day = parseInt(parts[0], 10);
+				let month = parseInt(parts[1], 10);
+				if (month === this.currentSelectedMonth) {
+					if(!repData.has(agNombre)) {
+						repData.set(agNombre, new Array(daysInMonth).fill(0));
+					}
+					repData.get(agNombre)[day - 1] += 1;
+				}
+			}
+		}
+
+		const workbook = new ExcelJS.Workbook();
+		const sheet = workbook.addWorksheet('Reporte de Productividad');
+
+		const imageId = workbook.addImage({
+			base64: reportResource.header,
+			extension: 'png',
+		});
+		
+		sheet.addImage(imageId, {
+			tl: { col: Math.floor(daysInMonth / 2) - 3, row: 0 },
+			ext: { width: 500, height: 100 }
+		});
+
+		sheet.mergeCells(`A5:${String.fromCharCode(65 + daysInMonth + 1)}5`);
+		const titleCell = sheet.getCell('A5');
+		titleCell.value = 'Reporte de multas por agente';
+		titleCell.font = { size: 14, bold: true };
+		titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+
+		sheet.mergeCells(`B7:${String.fromCharCode(65 + daysInMonth)}7`);
+		const monthCell = sheet.getCell('B7');
+		monthCell.value = monthName;
+		monthCell.fill = {
+			type: 'pattern',
+			pattern: 'solid',
+			fgColor: { argb: 'FFF9B0B0' }
+		};
+		monthCell.font = { bold: true };
+		monthCell.alignment = { horizontal: 'center', vertical: 'middle' };
+		
+		const daysOfWeek = ['Dom', 'Lun', 'Mart', 'Mier', 'Juev', 'Vier', 'Sab'];
+		const row8 = sheet.getRow(8);
+		const row9 = sheet.getRow(9);
+		
+		for (let i = 1; i <= daysInMonth; i++) {
+			let date = new Date(this.currentSelectedYear, this.currentSelectedMonth - 1, i);
+			let dayOfWeek = date.getDay();
+			
+			let cellRow8 = row8.getCell(i + 1);
+			cellRow8.value = daysOfWeek[dayOfWeek];
+			cellRow8.alignment = { horizontal: 'center', vertical: 'middle' };
+			cellRow8.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' }};
+			
+			let cellRow9 = row9.getCell(i + 1);
+			cellRow9.value = i;
+			cellRow9.alignment = { horizontal: 'center', vertical: 'middle' };
+			cellRow9.fill = {
+				type: 'pattern',
+				pattern: 'solid',
+				fgColor: { argb: 'FFC2E0C6' }
+			};
+			cellRow9.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' }};
+		}
+		
+		const totalHeaderCell = row9.getCell(daysInMonth + 2);
+		totalHeaderCell.value = 'Total multas mensual';
+		totalHeaderCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF9B0B0' } };
+		totalHeaderCell.font = { bold: true };
+		totalHeaderCell.alignment = { horizontal: 'center', vertical: 'middle' };
+		totalHeaderCell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' }};
+
+		const agentsToPrint = Array.from(repData.keys());
+		let yIdx = 10;
+		
+		for(let agentName of agentsToPrint) {
+			let row = sheet.getRow(yIdx);
+			let agentCell = row.getCell(1);
+			agentCell.value = agentName;
+			agentCell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' }};
+			
+			let dailyCounts = repData.get(agentName);
+			let totalAgente = 0;
+			
+			for (let i = 1; i <= daysInMonth; i++) {
+				let date = new Date(this.currentSelectedYear, this.currentSelectedMonth - 1, i);
+				let dayOfWeek = date.getDay();
+				
+				let count = dailyCounts[i - 1];
+				totalAgente += count;
+				
+				let dataCell = row.getCell(i + 1);
+				dataCell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' }};
+				dataCell.alignment = { horizontal: 'center', vertical: 'middle' };
+
+				if (count === 0 && (dayOfWeek === 0 || dayOfWeek === 6)) {
+					dataCell.value = 'NL';
+					dataCell.font = { color: { argb: 'FFFF0000' } };
+				} else {
+					dataCell.value = count;
+					if (count === 0) {
+						dataCell.font = { color: { argb: 'FFFF0000' } };
+					}
+				}
+			}
+			
+			let totCell = row.getCell(daysInMonth + 2);
+			totCell.value = totalAgente;
+			totCell.alignment = { horizontal: 'center', vertical: 'middle' };
+			totCell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' }};
+			totCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF9B0B0' } };
+			
+			yIdx++;
+		}
+		
+		yIdx++; 
+		
+		let lastRow = sheet.getRow(yIdx);
+		let labelTotal = lastRow.getCell(1);
+		labelTotal.value = 'Total de multas al dia';
+		labelTotal.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF9B0B0' } };
+		labelTotal.alignment = { horizontal: 'left', vertical: 'middle' };
+		labelTotal.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' }};
+		
+		for (let i = 1; i <= daysInMonth; i++) {
+			let cell = lastRow.getCell(i + 1);
+			let sumCol = 0;
+			for (let j = 0; j < agentsToPrint.length; j++) {
+				sumCol += repData.get(agentsToPrint[j])[i - 1];
+			}
+			cell.value = sumCol;
+			cell.alignment = { horizontal: 'center', vertical: 'middle' };
+			cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' }};
+		}
+		
+		sheet.columns.forEach((column, index) => {
+			if (index === 0) {
+				column.width = 30;
+			} else {
+				column.width = 12;
+			}
+		});
+
+		workbook.xlsx.writeBuffer().then((data) => {
+			let blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+			saveAs(blob, `reporte-agentes-${monthName}-${this.currentSelectedYear}.xlsx`);
+			this.addWarning("success", "Exito", "Reporte de agentes generado correctamente");
+		});
 	}
   
 	parseDate(dateString: string): Date {
