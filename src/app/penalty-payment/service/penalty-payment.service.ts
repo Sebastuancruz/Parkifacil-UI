@@ -24,8 +24,7 @@ export class PaymentService {
       }
 
       pagarMulta(id: number, folio:string = "NA", paymentDate: Date = new Date(), descuento: number = 0){
-            const formattedDate = paymentDate.toISOString().split('T')[0];
-            return this.http.put<any>(environment.API_URL+API_URLS.PUT_PAGAR_MULTA+id+"/"+folio+"/"+formattedDate+"/"+"MUNICIPIO"+"/"+descuento,{},this.httpOptions);
+            return this.http.put<any>(environment.API_URL+API_URLS.PUT_PAGAR_MULTA+id+"/"+folio+"/"+paymentDate+"/"+"MUNICIPIO"+"/"+descuento,{},this.httpOptions);
       }
 
 
