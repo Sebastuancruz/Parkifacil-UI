@@ -82,7 +82,11 @@ export class TicketSalesClosureComponent implements OnInit{
       next: (data) => {
         let mapProdcts: CorteVendedor[] = [];
         mapProdcts = data.map((element: CorteVendedor) => {
-          const formatDate = new Date(Number(element.fecha_corte ?? 0) * 1000);
+          // El backend envía fecha_corte como string ISO 8601
+          // (ej. "2026-02-28T22:00:00-06:00"). Antes se asumía Unix timestamp
+          // (segundos), lo cual daba Invalid Date y mostraba "NaN/NaN/NaN" en la tabla.
+          // parseApiDate maneja ambos formatos para no romper compatibilidad.
+          const formatDate = this.parseApiDate(element.fecha_corte);
           element.fecha_corte = this.formatDate(formatDate);
           element.hora_corte = this.formatTime(formatDate);
           return element;
@@ -95,6 +99,25 @@ export class TicketSalesClosureComponent implements OnInit{
         this.addWarning('error', 'Error al obtener los cortes de vendedores', 'Error');
       }
     })
+  }
+
+  /**
+   * Parsea un valor de fecha que puede venir del backend como:
+   *  - string ISO 8601 (ej. "2026-02-28T22:00:00-06:00")
+   *  - número Unix en segundos (compatibilidad con respuestas viejas)
+   *  - null
+   * Devuelve siempre un Date válido (o Invalid Date si llega null).
+   */
+  private parseApiDate(value: string | number | null | undefined): Date {
+    if (value === null || value === undefined) {
+      return new Date(NaN);
+    }
+    if (typeof value === 'number') {
+      // Asumimos segundos (multiplicamos por 1000) para mantener compatibilidad.
+      return new Date(value * 1000);
+    }
+    // String ISO 8601 o cualquier formato que Date() acepte.
+    return new Date(value);
   }
 
   applyFilters(): void {
@@ -157,8 +180,11 @@ export class TicketSalesClosureComponent implements OnInit{
   }
 
   changeMonth(event: any) {
-    let month = event.month;
-    let year = event.year;
+    // PrimeNG 17 ya emite `month` en formato 1-based (el componente hace
+    // `this.currentMonth + 1` internamente antes de emitir el evento).
+    // No hay que sumar 1 otra vez.
+    const month = Number(event.month);
+    const year = Number(event.year);
 
     this.month = month;
     this.year = year;

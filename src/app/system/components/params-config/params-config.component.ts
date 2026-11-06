@@ -22,12 +22,12 @@ interface Parametros{
   selector: 'app-params-config',
   standalone: true,
   imports: [
-    FieldsetModule, 
-    InputTextModule, 
-    ButtonModule, 
+    FieldsetModule,
+    InputTextModule,
+    ButtonModule,
     DividerModule,
     InputTextareaModule,
-    ToastModule, 
+    ToastModule,
     ReactiveFormsModule,
     FormsModule,
     InputNumberModule

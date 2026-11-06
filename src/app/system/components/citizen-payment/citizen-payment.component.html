@@ -56,13 +56,13 @@
                         </div>
                         <div class="p-fluid grid">
                               @if (rol === 'ACCESO_MAESTRO') {
-                            
+
                                     <div class="field col-3">
                                           <label htmlFor="amount">Saldo máximo sistema</label>
                                                 <p-inputNumber mode="currency" currency="USD" locale="en-US" [min]="0"
                                                 [ngModelOptions]="{standalone: true}"  [(ngModel)]="maximoSistema" type="Number" placeholder="Ingresar saldo"/>
                                     </div>
-                              
+
                               }
                               <div class="field col-3">
                                     <label htmlFor="amount">Saldo máximo permitido</label>
@@ -99,7 +99,7 @@
                                     <!-- </span> -->
                               </div>
                         </div>
-                        
+
 
                         <p-divider></p-divider>
                         <br>
@@ -164,14 +164,14 @@
                                     <span class="text-900 line-height-3 font-semibold text-xl">Horario de Operación Lunes a Viernes
                                           <br>(Formato de 24 horas)  
                                     </span>
-      
+
                               </div>
-      
+
                               <div class="pb-2 pl-4">   
                                     <span class="text-900 line-height-3 font-semibold text-xl">Horario de Operación Lunes a Viernes
                                           <br>(Formato de 24 horas)  
                                     </span>
-      
+
                               </div>
                         </div> -->
 
@@ -179,21 +179,21 @@
 
                         <div class="flex">
                               <div class="flex flex-column">
-                              
+
                                     <div class="ml-3">
                                           <span class="text-900 line-height-3 font-semibold text-xl">Horario de Operación Lunes a Viernes
                                                 <br>(Formato de 24 horas)  
                                           </span>
                                     </div>
-      
+
                                     <div class="flex">
                                           <div class="field col-4">
-      
+
                                                 <label for="amount">Desde</label>
                                                 <span class="col-12" class="p-input-icon-left">
                                                       <!-- <i class="pi pi-stopwatch"></i>
                                                       <p-inputNumber [ngModelOptions]="{standalone: true}" suffix="AM" [min]="1"  [max]="11"  [(ngModel)]="hora_inicio" type="Number" pInputText placeholder="Hora inicio"/> -->
-                                                
+
                                                       <p-calendar
                                                       [ngModelOptions]="{standalone: true}"
                                                       [(ngModel)]="hora_inicio" 
@@ -209,7 +209,7 @@
                                                                   (click)="clickCallBack($event)"></i>
                                                             </ng-template>
                                                       </p-calendar>
-                                                      
+
                                                       
                                                 </span>
                                           </div>
@@ -236,25 +236,25 @@
                                                 </span>
                                           </div>
                                     </div>
-                                    
+
                               </div>
 
                               <div class="flex flex-column">
-                              
+
                                     <div class="ml-3">
                                           <span class="text-900 line-height-3 font-semibold text-xl">Horario de Operación Sábado
                                                 <br>(Formato de 24 horas)  
                                           </span>
                                     </div>
-      
+
                                     <div class="flex">
                                           <div class="field col-4">
-      
+
                                                 <label for="amount">Desde</label>
                                                 <span class="col-12" class="p-input-icon-left">
                                                       <!-- <i class="pi pi-stopwatch"></i>
                                                       <p-inputNumber [ngModelOptions]="{standalone: true}" suffix="AM" [min]="1"  [max]="11"  [(ngModel)]="hora_inicio" type="Number" pInputText placeholder="Hora inicio"/> -->
-                                                
+
                                                       <p-calendar
                                                       [ngModelOptions]="{standalone: true}"
                                                       [(ngModel)]="hora_inicio_sabado" 
@@ -270,7 +270,7 @@
                                                                   (click)="clickCallBack($event)"></i>
                                                             </ng-template>
                                                       </p-calendar>
-                                                      
+
                                                       
                                                 </span>
                                           </div>
@@ -297,31 +297,104 @@
                                                 </span>
                                           </div>
                                     </div>
-                                    
+
+                              </div>
+
+                              <div class="flex flex-column">
+
+                                    <div class="ml-3">
+                                          <span class="text-900 line-height-3 font-semibold text-xl">Horario de Operación Domingo
+                                                <br>(Formato de 24 horas)
+                                          </span>
+                                    </div>
+
+                                    <div class="flex">
+                                          <div class="field col-4">
+
+                                                <label for="horaInicioDomingo">Desde</label>
+                                                <span class="col-12" class="p-input-icon-left">
+                                                      <p-calendar
+                                                      [ngModelOptions]="{standalone: true}"
+                                                      [(ngModel)]="hora_inicio_domingo"
+                                                      inputId="horaInicioDomingo"
+                                                      [iconDisplay]="'input'"
+                                                      [showIcon]="true"
+                                                      [timeOnly]="true"
+                                                      [minDate]="minInicio"
+                                                      [maxDate]="maxInicio"
+                                                      >
+                                                            <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
+                                                                  <i
+                                                                  class="pi pi-clock pointer-events-none pointer-events-none"
+                                                                  (click)="clickCallBack($event)"></i>
+                                                            </ng-template>
+                                                      </p-calendar>
+                                                </span>
+                                          </div>
+                                          <div class="field col-4">
+                                                <label htmlFor="horaFinDomingo">Hasta</label>
+                                                <span class="col-12" class="p-input-icon-left">
+                                                      <p-calendar
+                                                      [ngModelOptions]="{standalone: true}"
+                                                      [(ngModel)]="hora_fin_domingo"
+                                                      inputId="horaFinDomingo"
+                                                      [iconDisplay]="'input'"
+                                                      [showIcon]="true"
+                                                      [timeOnly]="true"
+                                                      [minDate]="minFinal"
+                                                      [maxDate]="maxFinal"
+                                                      >
+                                                            <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
+                                                                  <i
+                                                                      class="pi pi-clock pointer-events-none pointer-events-none"
+                                                                      (click)="clickCallBack($event)"></i>
+                                                              </ng-template>
+                                                      </p-calendar>
+                                                </span>
+                                          </div>
+                                    </div>
+
                               </div>
 
                         </div>
 
                         </div>
-                        
 
-                        
+                        <p-divider></p-divider>
                         <br>
 
+                        <br>
+
+                        <p-divider></p-divider>
+                        <br>
+
+                        <div class="pb-2">
+                            <span class="text-900 line-height-3 font-semibold text-xl">Reimpresión de tickets</span>
+                        </div>
                         <div class="p-fluid grid">
-                              <!-- <div class="field col-10"> 
-      
+                            <div class="field col-12">
+                                <div class="flex align-items-center mb-2">
+                                    <p-checkbox [binary]="true" [ngModelOptions]="{standalone: true}" [(ngModel)]="permitirReimpresion" inputId="permitirReimpresionCheckbox"></p-checkbox>
+                                    <label for="permitirReimpresionCheckbox" class="ml-2 mb-0 font-bold">Permitir reimpresión</label>
+                                </div>
+                                <small class="text-color-secondary">Si está activo, los vendedores de tickets podrán reimprimir únicamente su último ticket vendido desde la app móvil.</small>
+                            </div>
+                        </div>
+
+                        <div class="p-fluid grid">
+                              <!-- <div class="field col-10">
+
                               </div> -->
-      
+
                               <div class="field col-2">
-                                    
+
                                           <p-button (click)="updateValues()" label="Guardar" [raised]="false" severity="success" icon="pi pi-save" iconPos="right"></p-button>
-                                    
+
                               </div>
                         </div>
 
                        </form>
-                        
+
                   
             </div>
       </div>

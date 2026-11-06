@@ -62,6 +62,7 @@ export class SystemUsersComponent implements OnInit{
     {id:6, rol:"AUDITOR MOVIL"},
     {id:8, rol:"AUDITOR WEB"},
     {id:10, rol:"AGENTE DE CORTES DE CAJA"},
+    {id:11, rol:"TESORERO MUNICIPAL"},
   ]
 
   selectedRol: any;

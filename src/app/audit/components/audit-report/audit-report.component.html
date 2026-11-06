@@ -136,10 +136,10 @@
 <p-dialog header="Observación" [(visible)]="visibleModal" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
         <div class="p-fluid grid">
             <div class="field col-12">
-                  <textarea 
+                  <textarea
                   [ngModelOptions]="{standalone: true}"  [(ngModel)]="selectedObs"
                     rows="5"
-                    cols="30" 
+                    cols="30"
                     disabled
                     pInputTextarea>
                 </textarea>
@@ -157,6 +157,7 @@
                     <th>Placa</th>
                     <th>Marca y color</th>
                     <th>Tipo</th>
+                    <th style="width:8%; min-width:5rem;">Imágenes</th>
                 </tr>
             </ng-template>
             <ng-template pTemplate="body" let-product>
@@ -167,11 +168,67 @@
                     <td>{{ product.placa }}</td>
                     <td>{{ product.modelo }}</td>
                     <td>{{ product.tipo }}</td>
+                    <td style="width:8%; min-width:5rem;">
+                        <div class="flex justify-content-end">
+                            <!--
+                              Botón para abrir el carrusel de fotos de evidencia
+                              capturadas por el auditor móvil. Replica el patrón
+                              del botón "Fotos del vehiculo" de penalty-payment.
+                              Si el back devuelve [] (sin fotos), el service
+                              muestra un toast de aviso y NO abre el modal.
+                            -->
+                            <button
+                                pTooltip="Ver fotografías de evidencia"
+                                pButton pRipple
+                                icon="pi pi-image"
+                                class="p-button-rounded p-button-info mr-5"
+                                (click)="getImagenesIncidencia(product.id)">
+                            </button>
+                        </div>
+                    </td>
                 </tr>
             </ng-template>
         </p-table>
-        
+
 </p-dialog>
+
+<!--
+  Carrusel full-screen para ver las imágenes de evidencia de una Incidencia.
+  Replica exactamente el patrón del galleria de penalty-payment.component.html
+  para que el auditor web tenga la misma UX al revisar fotos de multas y de
+  incidencias: navegación con flechas, fullscreen, botones de zoom in/out/reset.
+
+  El item template construye el data-URL dinámicamente a partir del contentType
+  que devuelve el back (image/jpeg, image/png, etc.) en vez de asumir png
+  hardcodeado, porque el optimizationService del back re-encoda a JPEG.
+-->
+<p-galleria
+    [(value)]="imagenesIncidencia"
+    [(visible)]="imageModal"
+    [responsiveOptions]="responsiveOptions"
+    [containerStyle]="{ 'max-width': '850px' }"
+    [numVisible]="7"
+    [circular]="true"
+    [fullScreen]="true"
+    [showItemNavigators]="true"
+    [showThumbnails]="false">
+    <ng-template pTemplate="item" let-item>
+        <div class="flex flex-column align-items-center">
+            <img [src]="'data:' + (item.contentType || 'image/jpeg') + ';base64,' + item.image"
+                 [ngClass]="{'zoom-in': zoomLevel > 1}"
+                 [style.transform]="'scale(' + zoomLevel + ')'"
+                 style="max-width: 100%; transition: transform 0.3s;"
+                 />
+            <div class="flex mt-2 gap-2">
+                <button pButton icon="pi pi-search-minus" (click)="decreaseZoom()"
+                        [disabled]="zoomLevel <= 1"></button>
+                <button pButton icon="pi pi-search-plus" (click)="increaseZoom()"
+                        [disabled]="zoomLevel >= 3"></button>
+                <button pButton icon="pi pi-refresh" (click)="resetZoom()"></button>
+            </div>
+        </div>
+    </ng-template>
+</p-galleria>
 
 
 <p-dialog header="Tickets validados durante la auditoria" (onHide)="visibleTicket = false" [(visible)]="visibleTicket" [modal]="true" [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">

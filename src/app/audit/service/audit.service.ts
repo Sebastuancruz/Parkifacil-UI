@@ -18,6 +18,25 @@ export class AuditService {
     return this.http.get<any>(environment.API_URL + API_URLS.GET_AUDITORIAS + '/incidencias/' + id);
   }
 
+  /**
+   * Devuelve todas las imágenes de evidencia de una Incidencia en una
+   * sola respuesta JSON con los binarios embebidos como Base64 inline.
+   *
+   * Replica el patrón legacy de multas (GET /multas/download/{id}) para
+   * que el auditor web pueda alimentar un {@code <p-galleria>} con una
+   * sola llamada HTTP, sin tener que descargar N binarios por imagen.
+   *
+   * Cada item de la lista trae: { id, contentType, image (Base64) }.
+   *
+   * Si la Incidencia no tiene imágenes, devuelve lista vacía.
+   * Si no existe, devuelve 404.
+   */
+  getImagenesIncidencia(id: number) {
+    return this.http.get<any>(
+      environment.API_URL + API_URLS.GET_INCIDENCIA_IMAGENES_DOWNLOAD + id + '/imagenes/download'
+    );
+  }
+
   getBitacoraParametros(month: number, year: number) {
     return this.http.get<any>(environment.API_URL + API_URLS.GET_BITACORA_PARAMETROS + `?mes=${month}&anio=${year}`);
   }

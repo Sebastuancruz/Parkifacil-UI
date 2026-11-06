@@ -16,25 +16,27 @@ import { CalendarModule } from 'primeng/calendar';
 import { CommonModule } from '@angular/common';
 import { Tooltip } from 'chart.js';
 import { TooltipModule } from 'primeng/tooltip';
+import { GalleriaModule } from 'primeng/galleria';
 
 @Component({
   selector: 'app-audit-report',
   standalone: true,
   imports: [
-    ToolbarModule, 
-    TableModule, 
-    ButtonModule, 
-    InputTextModule, 
-    DialogModule, 
-    DropdownModule, 
-    FormsModule, 
+    ToolbarModule,
+    TableModule,
+    ButtonModule,
+    InputTextModule,
+    DialogModule,
+    DropdownModule,
+    FormsModule,
     ReactiveFormsModule,
     ToastModule,
     InputTextareaModule,
     CalendarModule,
     FormsModule,
     CommonModule,
-    TooltipModule
+    TooltipModule,
+    GalleriaModule
   ],
   providers:[MessageService],
   templateUrl: './audit-report.component.html',
@@ -42,6 +44,7 @@ import { TooltipModule } from 'primeng/tooltip';
 })
 export class AuditReportComponent implements OnInit{
   auditService = inject(AuditService);
+  private readonly messageService = inject(MessageService);
 
   products: any[] = [];
   originalProducts: any[] = [];
@@ -53,12 +56,35 @@ export class AuditReportComponent implements OnInit{
 
   visibleModal: boolean = false;
   visibleTicket: boolean = false;
-  rangeDates = []; 
+  rangeDates = [];
+
+  // === Estado para galería de imágenes de Incidencia ===
+  // Replica el patrón del carrusel de multas (penalty-payment.component):
+  //   - p-galleria recibe [(value)] = lista de imágenes con { id, contentType, image (Base64) }
+  //   - [(visible)] controla el modal full-screen
+  //   - zoom +/- y reset para que el auditor web pueda ampliar la evidencia
+  imageModal: boolean = false;
+  imagenesIncidencia: any[] | undefined;
+  zoomLevel: number = 1;
+  responsiveOptions: any[] = [
+    {
+        breakpoint: '1024px',
+        numVisible: 5
+    },
+    {
+        breakpoint: '768px',
+        numVisible: 3
+    },
+    {
+        breakpoint: '560px',
+        numVisible: 1
+    }
+  ];
 
   month: number;
   year: number;
-  
-  ngOnInit(){ 
+
+  ngOnInit(){
 
     const { month, year } = this.getCurrentMonthAndYear();
 	  this.month = month;
@@ -115,14 +141,72 @@ export class AuditReportComponent implements OnInit{
   showIncidencias(product:any){
     this.getIncidenciasAuditoria(product.id);
     this.selectedObs = product.observacion;
-    
+
     this.visibleModal = true;
+  }
+
+  /**
+   * Carga las imágenes de evidencia de una Incidencia y abre el
+   * carrusel (p-galleria). Replica el patrón de penalty-payment:
+   *   - Si no hay imágenes, muestra warning y NO abre el modal
+   *   - Si hay, asigna la lista y abre el modal
+   *   - El template renderiza cada item como
+   *     'data:' + item.contentType + ';base64,' + item.image
+   *     (el contentType viene del back, normalmente image/jpeg porque
+   *     el optimizationService re-encoda a JPEG al subir)
+   */
+  getImagenesIncidencia(idIncidencia: number): void {
+    this.auditService.getImagenesIncidencia(idIncidencia).subscribe({
+      next: (data) => {
+        console.log('[IncidenciaImagenes] respuesta:', data);
+        if (data && data.length && data.length > 0) {
+          this.imagenesIncidencia = data;
+          this.resetZoom();
+          this.imageModal = true;
+        } else {
+          this.addWarning('warn', 'No se registraron fotografías para esta incidencia', 'Aviso');
+        }
+      },
+      error: (err) => {
+        console.error('[IncidenciaImagenes] error al obtener imágenes', err);
+        this.addWarning('error', 'Error al obtener las fotografías de la incidencia', 'Error');
+      }
+    });
+  }
+
+  /** Cierra el modal de imágenes y limpia el estado (defensivo). */
+  closeImgDialog(): void {
+    this.imageModal = false;
+    this.imagenesIncidencia = undefined;
+    this.resetZoom();
+  }
+
+  /** Controles de zoom del carrusel (idénticos a penalty-payment). */
+  increaseZoom(): void {
+    if (this.zoomLevel < 3) {
+      this.zoomLevel += 0.5;
+    }
+  }
+
+  decreaseZoom(): void {
+    if (this.zoomLevel > 1) {
+      this.zoomLevel -= 0.5;
+    }
+  }
+
+  resetZoom(): void {
+    this.zoomLevel = 1;
+  }
+
+  /** Helper para mostrar toasts de aviso / error. */
+  private addWarning(severity: 'success' | 'info' | 'warn' | 'error', summary: string, detail: string): void {
+    this.messageService.add({ severity, summary, detail, life: 4000 });
   }
 
   transformAuditorias(auditorias: any[]): any[] {
     return auditorias.map(auditoria => {
       if (auditoria.inicio) {
-        auditoria.inicio = `${this.formatTime(auditoria.inicio)}` 
+        auditoria.inicio = `${this.formatTime(auditoria.inicio)}`
       }
 
       if (auditoria.fin !== null) {
@@ -132,12 +216,12 @@ export class AuditReportComponent implements OnInit{
       return auditoria;
     });
   }
-  
+
   formatTime(timeArray: number[]): string {
     const [hours = 0, minutes = 0, seconds = 0] = timeArray;
     return `${this.padNumber(hours)}:${this.padNumber(minutes)}:${this.padNumber(seconds)}`;
   }
-  
+
   padNumber(num: number): string {
     return num < 10 ? '0' + num : num.toString();
   }
@@ -166,7 +250,7 @@ export class AuditReportComponent implements OnInit{
 			return productDate >= startDate && productDate <= endDate;
 		});
 
-		this.products = filteredProducts; 
+		this.products = filteredProducts;
 	}
 
 	clearProducts(){
@@ -188,13 +272,13 @@ export class AuditReportComponent implements OnInit{
 		today[1] = this.rangeDates[0];
 
 		const [startDate, endDate] = today.map(this.parseDate);
-		
+
 		const filteredProducts = this.originalProducts.filter(product => {
 			const productDate = this.parseDate(product.fecha);
 			return productDate >= startDate && productDate <= endDate;
 		});
 
-		this.products = filteredProducts; 
+		this.products = filteredProducts;
   }
 
   changeMonth(event:any){
@@ -210,7 +294,6 @@ export class AuditReportComponent implements OnInit{
 	parseDate(dateString: string): Date {
 		const [day, month, year] = dateString.split('/').map(Number);
 		return new Date(year, month - 1, day);
-	}	
+	}
 
 }
-

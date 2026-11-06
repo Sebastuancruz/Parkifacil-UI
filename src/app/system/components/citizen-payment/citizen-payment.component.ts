@@ -11,6 +11,7 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputMaskModule } from 'primeng/inputmask';
+import { CheckboxModule } from 'primeng/checkbox';
 import { SessionFacade } from 'src/app/auth/service/session.facade';
 
 interface Costos{
@@ -20,6 +21,8 @@ hora_fin: string
 hora_inicio: string
 hora_fin_sabado: string
 hora_inicio_sabado: string
+hora_fin_domingo: string
+hora_inicio_domingo: string
 paqueteDesde: number
 paqueteHasta: number
 intervalo:number
@@ -32,23 +35,31 @@ utilidad_maxima: number
 maximoSistema: number
 adelantoSaldo: number
 tiempoReintegro: number
+/**
+ * Bandera que habilita la reimpresión de tickets desde la app móvil.
+ * Se controla desde este mismo form (Coordinador → Parametros de
+ * ventas) y aunque vive en tb_parametros_ticket_multa, el back la
+ * expone en este endpoint por cercanía del form.
+ */
+permitir_reimpresion?: boolean
 }
 
 @Component({
   selector: 'app-citizen-payment',
   standalone: true,
   imports: [
-    FieldsetModule, 
-    InputTextModule, 
-    ButtonModule, 
-    DividerModule, 
+    FieldsetModule,
+    InputTextModule,
+    ButtonModule,
+    DividerModule,
     CalendarModule,
     ReactiveFormsModule,
     FormsModule,
     ToastModule,
     InputNumberModule,
     InputMaskModule,
-    CalendarModule
+    CalendarModule,
+    CheckboxModule
   ],
   providers:[MessageService],
   templateUrl: './citizen-payment.component.html',
@@ -64,6 +75,17 @@ export class CitizenPaymentComponent implements OnInit{
   hora_inicio: Date|undefined
   hora_fin_sabado: Date|undefined
   hora_inicio_sabado: Date|undefined
+  /**
+   * Horario dominical UNIFICADO: aplica tanto a la venta de tickets
+   * como a la aplicación de multas (el back escribe el mismo valor en
+   * tb_costo_ciudadano y tb_parametros_ticket_multa).
+   *
+   * Es opcional a propósito: ambos en undefined/null significa "domingo
+   * deshabilitado". Si solo se captura uno de los dos, el guardado avisa
+   * y no procede.
+   */
+  hora_fin_domingo: Date|undefined
+  hora_inicio_domingo: Date|undefined
   paqueteDesde: number = 0
   paqueteHasta: number = 0
   porcentajeGanancia: number = 0
@@ -75,6 +97,7 @@ export class CitizenPaymentComponent implements OnInit{
   maximoSistema: number = 0
   adelantoSaldo: number = 0
   tiempoReintegro: number = 0
+  permitirReimpresion: boolean = false
 
   costosForm: FormGroup
 
@@ -120,6 +143,8 @@ export class CitizenPaymentComponent implements OnInit{
       hora_inicio: ['',],
       hora_fin_sabado: ['',],
       hora_inicio_sabado: ['',],
+      hora_fin_domingo: ['',],
+      hora_inicio_domingo: ['',],
       paqueteDesde: ['', ],
       paqueteHasta: ['', ],
       intervalo: ['', ],
@@ -131,6 +156,7 @@ export class CitizenPaymentComponent implements OnInit{
       maximoSistema: ['',],
       adelantoSaldo: ['',],
       tiempoReintegro: ['',],
+      permitir_reimpresion: [false,],
     });;
 	}
 
@@ -163,6 +189,13 @@ export class CitizenPaymentComponent implements OnInit{
       return
     }
 
+    if( (this.hora_inicio_domingo && !this.hora_fin_domingo)
+     || (!this.hora_inicio_domingo && this.hora_fin_domingo)){
+
+      this.addWarning('error','Si va a operar los domingos, debe seleccionar la hora de inicio y la de fin. Déjelas vacías para deshabilitar el domingo','Advertencia')
+      return
+    }
+
     if(this.saldoMaximo > this.maximoSistema){
       this.addWarning('error',`Para aumentar el saldo máximo permitido contacte al proveedor`,'Advertencia')
       return
@@ -170,6 +203,11 @@ export class CitizenPaymentComponent implements OnInit{
 
     if(this.tiempoReintegro < 1 || this.tiempoReintegro > 30){
       this.addWarning('error',`El tiempo de reintegro debe estar entre 1 y 30 minutos`,'Advertencia')
+      return
+    }
+
+    if(this.paqueteDesde > this.paqueteHasta){
+      this.addWarning('error',`El paquete mínimo no puede ser mayor que el paquete máximo`,'Advertencia')
       return
     }
     
@@ -190,6 +228,23 @@ export class CitizenPaymentComponent implements OnInit{
     let endHoursSabado = this.hora_fin_sabado.getHours().toString().padStart(2, '0')
     let endMinutesSabado = this.hora_fin_sabado.getMinutes().toString().padStart(2, '0')
     let formatedEndSabado = `${endHoursSabado}:${endMinutesSabado}`
+
+    // Domingo: si ambos campos están vacíos se envían como null para
+    // deshabilitarlo. La validación de arriba ya garantiza que no
+    // viene uno solo, así que aquí solo hay dos casos válidos.
+    let formatedStartDomingo: string|null = null
+    let formatedEndDomingo: string|null = null
+
+    if(this.hora_inicio_domingo && this.hora_fin_domingo){
+
+      let startHoursDomingo = this.hora_inicio_domingo.getHours().toString().padStart(2, '0')
+      let startMinutesDomingo = this.hora_inicio_domingo.getMinutes().toString().padStart(2, '0')
+      formatedStartDomingo = `${startHoursDomingo}:${startMinutesDomingo}`
+
+      let endHoursDomingo = this.hora_fin_domingo.getHours().toString().padStart(2, '0')
+      let endMinutesDomingo = this.hora_fin_domingo.getMinutes().toString().padStart(2, '0')
+      formatedEndDomingo = `${endHoursDomingo}:${endMinutesDomingo}`
+    }
  
     
     this.costosForm.controls['costoAuto'].setValue(this.costoAuto)
@@ -198,6 +253,8 @@ export class CitizenPaymentComponent implements OnInit{
     this.costosForm.controls['hora_inicio'].setValue(formatedStart)
     this.costosForm.controls['hora_fin_sabado'].setValue(formatedEndSabado)
     this.costosForm.controls['hora_inicio_sabado'].setValue(formatedStartSabado)
+    this.costosForm.controls['hora_fin_domingo'].setValue(formatedEndDomingo)
+    this.costosForm.controls['hora_inicio_domingo'].setValue(formatedStartDomingo)
     this.costosForm.controls['paqueteDesde'].setValue(this.paqueteDesde)
     this.costosForm.controls['paqueteHasta'].setValue(this.paqueteHasta)
     this.costosForm.controls['intervalo'].setValue(this.intervalo)
@@ -209,8 +266,9 @@ export class CitizenPaymentComponent implements OnInit{
     this.costosForm.controls['maximoSistema'].setValue(this.maximoSistema)
     this.costosForm.controls['adelantoSaldo'].setValue(this.adelantoSaldo)
     this.costosForm.controls['tiempoReintegro'].setValue(this.tiempoReintegro)
+    this.costosForm.controls['permitir_reimpresion'].setValue(this.permitirReimpresion)
 
-    saveValue = this.costosForm.value 
+    saveValue = this.costosForm.value
 
     // console.log("update values",saveValue)
 
@@ -264,6 +322,27 @@ export class CitizenPaymentComponent implements OnInit{
         this.hora_inicio = inicio;
         this.hora_fin_sabado = finSabado;
         this.hora_inicio_sabado = inicioSabado;
+
+        // El domingo es opcional: null significa "deshabilitado", así
+        // que dejamos los campos en undefined para que el p-calendar
+        // los muestre vacíos. Solo armamos la fecha si el back manda
+        // ambos valores.
+        if(data.hora_inicio_domingo && data.hora_fin_domingo){
+
+          let inicioDomingo = new Date();
+          let finDomingo = new Date();
+
+          inicioDomingo.setHours(Number(data.hora_inicio_domingo[0]), Number(data.hora_inicio_domingo[1]),0,0)
+          finDomingo.setHours(Number(data.hora_fin_domingo[0]), Number(data.hora_fin_domingo[1]),0,0)
+
+          this.hora_inicio_domingo = inicioDomingo;
+          this.hora_fin_domingo = finDomingo;
+
+        }else{
+
+          this.hora_inicio_domingo = undefined;
+          this.hora_fin_domingo = undefined;
+        }
         this.paqueteDesde = data.paqueteDesde | 0
         this.paqueteHasta = data.paqueteHasta | 0
         this.porcentajeGanancia = data.porcentajeGanancia | 0
@@ -279,8 +358,18 @@ export class CitizenPaymentComponent implements OnInit{
         this.currentValues.hora_fin = fin.getHours().toString().padStart(2, '0') + ':' + fin.getMinutes().toString().padStart(2, '0')
         this.currentValues.hora_inicio_sabado = inicioSabado.getHours().toString().padStart(2, '0') + ':' + inicioSabado.getMinutes().toString().padStart(2, '0')
         this.currentValues.hora_fin_sabado = finSabado.getHours().toString().padStart(2, '0') + ':' + finSabado.getMinutes().toString().padStart(2, '0')
+        // Mismo criterio para el domingo: si está deshabilitado, se
+        // guarda como null para que la bitácora de cambios no reporte
+        // una diferencia espuria al comparar contra el form.
+        this.currentValues.hora_inicio_domingo = this.hora_inicio_domingo
+          ? this.hora_inicio_domingo.getHours().toString().padStart(2, '0') + ':' + this.hora_inicio_domingo.getMinutes().toString().padStart(2, '0')
+          : null
+        this.currentValues.hora_fin_domingo = this.hora_fin_domingo
+          ? this.hora_fin_domingo.getHours().toString().padStart(2, '0') + ':' + this.hora_fin_domingo.getMinutes().toString().padStart(2, '0')
+          : null
         this.adelantoSaldo = data.adelantoSaldo | 0
         this.tiempoReintegro = data.tiempoReintegro | 0
+        this.permitirReimpresion = data.permitir_reimpresion ?? false
         // console.log("currentValues",this.currentValues)
       
 

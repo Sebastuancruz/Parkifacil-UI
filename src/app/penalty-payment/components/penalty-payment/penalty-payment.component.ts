@@ -5,6 +5,7 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
+import { InputTextareaModule } from 'primeng/inputtextarea';
 import { TableModule } from 'primeng/table';
 import { ToolbarModule } from 'primeng/toolbar';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -29,7 +30,7 @@ import { reportResource } from '../../../pdfReport/reportResource';
 @Component({
   selector: 'app-penalty-payment',
   standalone: true,
-  imports: [ToolbarModule, TableModule, ButtonModule, InputTextModule, DialogModule, DropdownModule, FormsModule, ToastModule,
+  imports: [ToolbarModule, TableModule, ButtonModule, InputTextModule, InputTextareaModule, DialogModule, DropdownModule, FormsModule, ToastModule,
       TooltipModule, CalendarModule, ReactiveFormsModule, GalleriaModule,CheckboxModule, ConfirmDialogModule
   ],
   providers:[MessageService, ConfirmationService],
@@ -69,6 +70,10 @@ export class PenaltyPaymentComponent implements OnInit{
   documento:string | undefined
   ubication: string | undefined
   motivo: string | undefined
+
+  // Motivo del subsidio aprobado, se muestra en el dialog de la multa
+  // cuando el status es 'SUBSIDIADA'. Vacío en cualquier otro caso.
+  motivoSubsidioMulta: string = '';
 
   folioMulta: string | undefined
 
@@ -114,6 +119,18 @@ export class PenaltyPaymentComponent implements OnInit{
   reportDate: Date | undefined;
 
   showConfirmationDialog: boolean = false;
+
+  // Estado para la solicitud de subsidio
+  solicitarSubsidioModal: boolean = false;
+  motivoSubsidio: string = '';
+  idMultaSolicitud: number | undefined;
+  folioMultaSolicitud: string | undefined;
+  enviandoSolicitud: boolean = false;
+
+  // Set de IDs de multas con solicitud de subsidio (cualquier estatus).
+  // Se usa para deshabilitar el botón "Solicitar subsidio" en la lista
+  // aplicando la regla "una sola vez por multa".
+  multasConSolicitud: Set<number> = new Set<number>();
 
   reportPaymentDates: Date[] = [];
 
@@ -162,6 +179,26 @@ export class PenaltyPaymentComponent implements OnInit{
 
     this.getParametrosDescuentoSubsidio();
 
+    this.cargarMultasConSolicitud();
+
+  }
+
+  /**
+   * Carga el set de IDs de multas que ya tienen una solicitud de
+   * subsidio registrada (cualquier estatus). Sirve para deshabilitar
+   * el botón "Solicitar subsidio" aplicando la regla "una sola vez".
+   */
+  cargarMultasConSolicitud(): void {
+    this.paymentService.getMultasConSolicitud().subscribe({
+      next: (ids: number[]) => {
+        this.multasConSolicitud = new Set<number>(ids || []);
+      },
+      error: (err) => {
+        // No bloqueamos la pantalla por esto; solo lo dejamos en set vacío
+        console.error('Error al cargar multas con solicitud de subsidio', err);
+        this.multasConSolicitud = new Set<number>();
+      }
+    });
   }
   
   increaseZoom() {
@@ -203,6 +240,11 @@ export class PenaltyPaymentComponent implements OnInit{
   closePaymentReportModal(){
     this.paymentReportModal = false
     this.reportDate = undefined;
+    // Reseteamos el rango seleccionado para que la próxima vez que se abra
+    // el modal no aparezca una selección vieja "pegada" en el input.
+    // Si el usuario solo abrió el modal para ver y lo cerró sin generar
+    // el reporte, queremos que el input esté vacío.
+    this.reportPaymentDates = [];
   }
 
   async generatePaymentReport(){
@@ -213,11 +255,9 @@ export class PenaltyPaymentComponent implements OnInit{
     }
 
     const data = await this.getPayedFines();
-    let today = new Date();
 
   let total = data.reduce((acc, product) => acc + product.monto, 0);
   let formattedTotal = this.formatCurrency(total);
-  let date = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
 
   data.map(product => {
     let fecha = product.fechaCandado
@@ -226,16 +266,20 @@ export class PenaltyPaymentComponent implements OnInit{
     product.fechaCandado = fecha;
     return product
   })
-  
+
   if (data.length === 0) {
     this.closePaymentReportModal();
     this.addWarning("error", "No se encontraron multas pagadas en esta fecha","Error")
     return;
   }
 
- 
+  // Cambio 1: el archivo debe llevar la fecha del rango seleccionado
+  // (no la fecha en que se genera el reporte), para que refleje el
+  // periodo de las multas que se están reportando.
+  const fileName = this.buildMultasFilename('multas-pagadas', 'pdf');
+  const datePart = this.formatDatePart(this.parseRangeStartDate(this.reportPaymentDates));
 
-  generatePDF(data, formattedTotal, data.length ,date, true, `multas-pagadas-${date}.pdf`);
+  generatePDF(data, formattedTotal, data.length ,datePart, true, fileName);
   this.closePaymentReportModal();
   }
 
@@ -262,9 +306,6 @@ export class PenaltyPaymentComponent implements OnInit{
       this.printProducts = this.printProducts.filter((product) => product.agente.id === this.selectedAgente.idUsuarioPlataforma);
     }
 
-    let today = new Date();
-    let date = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
-
     this.printProducts.sort((a, b) => (b.id > a.id ? -1 : 1));
 
     let fixPrintProducts = this.printProducts.map((product)=>{
@@ -277,7 +318,13 @@ export class PenaltyPaymentComponent implements OnInit{
     let total = fixPrintProducts.reduce((acc, product) => acc + product.monto, 0);
     let formattedTotal = this.formatCurrency(total);
 
-    generatePDF(fixPrintProducts, formattedTotal, this.printProducts.length ,date, false, `multas-${date}.pdf`);
+    // Cambio 1 + 2: el archivo se nombra según el filtro aplicado.
+    //   - Sin agente: usa la fecha del rango (o el mes actual si no hay rango).
+    //   - Con agente: usa la fecha actual + nombre del agente.
+    const fileName = this.buildMultasFilename('multas', 'pdf', this.selectedAgente);
+    const datePart = this.formatDatePart(this.resolveReportDate(this.selectedAgente));
+
+    generatePDF(fixPrintProducts, formattedTotal, this.printProducts.length ,datePart, false, fileName);
 
     this.visibleReportModal = false
     this.selectedAgente = undefined;
@@ -295,9 +342,6 @@ export class PenaltyPaymentComponent implements OnInit{
     if(this.selectedAgente){
       this.printProducts = this.printProducts.filter((product) => product.agente.id === this.selectedAgente.idUsuarioPlataforma);
     }
-
-    let today = new Date();
-    let date = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
 
     this.printProducts.sort((a, b) => (b.id > a.id ? -1 : 1));
 
@@ -321,10 +365,106 @@ export class PenaltyPaymentComponent implements OnInit{
       }
     })
 
-    this.csvService.exportToCsv(values, `multas-${date}.csv`);
+    // Mismo tratamiento que generateReport(): nombre según filtro.
+    const fileName = this.buildMultasFilename('multas', 'csv', this.selectedAgente);
+
+    this.csvService.exportToCsv(values, fileName);
 
     this.visibleReportModal = false
     this.selectedAgente = undefined;
+  }
+
+  /**
+   * Construye el nombre del archivo para un reporte de multas.
+   *
+   * Reglas:
+   *  - Con agente seleccionado: usa la fecha actual + nombre del agente
+   *    (porque el reporte de un agente cubre normalmente un periodo
+   *    más amplio y queremos registrar cuándo se generó).
+   *  - Sin agente y con rango seleccionado (rangeDates): usa la fecha
+   *    de inicio del rango, que es la "fecha del reporte" que el usuario
+   *    está consultando.
+   *  - Sin agente y sin rango: usa la fecha actual como fallback.
+   *
+   * Ejemplos:
+   *   buildMultasFilename('multas', 'pdf')            -> multas-29-7-2026.pdf
+   *   buildMultasFilename('multas', 'pdf', agente)   -> multas-6-8-2026-Juan_Perez.pdf
+   *   buildMultasFilename('multas-pagadas', 'pdf')   -> multas-pagadas-29-7-2026.pdf
+   */
+  private buildMultasFilename(prefix: string, ext: 'pdf' | 'csv', agente?: any): string {
+    const date = this.resolveReportDate(agente);
+    const datePart = this.formatDatePart(date);
+
+    if (agente && agente.nombre) {
+      const nombreLimpio = this.sanitizeFilename(agente.nombre);
+      return `${prefix}-${datePart}-${nombreLimpio}.${ext}`;
+    }
+
+    return `${prefix}-${datePart}.${ext}`;
+  }
+
+  /**
+   * Resuelve qué fecha se debe usar para nombrar el archivo, según
+   * las reglas descritas en buildMultasFilename.
+   */
+  private resolveReportDate(agente?: any): Date {
+    if (agente) {
+      // Cambio 2: con agente, la fecha es la de generación del reporte.
+      return new Date();
+    }
+    if (this.rangeDates && this.rangeDates[0]) {
+      // Cambio 1: con rango seleccionado, la fecha es la del rango.
+      return this.parseRangeStartDate(this.rangeDates);
+    }
+    return new Date();
+  }
+
+  /**
+   * Parsea la fecha de inicio de un rango de PrimeNG.
+   *  - Si recibe un array de Date, devuelve el primer Date.
+   *  - Si recibe un array de string (dataType="string" en el p-calendar),
+   *    parsea "dd/mm/yyyy" a un Date.
+   */
+  private parseRangeStartDate(range: any[]): Date {
+    const first = range[0];
+    if (first instanceof Date) {
+      return first;
+    }
+    if (typeof first === 'string') {
+      const parts = first.split('/');
+      if (parts.length === 3) {
+        const d = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const y = parseInt(parts[2], 10);
+        const date = new Date(y, m, d);
+        if (!isNaN(date.getTime())) {
+          return date;
+        }
+      }
+    }
+    return new Date();
+  }
+
+  /**
+   * Convierte una fecha al formato "D-M-YYYY" (sin padding de ceros,
+   * igual que el formato que ya usaba el código).
+   */
+  private formatDatePart(date: Date): string {
+    return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
+  }
+
+  /**
+   * Limpia un string para usarlo como parte de un nombre de archivo:
+   *  - Quita acentos / marcas diacríticas.
+   *  - Reemplaza espacios por guiones bajos.
+   *  - Elimina caracteres no seguros (deja solo letras, números, _ y -).
+   */
+  private sanitizeFilename(input: string): string {
+    return (input || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, '_')
+      .replace(/[^a-zA-Z0-9_-]/g, '');
   }
 
   formatCurrency(total: number): string {
@@ -391,6 +531,44 @@ export class PenaltyPaymentComponent implements OnInit{
     if(product.fechaPago){
       this.paymentDate = new Date(product.fechaPago);
     }
+
+    // Si la multa podría tener un subsidio aprobado, cargamos el motivo
+    // para mostrarlo en el dialog. La regla es: si la solicitud de
+    // subsidio está AUTORIZADA, mostramos el motivo. Esto cubre:
+    //   - status = 'SUBSIDIADA' (caso normal)
+    //   - monto = 0 con pagada = false (caso inconsistente o pendiente
+    //     de pago, pero con solicitud aprobada previamente)
+    this.motivoSubsidioMulta = '';
+    const podriaTenerSubsidio =
+      product.status === 'SUBSIDIADA' ||
+      (product.monto === 0 && !product.pagada);
+    if (podriaTenerSubsidio && product.id) {
+      this.cargarMotivoSubsidio(product.id);
+    }
+  }
+
+  /**
+   * Carga la solicitud de subsidio de la multa y, si está AUTORIZADA,
+   * guarda el motivo_subsidio para mostrarlo en el dialog.
+   * Si la solicitud no existe, no está aprobada, o la llamada falla,
+   * simplemente no se muestra el input.
+   */
+  cargarMotivoSubsidio(idMulta: number): void {
+    this.paymentService.getSolicitudPorMulta(idMulta).subscribe({
+      next: (data) => {
+        console.log('[MotivoSubsidio] respuesta:', data);
+        // Solo mostramos el motivo si la solicitud fue AUTORIZADA
+        if (data && data.estatus === 'AUTORIZADA') {
+          this.motivoSubsidioMulta = data.motivo_subsidio || '';
+        } else {
+          this.motivoSubsidioMulta = '';
+        }
+      },
+      error: (err) => {
+        console.error('Error al cargar motivo de subsidio', err);
+        this.motivoSubsidioMulta = '';
+      }
+    });
   }
 
   onDescuentoChange(event: any) {
@@ -419,6 +597,7 @@ export class PenaltyPaymentComponent implements OnInit{
     this.paymentDate = undefined;
     this.motivo = undefined;
     this.folioMulta = undefined;
+    this.motivoSubsidioMulta = '';
   }
 
   async getMultas(month:number,year:number){
@@ -459,7 +638,7 @@ export class PenaltyPaymentComponent implements OnInit{
 
     const descuentoAplicado = this.selectedDescuento ? this.selectedDescuento.value : 0;
 
-    this.paymentService.pagarMulta(this.idMulta, folioPago, fechaPago, descuentoAplicado).subscribe({
+    this.paymentService.pagarMulta(this.idMulta, Number(this.session.id), folioPago, fechaPago, descuentoAplicado).subscribe({
       next: async (data) =>{
 
         let bitacora = {
@@ -776,7 +955,7 @@ export class PenaltyPaymentComponent implements OnInit{
           this.descuentosOptions = data.descuentos.map((d: number) => {
               return { label: `$${d.toFixed(2)}`, value: d };
           });
-          this.descuentosOptions.unshift({ label: 'Sin descuento', value: 0 }); 
+          this.descuentosOptions.unshift({ label: 'Sin descuento', value: 0 });
         } else {
           this.descuentosOptions = [{ label: 'Sin descuento', value: 0 }];
         }
@@ -785,6 +964,127 @@ export class PenaltyPaymentComponent implements OnInit{
         console.log(error)
       }
     })
+  }
+
+  /**
+   * Abre el modal de solicitud de subsidio para una multa específica.
+   * El botón queda deshabilitado si la multa ya está pagada o subsidiada.
+   * Si ya existe una solicitud pendiente para esta multa, el backend
+   * lo detecta y devuelve el error correspondiente.
+   * Regla "una sola vez": si la multa ya tiene cualquier solicitud
+   * (PENDIENTE/AUTORIZADA/RECHAZADA), el botón está deshabilitado.
+   */
+  abrirModalSolicitudSubsidio(product: any): void {
+    if (product.pagada) {
+      this.addWarning("warn", "La multa ya fue pagada, no se puede solicitar subsidio", "Aviso");
+      return;
+    }
+    if (product.status === 'SUBSIDIADA' || product.status === 'PAGADA') {
+      this.addWarning("warn", "La multa ya fue pagada o subsidiada", "Aviso");
+      return;
+    }
+    if (product.status === 'SUBSIDIO RECHAZADO') {
+      this.addWarning(
+        "warn",
+        "Esta multa ya tiene una solicitud de subsidio rechazada. No se puede solicitar otra vez.",
+        "Aviso"
+      );
+      return;
+    }
+
+    this.idMultaSolicitud = product.id;
+    this.folioMultaSolicitud = product.folio_multa;
+    this.motivoSubsidio = '';
+    this.solicitarSubsidioModal = true;
+  }
+
+  /**
+   * Indica si el botón "Solicitar subsidio" debe pintarse en rojo
+   * (cuando la solicitud de esa multa ya fue RECHAZADA por el Tesorero).
+   */
+  esSubsidioRechazado(product: any): boolean {
+    return product && product.status === 'SUBSIDIO RECHAZADO';
+  }
+
+  /**
+   * Indica si el botón debe estar deshabilitado.
+   * - Si la multa está pagada/subsidiada → deshabilitado
+   * - Si tiene cualquier solicitud registrada (regla "una sola vez") → deshabilitado
+   * - En otro caso → habilitado
+   */
+  esBotonSubsidioDeshabilitado(product: any): boolean {
+    if (!product) return true;
+    if (product.pagada) return true;
+    if (product.status === 'SUBSIDIADA' || product.status === 'PAGADA') return true;
+    if (this.multasConSolicitud.has(product.id)) return true;
+    return false;
+  }
+
+  cerrarModalSolicitudSubsidio(): void {
+    this.solicitarSubsidioModal = false;
+    this.motivoSubsidio = '';
+    this.idMultaSolicitud = undefined;
+    this.folioMultaSolicitud = undefined;
+  }
+
+  confirmarSolicitudSubsidio(): void {
+    if (!this.idMultaSolicitud) {
+      this.addWarning("error", "No se ha seleccionado una multa", "Error");
+      return;
+    }
+
+    const motivo = (this.motivoSubsidio || '').trim();
+    if (motivo.length < 5) {
+      this.addWarning("error", "El motivo del subsidio debe tener al menos 5 caracteres", "Error");
+      return;
+    }
+    if (motivo.length > 1000) {
+      this.addWarning("error", "El motivo del subsidio no debe exceder los 1000 caracteres", "Error");
+      return;
+    }
+
+    this.enviandoSolicitud = true;
+
+    this.paymentService.solicitarSubsidio(this.idMultaSolicitud, motivo).subscribe({
+      next: (data) => {
+        this.enviandoSolicitud = false;
+
+        this.addWarning(
+          "success",
+          "Solicitud de subsidio enviada. Será revisada por el Tesorero Municipal.",
+          "Solicitud enviada"
+        );
+
+        // Bitácora en front (el back ya registra la suya, pero dejamos el front consistente)
+        let bitacora = {
+          usuario: this.session.nombre,
+          movimiento: "SOLICITUD_SUBSIDIO",
+          multa: this.idMultaSolicitud
+        };
+        this.paymentService.postBitacoraMulta(bitacora).subscribe({
+          next: () => {},
+          error: () => {}
+        });
+
+        // Marcamos la multa como pendiente de subsidio localmente
+        if (data && data.id_multa) {
+          this.multasConSolicitud.add(data.id_multa);
+        }
+        // Refrescamos también desde el back por si hay otras solicitudes
+        this.cargarMultasConSolicitud();
+
+        this.cerrarModalSolicitudSubsidio();
+        // Refrescamos la lista para que se vea el nuevo status SUBSIDIAR
+        this.getMultas(this.currentSelectedMonth, this.currentSelectedYear);
+      },
+      error: (errorData) => {
+        this.enviandoSolicitud = false;
+        const msg = (errorData && errorData.error && errorData.error.message)
+          ? errorData.error.message
+          : (typeof errorData.error === 'string' ? errorData.error : "Error al enviar la solicitud de subsidio");
+        this.addWarning("error", msg, "Error");
+      }
+    });
   }
 
 }

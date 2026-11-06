@@ -28,6 +28,10 @@ export enum API_URLS{
       PUT_MOTIVOS_MULTA = 'multas/motivos/actualizar/',
       DELETE_MOTIVOS_MULTA = 'multas/motivos/borrar/',
       GET_AUDITORIAS = 'auditoria',
+      // API v2 de auditoría: lista todas las imágenes (Base64 inline)
+      // de una Incidencia en una sola respuesta para alimentar un
+      // <p-galleria>. Se concatena con el id de la Incidencia + '/imagenes/download'.
+      GET_INCIDENCIA_IMAGENES_DOWNLOAD = 'api/v2/auditoria/incidencias/',
       BORRADO_LOGICO = 'administrador/borrar/',
       GET_USUARIO = 'administrador/usuario/',
       EDIT_USER = 'administrador/editar',
@@ -50,4 +54,8 @@ export enum API_URLS{
       GET_MULTAS_PAGADAS_RANGO = 'multas/pagadas',
       VENDEDORES_CORTE = 'parquimetros/corte/listar',
       GET_PARAMETROS_DESCUENTO_SUBSIDIO = 'ventas/subsidio-multa',
+      POST_SOLICITAR_SUBSIDIO = 'multas/subsidio/solicitar',
+      GET_SOLICITUDES_SUBSIDIO_PENDIENTES = 'multas/subsidio/pendientes',
+      GET_MULTAS_CON_SOLICITUD = 'multas/subsidio/multas-con-solicitud',
+      GET_SOLICITUD_POR_MULTA = 'multas/subsidio/por-multa/',
 }

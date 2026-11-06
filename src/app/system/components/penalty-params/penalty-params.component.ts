@@ -23,6 +23,18 @@ interface Parametros{
   horarioInicioMulta: any;
   horarioFinMultaSabado: any;
   horarioInicioMultaSabado: any;
+  /**
+   * El horario dominical ya NO se administra desde esta pantalla.
+   * Se movió a "Coordinador Municipal → Parámetros de ventas"
+   * (citizen-payment), que expone un único control compartido entre
+   * la venta de tickets y la aplicación de multas.
+   *
+   * Se conservan las propiedades del DTO para no romper el mapeo de
+   * la respuesta del back, pero ya no se envían desde este form: el
+   * endpoint los ignora cuando vienen en null.
+   */
+  horarioFinMultaDomingo?: any;
+  horarioInicioMultaDomingo?: any;
   desde?: number;
   hasta?: number;
   intervalo?: number;
@@ -99,9 +111,10 @@ export class PenaltyParamsComponent implements OnInit{
 
     this.minInicio.setHours(7,0,0,0)
     this.maxInicio.setHours(11,0,0,0)
-    
+
     this.minFinal.setHours(12,0,0,0)
     this.maxFinal.setHours(24,0,0,0)
+
   }
 
   updateValues(){
@@ -122,6 +135,9 @@ export class PenaltyParamsComponent implements OnInit{
       return
     }
 
+    // El horario dominical ya no se valida aquí: se administra desde
+    // citizen-payment (Parámetros de ventas).
+
     let saveValue;
 
     let startHours = this.hora_inicio.getHours().toString().padStart(2, '0')
@@ -140,6 +156,11 @@ export class PenaltyParamsComponent implements OnInit{
     let endMinutesSabado = this.hora_fin_sabado.getMinutes().toString().padStart(2, '0')
     let formatedEndSabado = `${endHoursSabado}:${endMinutesSabado}`
 
+    // El horario dominical NO se manda desde este form: se administra
+    // desde citizen-payment. Lo dejamos explícitamente en null para que
+    // quede claro en el payload que este endpoint no lo toca (el back
+    // ignora el campo cuando llega null).
+
     this.parametrosForm.controls['fundamento'].setValue(this.fundamento)
     this.parametrosForm.controls['footerMulta'].setValue(this.footerMulta)
     this.parametrosForm.controls['costoMulta'].setValue(this.costoMulta)
@@ -149,6 +170,8 @@ export class PenaltyParamsComponent implements OnInit{
     this.parametrosForm.controls['horarioFinMulta'].setValue(formatedEnd)
     this.parametrosForm.controls['horarioInicioMultaSabado'].setValue(formatedStartSabado)
     this.parametrosForm.controls['horarioFinMultaSabado'].setValue(formatedEndSabado)
+    this.parametrosForm.controls['horarioInicioMultaDomingo'].setValue(null)
+    this.parametrosForm.controls['horarioFinMultaDomingo'].setValue(null)
 
     this.parametrosForm.controls['desde'].setValue(this.desde)
     this.parametrosForm.controls['hasta'].setValue(this.hasta)
@@ -191,6 +214,11 @@ export class PenaltyParamsComponent implements OnInit{
       horarioFinMulta: [0,],
       horarioInicioMultaSabado: [0,],
       horarioFinMultaSabado: [0,],
+      // El domingo se administra desde citizen-payment. El control se
+      // queda en el form (siempre null) para que el payload sea
+      // explícito y el back lo ignore.
+      horarioInicioMultaDomingo: [null,],
+      horarioFinMultaDomingo: [null,],
       desde: [0,],
       hasta: [0,],
       intervalo: [0,],
@@ -225,6 +253,11 @@ export class PenaltyParamsComponent implements OnInit{
         this.hora_inicio_sabado = inicioSabado
         this.hora_fin_sabado = finSabado
 
+        // El horario dominical ya no se carga aquí. Lo administra
+        // citizen-payment (Parámetros de ventas). Solo lo dejamos en
+        // currentValues para que el diff de la bitácora lo compare
+        // contra el null que este endpoint manda.
+
         inicio.setHours(data.horarioInicioMulta[0],data.horarioInicioMulta[1],0,0)
         fin.setHours(data.horarioFinMulta[0],data.horarioFinMulta[1],0,0)
 
@@ -237,6 +270,10 @@ export class PenaltyParamsComponent implements OnInit{
         this.currentValues.horarioFinMulta = fin.getHours().toString().padStart(2, '0') + ':' + fin.getMinutes().toString().padStart(2, '0')
         this.currentValues.horarioInicioMultaSabado = inicioSabado.getHours().toString().padStart(2, '0') + ':' + inicioSabado.getMinutes().toString().padStart(2, '0')
         this.currentValues.horarioFinMultaSabado = finSabado.getHours().toString().padStart(2, '0') + ':' + finSabado.getMinutes().toString().padStart(2, '0')
+        // El domingo no se administra desde aquí, así que siempre queda
+        // en null: nunca debe reportarse como campo modificado.
+        this.currentValues.horarioInicioMultaDomingo = null;
+        this.currentValues.horarioFinMultaDomingo = null;
 
       }, error: (error) =>{
         this.addWarning('error','Error al obtener los parametros','Advertencia')

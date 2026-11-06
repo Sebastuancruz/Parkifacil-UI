@@ -91,8 +91,9 @@
 							<p-columnFilter type="boolean" field="pagada" (onChange)="filterStatus($event)"></p-columnFilter>
 							</div>
 						</th>
-					
+
                         <th></th>
+						<th></th>
 						<th></th>
 					}
 			</tr>
@@ -156,6 +157,18 @@
 						<div class="flex justify-content-end">
 								<button  pTooltip="Registro de pago de multa"  pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-info mr-5" (click)="showDialog(product)"></button>
 								<!-- <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger" (click)="deleteProduct(product)"></button> -->
+						</div>
+				</td>
+
+				<td>
+						<div class="flex justify-content-end">
+								<button
+									[attr.pTooltip]="esSubsidioRechazado(product) ? 'Subsidio rechazado - no se puede solicitar otra vez' : 'Solicitar subsidio'"
+									pButton pRipple icon="pi pi-ban"
+									[ngClass]="esSubsidioRechazado(product) ? 'p-button-rounded p-button-danger mr-5' : 'p-button-rounded p-button-info mr-5'"
+									(click)="abrirModalSolicitudSubsidio(product)"
+									[disabled]="esBotonSubsidioDeshabilitado(product)">
+								</button>
 						</div>
 				</td>
 			}
@@ -235,6 +248,31 @@
 				  </div>
 		  </div>
 
+			<!-- Motivo de subsidio: solo aparece cuando el subsidio fue APROBADO
+			     (multa.status === 'SUBSIDIADA'). En multas pagadas normalmente
+			     o con subsidio rechazado, este bloque no se renderiza. -->
+			@if (motivoSubsidioMulta) {
+				<div class="p-fluid grid mt-2">
+					<div class="field col-12 mb-0">
+						<label htmlFor="motivoSubsidioMulta" class="font-bold">
+							<i class="pi pi-check-circle" style="color: #5ca56c; margin-right: 6px;"></i>
+							Motivo del subsidio aprobado
+						</label>
+						<span class="p-input-icon-left" style="margin-top: 6px;">
+							<textarea
+								id="motivoSubsidioMulta"
+								[(ngModel)]="motivoSubsidioMulta"
+								pInputTextarea
+								disabled
+								[rows]="3"
+								[autoResize]="true"
+								style="width: 100%; background: #f4f9f4;">
+							</textarea>
+						</span>
+					</div>
+				</div>
+			}
+
 			<div class="p-fluid grid">
 				<div class="field col-9">
 				  <label htmlFor="amount">Ubicación</label>
@@ -289,7 +327,7 @@
 
             </div>
 
-			@if (!pagada && descuentosOptions && descuentosOptions.length > 0) {
+			<!-- @if (!pagada && descuentosOptions && descuentosOptions.length > 0) {
 				<div class="p-fluid grid mt-3 mb-3">
 					<div class="field col-12 mb-0">
 						<label htmlFor="descuento">Seleccionar descuento</label>
@@ -303,18 +341,14 @@
 						</p-dropdown>
 					</div>
 				</div>
-			}
+			} -->
 
             <div class="p-fluid grid">
                   <!-- <div class="field col-9"></div> -->
                   <div class="field col-3">
-                        <p-button id="paymentButton" (click)="showConfirmationDialog = true" label="Pagar" [raised]="false" severity="success" 
+                        <p-button id="paymentButton" (click)="showConfirmationDialog = true" label="Pagar" [raised]="false" severity="success"
 				 iconPos="left" [disabled]="pagada"></p-button>
                   </div>
-				  <div class="field col-3">
-					<p-button (click)="confirm()" label="Subsidiar" [raised]="false" severity="warning" 
-					 iconPos="left" [disabled]="pagada"></p-button>
-			  </div>
             </div>
       </p-dialog>
 
@@ -427,17 +461,60 @@
 	<div class="flex flex-column items-center justify-content-center">
 		<div class="pt-3">
 				<label for="icondisplay" class="font-bold block mb-2"> Seleccionar fecha </label>
-				<p-calendar 
-					[(ngModel)]="reportPaymentDates" 
-					[iconDisplay]="'input'" 
+				<p-calendar
+					[(ngModel)]="reportPaymentDates"
+					[iconDisplay]="'input'"
 					[showIcon]="true"
 					selectionMode="range"
-					dateFormat="dd/mm/yy" 
+					dataType="date"
+					dateFormat="dd/mm/yyyy"
 					appendTo="body"
 					inputId="icondisplay" />
 		</div>
-		<div class="flex pt-5"> 
+		<div class="flex pt-5">
 			<button pButton pRipple label="Generar reporte" class="p-button-success mr-2" (click)="generatePaymentReport()" ></button>
 		</div>
 	</div>
+</p-dialog>
+
+<!-- Modal: Solicitar subsidio de multa -->
+<p-dialog header="Solicitar subsidio de multa" [modal]="true" [(visible)]="solicitarSubsidioModal" (onHide)="cerrarModalSolicitudSubsidio()" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false">
+	<div class="p-fluid">
+		<p class="mb-3" style="line-height: 1.4;">
+			Se enviará la solicitud de subsidio de la multa con folio:
+			<strong>{{ folioMultaSolicitud }}</strong>
+		</p>
+
+		<div class="field">
+			<label for="motivoSubsidio" class="font-bold block mb-2">Motivo de subsidio</label>
+			<textarea
+				id="motivoSubsidio"
+				pInputTextarea
+				[(ngModel)]="motivoSubsidio"
+				rows="5"
+				cols="60"
+				maxlength="1000"
+				placeholder="Describe el motivo por el cual se solicita el subsidio de la multa"
+				[disabled]="enviandoSolicitud"
+				autoResize="autoResize"
+				style="width: 100%; font-family: inherit;">
+			</textarea>
+			<small class="text-color-secondary">{{ (motivoSubsidio || '').length }} / 1000 caracteres</small>
+		</div>
+	</div>
+
+	<ng-template pTemplate="footer">
+		<div class="flex justify-content-end gap-2">
+			<button pButton pRipple type="button" label="Cancelar"
+				class="p-button-outlined p-button-danger"
+				(click)="cerrarModalSolicitudSubsidio()"
+				[disabled]="enviandoSolicitud">
+			</button>
+			<button pButton pRipple type="button" label="Enviar"
+				class="p-button-outlined p-button-success"
+				(click)="confirmarSolicitudSubsidio()"
+				[disabled]="enviandoSolicitud || !motivoSubsidio || motivoSubsidio.trim().length < 5">
+			</button>
+		</div>
+	</ng-template>
 </p-dialog>
